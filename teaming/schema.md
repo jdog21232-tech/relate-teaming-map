@@ -1,0 +1,126 @@
+# Teaming Map graph schema (v1, Dec 1 2026)
+
+Owner of this file: Session A (graph core). Sessions B (`eval/`) and C (`docs/`, `web/`, `README.md`) read it.
+If a name changes, the change is logged at the bottom under "Changelog" so other sessions can follow.
+
+## Scope of the data
+
+- Source: USAspending.gov public API, Custom Award Download (`POST /api/v2/download/awards/`), no key, no account.
+- Prime awards: contracts only (award types A, B, C, D = BPA call, purchase order, delivery order, definitive contract).
+- Subawards: procurement subcontracts (FSRS reports) under those primes.
+- Time: any action dated FY2024 to FY2026 (Oct 1 2023 to Sep 30 2026).
+- Place of performance: SD, MN, IA, NE, ND.
+- NAICS: 541511 (custom programming), 541512 (computer systems design), 541519 (other computer related).
+- Store: one file, `store/teaming.rl` (Relate single-file mode). Rebuild: `python teaming/fetch.py && python teaming/import.py`.
+
+## Picture
+
+```
+(Agency)<-[:PART_OF]-(SubAgency)<-[:PART_OF]-(Office)<-[:AWARDED_BY]-(Award)-[:AWARDED_TO]->(Recipient)
+                                                                     |  |  |                     |
+                                                   [:CLASSIFIED_AS]--+  |  +--[:SET_ASIDE_FOR]->(SetAside)
+                                                  (NAICS) (PSC)         |                        [:LOCATED_IN]
+                                                          [:PERFORMED_IN]->(Place:county)-[:PART_OF]->(Place:state)
+(Award)-[:HAS_SUBAWARD]->(Subaward)-[:SUBAWARDED_TO]->(Recipient)
+(Subaward)-[:PERFORMED_IN]->(Place)
+```
+
+A firm is ONE `Recipient` node whether it is a prime, a sub, or both. So "prime → sub" chains are
+`(prime:Recipient)<-[:AWARDED_TO]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient)`.
+
+## Nodes
+
+All property names are snake_case. Money is a float in US dollars. Dates are ISO strings `YYYY-MM-DD`.
+Fiscal year `fy` is an integer (FY2025 = Oct 1 2024 to Sep 30 2025). Missing values are absent (null), never "".
+
+| Label | Key property (unique) | Other properties |
+|---|---|---|
+| `Agency` | `code` (toptier code, e.g. `"097"` DoD) | `name` |
+| `SubAgency` | `code` (e.g. `"2100"` Army) | `name` |
+| `Office` | `code` (awarding office code, e.g. `"W6QM8Z"`) | `name` |
+| `Award` | `key` (USAspending `contract_award_unique_key`, e.g. `CONT_AWD_W912MM24F0014_9700_NNG15SC65B_8000`) | `piid`, `parent_piid`, `description`, `obligated` (total dollars obligated), `current_value`, `potential_value`, `start_date`, `end_date`, `last_action_date`, `fy` (FY of `last_action_date`), `award_type`, `url` (usaspending.gov permalink), `stub` (true only if the award came from a subaward row and is not in the prime file) |
+| `Recipient` | `key` = UEI if present, else `"NAME:" + upper-cased name` | `uei`, `name`, `parent_uei`, `parent_name`, `city`, `state`, `small_business` (true/false/null, from the contracting officer's size determination on a prime award), `woman_owned`, `veteran_owned`, `sdvosb`, `minority_owned`, `sba_8a`, `hubzone` (booleans; from prime award flags or subawardee business types) |
+| `Subaward` | `key` (subaward report id + number, stable) | `number`, `amount`, `action_date`, `fy`, `description` |
+| `NAICS` | `code` (string, e.g. `"541512"`) | `description` |
+| `PSC` | `code` (e.g. `"D399"`) | `description` |
+| `Place` | `key`: `"SD"` for a state, `"SD:MINNEHAHA"` for a county | `level` (`"state"` or `"county"`), `state` (2-letter), `county` (upper case, county level only), `name` |
+| `SetAside` | `code` (e.g. `"SBA"`, `"8AN"`, `"WOSB"`, `"NONE"`) | `name` (e.g. "Small Business Set Aside - Total") |
+
+## Relationships
+
+| Type | From → To | Properties | Meaning |
+|---|---|---|---|
+| `AWARDED_BY` | `Award` → `Office` (→ `SubAgency` if the office is unknown) | | Which contracting office made the award |
+| `PART_OF` | `Office` → `SubAgency`, `SubAgency` → `Agency`, `Place:county` → `Place:state` | | Hierarchy |
+| `AWARDED_TO` | `Award` → `Recipient` | | The prime contractor |
+| `HAS_SUBAWARD` | `Award` → `Subaward` | | Subcontract reported under this prime award |
+| `SUBAWARDED_TO` | `Subaward` → `Recipient` | | The subcontractor |
+| `CLASSIFIED_AS` | `Award` → `NAICS`, `Award` → `PSC` | | Industry code and product/service code of the prime award |
+| `PERFORMED_IN` | `Award` → `Place`, `Subaward` → `Place` | | Place of performance (county when known, else state) |
+| `SET_ASIDE_FOR` | `Award` → `SetAside` | | Set-aside type used for the prime award (`NONE` = no set-aside) |
+| `LOCATED_IN` | `Recipient` → `Place` | | Where the firm is based (state, county when known) |
+
+Path tip: to reach the state from an award, use `(a)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(st:Place {level:'state'})`.
+To reach the top agency, use `(a)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(ag:Agency)`.
+
+## Five example questions as Cypher
+
+1. Which agencies buy computer systems design (541512) in South Dakota, and how much?
+```cypher
+MATCH (n:NAICS {code:'541512'})<-[:CLASSIFIED_AS]-(a:Award)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(st:Place {key:'SD'}),
+      (a)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(ag:Agency)
+RETURN ag.name AS agency, count(a) AS awards, sum(a.obligated) AS dollars
+ORDER BY dollars DESC
+```
+
+2. Who wins small-business set-aside IT awards in North Dakota?
+```cypher
+MATCH (sa:SetAside)<-[:SET_ASIDE_FOR]-(a:Award)-[:AWARDED_TO]->(r:Recipient),
+      (a)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(:Place {key:'ND'})
+WHERE sa.code <> 'NONE'
+RETURN r.name AS winner, sa.name AS set_aside, count(a) AS awards, sum(a.obligated) AS dollars
+ORDER BY dollars DESC LIMIT 10
+```
+
+3. Which primes with Army awards subcontract to small or woman-owned firms? (prime → sub chain, the path is the proof)
+```cypher
+MATCH p = (:SubAgency {name:'Department of the Army'})<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)
+          -[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient)
+MATCH (a)-[:AWARDED_TO]->(prime:Recipient)
+WHERE sub.woman_owned = true OR sub.small_business = true
+RETURN prime.name, a.piid, s.amount, sub.name, p LIMIT 25
+```
+
+4. Which primes already subcontract to firms based in Minnesota? (teaming partners for a MN firm)
+```cypher
+MATCH (prime:Recipient)<-[:AWARDED_TO]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient)
+      -[:LOCATED_IN]->(:Place)-[:PART_OF*0..1]->(:Place {key:'MN'})
+RETURN prime.name AS prime, count(DISTINCT sub) AS mn_subs, sum(s.amount) AS sub_dollars
+ORDER BY sub_dollars DESC LIMIT 10
+```
+
+5. For one firm (by UEI), show every agency it has worked for, as prime or as sub, with the path.
+```cypher
+MATCH (r:Recipient {uei:$uei})
+OPTIONAL MATCH p1 = (r)<-[:AWARDED_TO]-(:Award)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(:Agency)
+OPTIONAL MATCH p2 = (r)<-[:SUBAWARDED_TO]-(:Subaward)<-[:HAS_SUBAWARD]-(:Award)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(:Agency)
+RETURN p1, p2
+```
+
+Counts and data-quality notes after the first import: see `notes/day1.md`.
+
+## Data notes that affect queries (from the first import)
+- `SetAside`: 1,158 of 1,886 prime rows leave the set-aside field blank (common for task orders under an IDV,
+  where the set-aside sits on the parent contract). Blank = **no `SET_ASIDE_FOR` edge**. `NONE` = the record
+  says no set-aside was used. So "awards with no set-aside" is `code = 'NONE'`, not "no edge".
+- Stub awards (`stub: true`, 66 of them): primes performed outside our 5 states that have a subaward performed
+  inside them. They have no `PSC` and no `SET_ASIDE_FOR`; `obligated` is USAspending's prime award amount.
+- `Subaward` and subawardee `Place` are state level only (the subaward file has no county).
+- Subawardee flags come from SAM business types: `woman_owned`, `veteran_owned`, `sdvosb`, `minority_owned`.
+  `small_business` is only known for firms that also hold a prime award in the sample (else null).
+- A `Recipient` can have more than one `LOCATED_IN` edge when its address differs across rows.
+- `Subaward.key` = `"<SAM report id>:<subaward number>"`.
+
+## Changelog
+- 2026-12-01 v1: first version.
+- 2026-12-01 v1.1: added "Data notes that affect queries" after the first import. No label, type or property renamed.

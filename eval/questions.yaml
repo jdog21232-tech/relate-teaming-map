@@ -1,0 +1,338 @@
+# Teaming Map eval set v1: 20 federal-contracting questions with checked answers.
+# Method and scoring: eval/README.md. Re-check every answer live: python eval/verify.py
+#
+# Scope (same as the graph, teaming/schema.md v1): prime contracts (award types A, B, C, D) and
+# their procurement subawards, any action dated FY2024-FY2026 (2023-10-01 to 2026-09-30),
+# place of performance SD, MN, IA, NE, ND, prime NAICS 541511 / 541512 / 541519.
+#
+# Hops = contract links on the proof path:
+#   agency -> prime   (a prime Award: AWARDED_BY + AWARDED_TO)
+#   prime  -> sub     (a Subaward: HAS_SUBAWARD + SUBAWARDED_TO)
+#   firm   -> home    (LOCATED_IN)
+# Place of performance, NAICS and set-aside are filters on a link, not hops.
+# "In <state>" on a prime award = prime place of performance; on a subaward = subaward place of performance.
+#
+# Every answer was checked on 2026-12-01 two ways, and both agree:
+#   (1) USAspending search API  POST https://api.usaspending.gov/api/v2/search/spending_by_award/  (no key)
+#   (2) USAspending Custom Award Download (Session A's teaming/fetch.py, data/raw, 1,886 primes / 314 subawards)
+# Counts in `detail` are "search API / download" when the two differ; the answers themselves do not differ.
+# Sub-agencies are matched by code (`code`), because the two files spell names differently
+# (e.g. "Department of the Air Force" vs "DEPT OF THE AIR FORCE").
+
+version: 1
+checked_on: "2026-12-01"
+scope:
+  fiscal_years: [2024, 2025, 2026]
+  time_period: {start: "2023-10-01", end: "2026-09-30"}
+  states: [SD, MN, IA, NE, ND]
+  naics: ["541511", "541512", "541519"]
+  award_types: [A, B, C, D]
+common_api_filters: &scope
+  time_period: [{start_date: "2023-10-01", end_date: "2026-09-30"}]
+  award_type_codes: [A, B, C, D]
+  naics_codes: {require: ["541511", "541512", "541519"]}
+
+questions:
+
+# ---------------------------------------------------------------- one-hop (6)
+
+- id: Q01
+  hops: 1
+  answer_type: single
+  question: "Which firm won the most prime awards for IT services (NAICS 541511/541512/541519) performed in South Dakota, FY2024-FY2026?"
+  graph_path: "(Award)-[:PERFORMED_IN]->(Place {key:'SD'}) ; (Award)-[:AWARDED_TO]->(Recipient)  count awards per Recipient"
+  expected:
+    value: "STERLING COMPUTERS CORPORATION"
+    uei: YZTLALWM4UC7
+    detail: "407 / 406 awards; runner-up SYNERGY GROUP JV, LLC with 43"
+  check:
+    api: "spending_by_award, spending_level=awards, filters = scope + place_of_performance_locations [{country: USA, state: SD}]; count rows per Recipient Name"
+    verify: "python eval/verify.py Q01"
+    web: "https://www.usaspending.gov/recipient/456a17c9-3bd9-f107-77ee-816e474d173e-C/latest"
+  checked_on: "2026-12-01"
+
+- id: Q02
+  hops: 1
+  answer_type: single
+  question: "Which sub-agency made the most IT prime awards performed in Minnesota, FY2024-FY2026?"
+  graph_path: "(Award)-[:PERFORMED_IN]->(Place {key:'MN'}) ; (Award)-[:AWARDED_BY]->(Office)-[:PART_OF]->(SubAgency)  count awards per SubAgency"
+  expected:
+    value: "Department of Veterans Affairs"
+    code: "3600"
+    detail: "116 of 289 / 97 of 263 awards; runner-up National Institutes of Health with 36"
+  check:
+    api: "spending_by_award, awards, scope + state MN; count rows per Awarding Sub Agency"
+    verify: "python eval/verify.py Q02"
+  checked_on: "2026-12-01"
+
+- id: Q03
+  hops: 1
+  answer_type: single
+  question: "Which firm has the most dollars obligated on IT prime awards performed in Iowa, FY2024-FY2026?"
+  graph_path: "(Award)-[:PERFORMED_IN]->(Place {key:'IA'}) ; (Award)-[:AWARDED_TO]->(Recipient)  sum(Award.obligated) per Recipient"
+  expected:
+    value: "REGENCY CONSULTING INC"
+    uei: SC8LMLWA6H51
+    detail: "$80.5M / $79.6M total obligated; runner-up ROCKWELL COLLINS NETWORK ENABLING SOFTWARE, INC. $20.1M. Also top by in-window transaction dollars (spending_by_category/recipient: $75.4M)."
+  check:
+    api: "spending_by_award, awards, scope + state IA; sum Award Amount per Recipient Name. Cross-check: POST /api/v2/search/spending_by_category/recipient/ same filters"
+    verify: "python eval/verify.py Q03"
+    web: "https://www.usaspending.gov/recipient/b6010741-8577-b3d7-bed6-b9fcff3518e1-C/latest"
+  checked_on: "2026-12-01"
+
+- id: Q04
+  hops: 1
+  answer_type: set
+  question: "Who won HUBZone set-aside (HZC) IT prime awards performed in Iowa, FY2024-FY2026?"
+  graph_path: "(SetAside {code:'HZC'})<-[:SET_ASIDE_FOR]-(Award)-[:PERFORMED_IN]->(Place {key:'IA'}) ; (Award)-[:AWARDED_TO]->(Recipient)"
+  expected:
+    value: ["REGENCY CONSULTING INC"]
+    detail: "13 / 12 awards, all to Regency; no other HUBZone set-aside winner in IA"
+  check:
+    api: "spending_by_award, awards, scope + state IA + set_aside_type_codes [HZC]"
+    verify: "python eval/verify.py Q04"
+  checked_on: "2026-12-01"
+
+- id: Q05
+  hops: 1
+  answer_type: set
+  question: "Which federal departments bought computer systems design (NAICS 541512) performed in North Dakota, FY2024-FY2026?"
+  graph_path: "(NAICS {code:'541512'})<-[:CLASSIFIED_AS]-(Award)-[:PERFORMED_IN]->(Place {key:'ND'}) ; (Award)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(Agency)"
+  expected:
+    value: ["Department of Defense", "Department of Health and Human Services", "Department of Homeland Security", "Department of Veterans Affairs"]
+    detail: "DoD 15 awards, HHS 3, VA 3, DHS 1 (same in both sources)"
+  check:
+    api: "spending_by_award, awards, scope with naics_codes [541512] + state ND; distinct Awarding Agency. Cross-check: POST /api/v2/search/spending_by_category/awarding_agency/"
+    verify: "python eval/verify.py Q05"
+  checked_on: "2026-12-01"
+
+- id: Q06
+  hops: 1
+  answer_type: single
+  question: "Which firm received the most subawards performed in Nebraska under IT prime contracts, FY2024-FY2026?"
+  graph_path: "(Subaward)-[:PERFORMED_IN]->(Place {key:'NE'}) ; (Subaward)-[:SUBAWARDED_TO]->(Recipient)  count subawards per Recipient"
+  expected:
+    value: "LOGISTICS365 INC"
+    uei: XRT9FXKM4KJ3
+    detail: "28 subawards; runner-up STERLING COMPUTERS CORPORATION with 14 (same in both sources)"
+  check:
+    api: "spending_by_award, spending_level=subawards, scope + state NE (filters on subaward place of performance); count per Sub-Awardee Name"
+    verify: "python eval/verify.py Q06"
+  checked_on: "2026-12-01"
+
+# ---------------------------------------------------------------- two-hop (8)
+
+- id: Q07
+  hops: 2
+  answer_type: set
+  question: "Which primes on GSA Federal Acquisition Service awards subcontracted work performed in Iowa, and to whom?"
+  graph_path: "(SubAgency {code:'4732'})<-[:PART_OF]-(Office)<-[:AWARDED_BY]-(Award)-[:HAS_SUBAWARD]->(Subaward)-[:PERFORMED_IN]->(Place {key:'IA'}) ; (Award)-[:AWARDED_TO]->(prime) ; (Subaward)-[:SUBAWARDED_TO]->(sub)"
+  expected:
+    value: ["BOOZ ALLEN HAMILTON INC.", "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC."]
+    pairs:
+      - ["BOOZ ALLEN HAMILTON INC.", "ROBOFLOW, INC"]
+      - ["BOOZ ALLEN HAMILTON INC.", "ROCKWELL COLLINS, INC."]
+      - ["GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.", "ITG REVENUE MANAGEMENT SOLUTIONS, LLC"]
+    detail: "value = the primes; pairs = prime -> sub (used for partial credit)"
+  check:
+    api: "spending_by_award, subawards, scope + state IA + agencies [{type: awarding, tier: subtier, name: Federal Acquisition Service, toptier_name: General Services Administration}]"
+    verify: "python eval/verify.py Q07"
+  checked_on: "2026-12-01"
+
+- id: Q08
+  hops: 2
+  answer_type: set
+  question: "Which primes holding Air Force IT awards reported subawards performed in Nebraska?"
+  graph_path: "(SubAgency {code:'5700'})<-[:PART_OF]-(Office)<-[:AWARDED_BY]-(Award)-[:HAS_SUBAWARD]->(Subaward)-[:PERFORMED_IN]->(Place {key:'NE'}) ; (Award)-[:AWARDED_TO]->(prime)"
+  expected:
+    value: ["CGI FEDERAL INC.", "LOCKHEED MARTIN CORPORATION", "PERATON ENTERPRISE SOLUTIONS LLC", "SCIENCE APPLICATIONS INTERNATIONAL CORPORATION"]
+    detail: "134 Air Force subawards performed in NE; Peraton Enterprise Solutions holds most of them"
+  check:
+    api: "spending_by_award, subawards, scope + state NE + agencies [subtier Department of the Air Force / Department of Defense]"
+    verify: "python eval/verify.py Q08"
+  checked_on: "2026-12-01"
+
+- id: Q09
+  hops: 2
+  answer_type: set
+  question: "Which firms were subcontractors on Department of the Navy IT prime awards, with the subaward performed in SD, MN, IA, NE or ND?"
+  graph_path: "(SubAgency {code:'1700'})<-[:PART_OF]-(Office)<-[:AWARDED_BY]-(Award)-[:HAS_SUBAWARD]->(Subaward)-[:SUBAWARDED_TO]->(sub:Recipient)"
+  expected:
+    value: ["ARCAS TECHNOLOGY INCORPORATED", "CRYSTAL GROUP, INC", "RACKMASTER SYSTEMS, INC", "STERLING COMPUTERS CORPORATION"]
+    pairs:
+      - ["CSRA LLC", "CRYSTAL GROUP, INC"]
+      - ["LEIDOS, INC.", "ARCAS TECHNOLOGY INCORPORATED"]
+      - ["LEIDOS, INC.", "STERLING COMPUTERS CORPORATION"]
+      - ["NORTHROP GRUMMAN SYSTEMS CORPORATION", "RACKMASTER SYSTEMS, INC"]
+    detail: "value = the subs; pairs = prime -> sub"
+  check:
+    api: "spending_by_award, subawards, scope + all 5 states + agencies [subtier Department of the Navy / Department of Defense]"
+    verify: "python eval/verify.py Q09"
+  checked_on: "2026-12-01"
+
+- id: Q10
+  hops: 2
+  answer_type: set
+  question: "Which firms won IT prime awards performed in both Minnesota and North Dakota, FY2024-FY2026?"
+  graph_path: "(Place {key:'MN'})<-[:PERFORMED_IN]-(:Award)-[:AWARDED_TO]->(r:Recipient)<-[:AWARDED_TO]-(:Award)-[:PERFORMED_IN]->(Place {key:'ND'})"
+  expected:
+    value: ["AEG GROUP INC", "ATT MOBILITY LLC", "BLUE TECH INC.", "CELLCO PARTNERSHIP", "DATARAY INC", "FOUR POINTS TECHNOLOGY, L.L.C.", "GOVERNMENT ACQUISITIONS LLC", "MCI COMMUNICATIONS SERVICES LLC", "SOLVENTUM HEALTH INFORMATION SYSTEMS, INC."]
+    detail: "9 firms, matched on UEI (same in both sources)"
+  check:
+    api: "spending_by_award, awards, scope + state MN, then scope + state ND; intersect Recipient UEI"
+    verify: "python eval/verify.py Q10"
+  checked_on: "2026-12-01"
+
+- id: Q11
+  hops: 2
+  answer_type: set
+  question: "Which firms appear both as a prime (IT prime award performed in the five states) and as a subcontractor (subaward performed in the five states)?"
+  graph_path: "(:Award)-[:AWARDED_TO]->(r:Recipient)<-[:SUBAWARDED_TO]-(:Subaward)"
+  expected:
+    value: ["CARL ZEISS INDUSTRIAL QUALITY SOLUTIONS LLC", "DAKTRONICS, INC.", "DATA SECURITY, INC", "LOGISTICS365 INC", "NORTHROP GRUMMAN SYSTEMS CORPORATION", "REGENCY CONSULTING INC", "ROCKWELL COLLINS, INC.", "STERLING COMPUTERS CORPORATION", "WESTWIND COMPUTER PRODUCTS, INC."]
+    detail: "9 firms, matched on UEI (Recipient key = UEI in the schema); same in both sources"
+  check:
+    api: "spending_by_award awards (5 states) Recipient UEI  intersect  spending_by_award subawards (5 states) Sub-Recipient UEI"
+    verify: "python eval/verify.py Q11"
+  checked_on: "2026-12-01"
+
+- id: Q12
+  hops: 2
+  answer_type: set
+  question: "On Centers for Medicare and Medicaid Services (CMS) IT awards, which primes subcontracted work performed in the five states, and to whom?"
+  graph_path: "(SubAgency {code:'7530'})<-[:PART_OF]-(Office)<-[:AWARDED_BY]-(Award)-[:HAS_SUBAWARD]->(Subaward)-[:SUBAWARDED_TO]->(sub) ; (Award)-[:AWARDED_TO]->(prime)"
+  expected:
+    value: ["GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.", "LEIDOS, INC.", "SEMANTICBITS, LLC"]
+    pairs:
+      - ["GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.", "OPTUM360 LLC"]
+      - ["GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.", "OPTUMINSIGHT, INC."]
+      - ["GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.", "STERLING COMPUTERS CORPORATION"]
+      - ["LEIDOS, INC.", "STERLING COMPUTERS CORPORATION"]
+      - ["SEMANTICBITS, LLC", "TELLIGEN, INC"]
+    detail: "value = the primes; pairs = prime -> sub"
+  check:
+    api: "spending_by_award, subawards, scope + 5 states + agencies [subtier Centers for Medicare and Medicaid Services / Department of Health and Human Services]"
+    verify: "python eval/verify.py Q12"
+  checked_on: "2026-12-01"
+
+- id: Q13
+  hops: 2
+  answer_type: set
+  question: "Sterling Computers Corporation is a subcontractor on Air Force IT awards. Under which primes?"
+  graph_path: "(SubAgency {code:'5700'})<-[:PART_OF]-(Office)<-[:AWARDED_BY]-(Award)-[:HAS_SUBAWARD]->(:Subaward)-[:SUBAWARDED_TO]->(:Recipient {uei:'YZTLALWM4UC7'}) ; (Award)-[:AWARDED_TO]->(prime)"
+  expected:
+    value: ["ASRC FEDERAL TECHNOLOGY SOLUTIONS, LLC", "BROADLEAF, INC", "NORTHROP GRUMMAN SYSTEMS CORPORATION", "PERATON ENTERPRISE SOLUTIONS LLC", "SCIENCE APPLICATIONS INTERNATIONAL CORPORATION"]
+    detail: "61 subawards; Peraton's are performed in NE, the others in SD"
+  check:
+    api: "spending_by_award, subawards, scope + 5 states + agencies [subtier Department of the Air Force]; keep Sub-Recipient UEI YZTLALWM4UC7"
+    verify: "python eval/verify.py Q13"
+  checked_on: "2026-12-01"
+
+- id: Q14
+  hops: 2
+  answer_type: set
+  question: "Which firms subcontracted under General Dynamics Information Technology on IT awards, with the subaward performed in the five states, and for which sub-agencies?"
+  graph_path: "(:Recipient {uei:'SMNWM6HN79X5'})<-[:AWARDED_TO]-(Award)-[:HAS_SUBAWARD]->(:Subaward)-[:SUBAWARDED_TO]->(sub) ; (Award)-[:AWARDED_BY]->()-[:PART_OF]->(SubAgency)"
+  expected:
+    value: ["FORTRA LLC", "ITG REVENUE MANAGEMENT SOLUTIONS, LLC", "MG FACILITY SERVICES, LLC", "OPTUM360 LLC", "OPTUMINSIGHT, INC.", "STERLING COMPUTERS CORPORATION"]
+    detail: "Fortra + ITG: Federal Acquisition Service; MG Facility: Army; Optum360 + OptumInsight: CMS; Sterling: CMS, DISA, DTRA, Interior Departmental Offices, FAS, DHS Office of Procurement Operations. Note GDIT has more than one UEI in USAspending; match on name."
+  check:
+    api: "spending_by_award, subawards, scope + 5 states; keep Prime Recipient Name = GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC."
+    verify: "python eval/verify.py Q14"
+  checked_on: "2026-12-01"
+
+# ---------------------------------------------------------------- three-plus-hop (6)
+
+- id: Q15
+  hops: 3
+  answer_type: set
+  question: "Which primes with Army IT awards subcontracted to a Minnesota-based firm, and who was the sub?"
+  graph_path: "(SubAgency {code:'2100'})<-[:PART_OF]-(Office)<-[:AWARDED_BY]-(Award)-[:HAS_SUBAWARD]->(:Subaward)-[:SUBAWARDED_TO]->(sub)-[:LOCATED_IN]->(:Place)-[:PART_OF*0..1]->(Place {key:'MN'}) ; (Award)-[:AWARDED_TO]->(prime)"
+  expected:
+    value: ["GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC."]
+    pairs:
+      - ["GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.", "MG FACILITY SERVICES, LLC"]
+    detail: "Prime award W91RUS19F0174 (Army). The only other Army sub in scope is SD-based Sterling (prime: Scientific Research Corporation)."
+  check:
+    api: "spending_by_award, subawards, scope + 5 states + agencies [subtier Department of the Army]; keep Sub-Recipient Location state_code = MN"
+    verify: "python eval/verify.py Q15"
+    web: "https://www.usaspending.gov/award/CONT_AWD_W91RUS19F0174_9700_47QTCK18D0003_4732"
+  checked_on: "2026-12-01"
+
+- id: Q16
+  hops: 3
+  answer_type: set
+  question: "Which primes on GSA Federal Acquisition Service IT awards subcontracted to Nebraska-based firms?"
+  graph_path: "(SubAgency {code:'4732'})<-[:PART_OF]-(Office)<-[:AWARDED_BY]-(Award)-[:HAS_SUBAWARD]->(:Subaward)-[:SUBAWARDED_TO]->(sub)-[:LOCATED_IN]->(:Place)-[:PART_OF*0..1]->(Place {key:'NE'}) ; (Award)-[:AWARDED_TO]->(prime)"
+  expected:
+    value: ["BOOZ ALLEN HAMILTON INC.", "CACI, INC. - FEDERAL", "DELOITTE CONSULTING LLP", "KBR WYLE SERVICES, LLC"]
+    pairs:
+      - ["BOOZ ALLEN HAMILTON INC.", "DATA SECURITY, INC"]
+      - ["CACI, INC. - FEDERAL", "DATA SECURITY, INC"]
+      - ["CACI, INC. - FEDERAL", "LOGISTICS365 INC"]
+      - ["DELOITTE CONSULTING LLP", "AVITURE INC"]
+      - ["KBR WYLE SERVICES, LLC", "CALVERT SYSTEMS ENGINEERING, INC"]
+    detail: "value = the primes; pairs = prime -> NE-based sub"
+  check:
+    api: "spending_by_award, subawards, scope + 5 states + agencies [subtier Federal Acquisition Service]; keep Sub-Recipient Location state_code = NE"
+    verify: "python eval/verify.py Q16"
+  checked_on: "2026-12-01"
+
+- id: Q17
+  hops: 3
+  answer_type: set
+  question: "Peraton Enterprise Solutions subcontracts Air Force IT work performed in Nebraska. In which states are its subcontractors based?"
+  graph_path: "(SubAgency {code:'5700'})<-[:PART_OF]-(Office)<-[:AWARDED_BY]-(Award)-[:AWARDED_TO]->(:Recipient {name:'PERATON ENTERPRISE SOLUTIONS LLC'}) ; (Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:PERFORMED_IN]->(Place {key:'NE'}) ; (s)-[:SUBAWARDED_TO]->(sub)-[:LOCATED_IN]->(home)"
+  expected:
+    value: [CA, FL, GA, MA, MD, NE, NM, PA, SC, SD, TX, VA]
+    detail: "12 states, 116 subawards to 29 firms (e.g. LOGISTICS365 INC in NE, STERLING COMPUTERS CORPORATION in SD)"
+  check:
+    api: "spending_by_award, subawards, scope + state NE + agencies [subtier Department of the Air Force]; keep Prime Recipient Name = PERATON ENTERPRISE SOLUTIONS LLC; distinct Sub-Recipient Location state_code"
+    verify: "python eval/verify.py Q17"
+  checked_on: "2026-12-01"
+
+- id: Q18
+  hops: 3
+  answer_type: pair
+  question: "Regency Consulting, the top IT prime in Iowa, also works as a subcontractor. Under which prime, and for which sub-agency?"
+  graph_path: "(Place {key:'IA'})<-[:PERFORMED_IN]-(:Award)-[:AWARDED_TO]->(r:Recipient {uei:'SC8LMLWA6H51'})<-[:SUBAWARDED_TO]-(:Subaward)<-[:HAS_SUBAWARD]-(a:Award)-[:AWARDED_TO]->(prime) ; (a)-[:AWARDED_BY]->()-[:PART_OF]->(SubAgency)"
+  expected:
+    value: ["NORTHROP GRUMMAN SYSTEMS CORPORATION", "Missile Defense Agency"]
+    code: "97JC"
+    detail: "Prime award HQ085421F0029 (DoD / Missile Defense Agency), subaward performed in IA. Score: 1 point per element."
+  check:
+    api: "spending_by_award, subawards, scope + 5 states; keep Sub-Recipient UEI SC8LMLWA6H51"
+    verify: "python eval/verify.py Q18"
+    web: "https://www.usaspending.gov/award/CONT_AWD_HQ085421F0029_9700_HQ014718D0005_9700"
+  checked_on: "2026-12-01"
+
+- id: Q19
+  hops: 3
+  answer_type: set
+  question: "Which sub-agencies does Sterling Computers Corporation reach only as a subcontractor, never as a direct prime, within this scope?"
+  graph_path: "(sa:SubAgency)<-[:PART_OF]-()<-[:AWARDED_BY]-(:Award)-[:HAS_SUBAWARD]->(:Subaward)-[:SUBAWARDED_TO]->(r:Recipient {uei:'YZTLALWM4UC7'}) WHERE NOT (sa)<-[:PART_OF]-()<-[:AWARDED_BY]-(:Award)-[:AWARDED_TO]->(r)"
+  expected:
+    value: ["Centers for Medicare and Medicaid Services", "Defense Human Resources Activity", "Defense Threat Reduction Agency", "Department of Housing and Urban Development", "Federal Acquisition Service", "Missile Defense Agency", "Office of the Assistant Secretary for Administration and Management"]
+    codes: ["7530", "9748", "9761", "8600", "4732", "97JC", "1605"]
+    detail: "7 sub-agencies; matched by sub-agency code. The last one is in the Department of Labor."
+  check:
+    api: "set of (agency, sub-agency) on subawards to UEI YZTLALWM4UC7 minus set on prime awards to the same UEI, both over all 5 states"
+    verify: "python eval/verify.py Q19"
+  checked_on: "2026-12-01"
+
+- id: Q20
+  hops: 3
+  answer_type: set
+  question: "Which Nebraska-based subcontractors also won IT prime awards of their own in the five states, and from which departments?"
+  graph_path: "(home:Place {key:'NE'})<-[:PART_OF*0..1]-(:Place)<-[:LOCATED_IN]-(r:Recipient)<-[:SUBAWARDED_TO]-(:Subaward) ; (r)<-[:AWARDED_TO]-(:Award)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(Agency)"
+  expected:
+    value: ["DATA SECURITY, INC", "LOGISTICS365 INC"]
+    pairs:
+      - ["LOGISTICS365 INC", "Department of Defense"]
+      - ["LOGISTICS365 INC", "General Services Administration"]
+      - ["DATA SECURITY, INC", "Department of Defense"]
+    detail: "value = the firms; pairs = firm -> department"
+  check:
+    api: "subawards (5 states) with Sub-Recipient Location state_code NE -> their UEIs; then awards (5 states) to those UEIs -> Awarding Agency"
+    verify: "python eval/verify.py Q20"
+  checked_on: "2026-12-01"

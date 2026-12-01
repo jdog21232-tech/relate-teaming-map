@@ -1,0 +1,138 @@
+<!--
+DRAFT (Session C, Dec 1, 2026). Not final. Every <PLACEHOLDER> must be replaced with a measured
+value or removed before submission. Commands marked "VERIFY" are planned, not yet tested.
+Node and relationship names match teaming/schema.md v1 (Dec 1, 2026); re-check its Changelog before final.
+-->
+
+# Teaming Map
+Ask which federal agencies buy what you sell, who already wins that work, and which prime contractors subcontract to small businesses like yours, and get back the exact chain of contract records that proves each answer.
+
+## Use case
+A 5 to 50 person firm that wants federal work usually starts with a spreadsheet export and a lot of guessing. The real questions span several hops:
+
+- Which agencies buy the services I sell (my NAICS code) in my region?
+- Who wins those awards today?
+- Which of those prime contractors pass work down to small businesses through subawards?
+- Which awards were set aside for small, woman-owned, veteran-owned or 8(a) firms?
+
+A flat table can answer one hop at a time. Teaming Map answers the whole chain, and every answer comes with the path of contract records behind it, so a business-development person can check it on USAspending.gov.
+
+Relationships that matter:
+
+| From | Relationship | To | Why it matters |
+|---|---|---|---|
+| Award | AWARDED_BY | Office | Which contracting office is buying |
+| Office → SubAgency → Agency | PART_OF | | Roll up from buying office to department |
+| Award | AWARDED_TO | Recipient | Who wins the prime contract |
+| Award | HAS_SUBAWARD | Subaward | Subcontracts reported under that prime |
+| Subaward | SUBAWARDED_TO | Recipient | Who the prime hands work to |
+| Award | CLASSIFIED_AS | NAICS / PSC | What is being bought |
+| Award, Subaward | PERFORMED_IN | Place (county → PART_OF → state) | Where the work happens |
+| Award | SET_ASIDE_FOR | SetAside | Which small-business set-aside was used |
+| Recipient | LOCATED_IN | Place | Where the firm is based |
+
+A firm is one Recipient node whether it is a prime, a sub or both, so a teaming chain is one path:
+`(prime:Recipient)<-[:AWARDED_TO]-(:Award)-[:HAS_SUBAWARD]->(:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient)`.
+
+Scope of the committed graph: prime contracts (award types A to D) and their reported subcontracts, any action dated FY2024 to FY2026, place of performance South Dakota, Minnesota, Iowa, Nebraska and North Dakota, NAICS 541511, 541512 and 541519 (IT services).
+
+Measured result: on <EVAL_N> hand-checked questions, graph queries answered <GRAPH_SCORE>/<EVAL_N> correctly versus <FLAT_SCORE>/<EVAL_N> for keyword search over the same flat CSV (median time <GRAPH_MEDIAN_MS> ms vs <FLAT_MEDIAN_MS> ms). Method and raw results: [`eval/`](eval/).
+
+## How it uses Relate
+- Mode: single file (`store/teaming.rl`)
+- Why this mode: one portable file that a judge or a small business can download, inspect and query with no server and no account. It is small enough to commit to Git (<STORE_SIZE_MB> MB) and opens the same way from the CLI, from Python and from the MCP server.
+- What the graph models: federal prime awards and their subawards as a connected graph. Nodes: Agency, SubAgency, Office, Award, Recipient, Subaward, NAICS, PSC, Place, SetAside. Relationships: AWARDED_BY, PART_OF, AWARDED_TO, HAS_SUBAWARD, SUBAWARDED_TO, CLASSIFIED_AS, PERFORMED_IN, SET_ASIDE_FOR, LOCATED_IN. Full property list: [`teaming/schema.md`](teaming/schema.md).
+
+Relate features used:
+- Cypher traversal over multi-hop paths (Agency → Award → Recipient → Subaward → small business). Each answer returns the path, not just a name.
+- Read-only queries with JSON envelope output (`--read-only --mode envelope`).
+- MCP server (`relate serve --mcp stdio --read-only`) so Claude Code and other agents can query the same file.
+- <FULLTEXT_OR_VECTOR_FEATURE: fill in only if shipped, e.g. full-text search over award descriptions>
+- Transactions for the import (`teaming/import.py`).
+
+## Setup and run
+Prerequisites: macOS or Linux, Python <PYTHON_VERSION>+, Git. No API key and no account are needed for anything in this section.
+
+1. Install Relate <RELATE_VERSION> (the installer checks the signature and SHA-256):
+
+   ```bash
+   curl -sSfL https://relatedb.ai/install.sh | bash
+   ```
+
+   ```bash
+   relate --version
+   ```
+
+2. Clone and set up Python:
+
+   ```bash
+   git clone <REPO_URL>
+   ```
+
+   ```bash
+   cd relate-teaming-map && python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+   ```
+
+3. Ask a first question (uses the committed `store/teaming.rl`; VERIFY final command and flags):
+
+   ```bash
+   teaming ask "<EXAMPLE_QUESTION_1>"
+   ```
+
+   Expected output: the answer plus the contract path, for example `<EXAMPLE_PATH_OUTPUT>`.
+
+4. Run any Cypher directly against the store:
+
+   ```bash
+   relate query --database store/teaming.rl --read-only --mode envelope "MATCH (a:Agency) RETURN a.name LIMIT 5"
+   ```
+   <!-- VERIFY exact `relate` query subcommand syntax against Relate 1.5.0 docs. -->
+
+5. Use it from Claude Code over MCP (read-only):
+
+   ```bash
+   relate serve --mcp stdio --database store/teaming.rl --read-only
+   ```
+
+   MCP config for Claude Code: <MCP_CONFIG_SNIPPET or path to file>.
+
+6. Rebuild the graph from public data (optional, about <REBUILD_MINUTES> minutes):
+
+   ```bash
+   python teaming/fetch.py && python teaming/import.py
+   ```
+
+Docker (optional): <DOCKER_STEPS — only if a docker-compose.yml ships; remove this line otherwise>.
+
+## Where the data lives
+- Persistent Relate store: [`store/teaming.rl`](store/teaming.rl) (single file, <STORE_SIZE_MB> MB, <NODE_COUNT> nodes, <REL_COUNT> relationships).
+- Raw downloads go to `data/raw/` and are not committed (rebuild with `teaming/fetch.py`).
+- Evaluation questions and results: [`eval/`](eval/).
+
+---
+
+## Data sources
+- [USAspending.gov](https://www.usaspending.gov/) public API and bulk downloads (prime awards and subawards). No key or account needed. Data is public U.S. government data. Pulled on <DATA_PULL_DATE>.
+- No other third-party data.
+
+## AI tools used
+- Claude Code (Anthropic) helped write code, docs and the evaluation set. All answers in the evaluation set were checked by hand against USAspending.gov. Details: [`notes/ai-use.md`](notes/ai-use.md).
+- Relate's Claude Code skill (`relate skill install --agent claude-code`).
+- <OTHER_AI_TOOLS — fill in from notes/ai-use.md, or remove>
+
+## Optional LLM (off by default)
+Everything above works with no key. An optional layer turns a plain-English question into Cypher.
+
+- Provider: <LLM_PROVIDER>
+- Model: <LLM_MODEL>
+- Where the key goes: copy `.env.example` to `.env` and set `<LLM_KEY_ENV_VAR>=your-key`. `.env` is gitignored; never commit a real key.
+- Run: `<LLM_COMMAND>`
+- No-cost local option: <OLLAMA_MODEL_OR_REMOVE>
+
+## Built in the contest period
+This project was started on Dec 1, 2026, after the Nov 11, 2026 start of the Relate by Neo4j Hackathon. No earlier code was reused. <REUSED_CODE_DISCLOSURE_IF_ANY>
+
+Built by JustGreen Technology, Sioux Falls, SD. Relate is a product of Neo4j, Inc. This project is not endorsed by Neo4j.
+
+## License
+MIT. See [`LICENSE`](LICENSE).

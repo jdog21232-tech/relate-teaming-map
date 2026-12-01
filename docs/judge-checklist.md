@@ -1,0 +1,71 @@
+# Submission and judge checklist (DRAFT)
+
+Draft by Session C, Dec 1, 2026. Source: https://relate.devpost.com/ and https://relate.devpost.com/rules (read Dec 1, 2026).
+Deadline: Fri Dec 11, 2026, 6:00 PM PST (8:00 PM Central). Our target: submit Dec 7.
+Tick each box only after checking it on the real repo or Devpost page, not from memory.
+
+## Disqualifiers (must all be true)
+- [ ] New project, started on or after Nov 11, 2026 (ours: Dec 1, 2026). Any reused code disclosed in README.
+- [ ] Public GitHub repo: <REPO_URL>
+- [ ] Repo topic `relate` added (required)
+- [ ] Repo topic `relate-neo4j-hackathon` added (recommended)
+- [ ] Repo stays public and tagged through Dec 17, 2026
+- [ ] Persistent Relate store committed: `store/teaming.rl` (single file), under 100 MB (<STORE_SIZE_MB> MB), opens with `relate`
+- [ ] Relate actually runs in the project (not prompt-only)
+- [ ] Demo video 1 to 2 minutes, our own work, viewable with no login: <VIDEO_URL>
+- [ ] Core features work with no API key
+- [ ] If the optional LLM ships: README names provider + model + where the key goes; `.env.example` present; no real key anywhere in Git history; video shows it working
+- [ ] No shared access codes or keys handed to judges
+- [ ] AI tools disclosed (Claude Code, and anything in `notes/ai-use.md`)
+- [ ] Third-party tools and data disclosed (Relate, USAspending.gov, Python libraries)
+- [ ] Branding: Relate name OK; logo/mascot only unmodified; no claim of Neo4j endorsement
+- [ ] Team of 1 to 4, every member 18+, one identity each
+
+## README (required template, exact headings)
+- [ ] `# Teaming Map` + one-line pitch
+- [ ] `## Use case`
+- [ ] `## How it uses Relate` with Mode: single file, Why this mode, What the graph models
+- [ ] `## Setup and run` (prerequisites, install, commands to a first result)
+- [ ] `## Where the data lives` (path to `store/teaming.rl`)
+- [ ] Answers "how are you using Relate, and why?"
+- [ ] Docker path (if any) plus a no-Docker path
+- [ ] Data sources, AI tools used, Optional LLM, License sections present
+- [ ] No `<PLACEHOLDER>` left: `grep -n '<[A-Z_]*>' README.md docs/*.md` returns nothing
+
+## Repo contents
+- [ ] `LICENSE` (MIT)
+- [ ] `.env.example` (if the LLM layer ships)
+- [ ] `.gitignore` covers `.env`, `.venv/`, `data/raw/`
+- [ ] `teaming/schema.md` matches the real graph
+- [ ] `eval/` has questions, hand-checked answers and results
+- [ ] `requirements.txt` (or equivalent) pins versions
+- [ ] Secret scan of full history is clean (e.g. `git log -p | grep -iE 'api[_-]?key|sk-'` shows nothing real)
+
+## Fresh-clone test (judge simulation, on a clean machine)
+- [ ] Clone into an empty folder on a machine that never ran the project
+- [ ] Follow README only, word for word; no fixes from memory
+- [ ] First answer with a path in under 10 minutes (actual: <FRESH_CLONE_MINUTES> min)
+- [ ] MCP server starts and Claude Code answers at least one question
+- [ ] Every README command runs as written; note any fix and update README
+
+## Devpost form
+- [ ] Title, tagline, description pasted from `docs/devpost.md`, placeholders filled
+- [ ] "Built with" tags filled
+- [ ] Repo link and video link work in a private/incognito window
+- [ ] Screenshots: <SCREENSHOT_LIST>
+- [ ] Measured result in tagline matches `eval/results.md` exactly
+- [ ] Owner reviews and submits (Claude does not submit)
+
+## Judging criteria self-check (100 points)
+| Criterion | Pts | Our evidence |
+|---|---|---|
+| Relate and connected context | 30 | Multi-hop path queries; every answer returns the path; single-file store; MCP |
+| Functionality and completeness | 25 | `teaming ask` templates: <TEMPLATE_COUNT> working; eval <GRAPH_SCORE>/<EVAL_N> |
+| Usefulness | 20 | Named user: small IT firm seeking federal work and teaming partners |
+| Documentation and reproducibility | 15 | Required README template; fresh-clone test result |
+| Creativity | 10 | Empty lane: no gallery entry covers federal contracting (as of Dec 1) |
+
+## After submitting (buffer Dec 8 to 11)
+- [ ] Re-check repo is public and tagged
+- [ ] Re-run the fresh-clone test
+- [ ] No new features

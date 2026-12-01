@@ -36,11 +36,11 @@ A firm is one Recipient node whether it is a prime, a sub or both, so a teaming 
 
 Scope of the committed graph: prime contracts (award types A to D) and their reported subcontracts, any action dated FY2024 to FY2026, for IT, engineering, consulting and facilities-support work (NAICS 541511, 541512, 541519, 518210, 541330, 541611, 541690, 561210). Prime awards performed in South Dakota, Minnesota, Iowa, Nebraska or North Dakota, plus every subcontract performed in those states or won by a firm based there.
 
-Measured result: on <EVAL_N> questions whose answers are checked against USAspending.gov's live API, graph queries answered <GRAPH_SCORE>/<EVAL_N> correctly versus <FLAT_SCORE>/<EVAL_N> for keyword search over the same flat CSV (median time <GRAPH_MEDIAN_MS> ms vs <FLAT_MEDIAN_MS> ms). Method and raw results: [`eval/`](eval/).
+Measured result: on 20 questions whose answers are checked against USAspending.gov's live API, `teaming ask` answered 20/20 exactly versus 4/20 for keyword search (BM25) over the same rows as a flat CSV. The question router was written from those 20 questions, so we also reworded all 20 before running either system on the new wording: 18/20 vs 3/20. Flat search is faster (median 1.5 ms vs 55 ms per question); it just cannot link two records. Method, caveats and every answer with its path: [`eval/results.md`](eval/results.md).
 
 ## How it uses Relate
 - Mode: single file (`store/teaming.rl`)
-- Why this mode: one portable file that a judge or a small business can download, inspect and query with no server and no account. It is small enough to commit to Git (<STORE_SIZE_MB> MB) and opens the same way from the CLI, from Python and from the MCP server.
+- Why this mode: one portable file that a judge or a small business can download, inspect and query with no server and no account. It is small enough to commit to Git (16.3 MB) and opens the same way from the CLI, from Python and from the MCP server.
 - What the graph models: federal prime awards and their subawards as a connected graph. Nodes: Agency, SubAgency, Office, Award, Recipient, Subaward, NAICS, PSC, Place, SetAside. Relationships: AWARDED_BY, PART_OF, AWARDED_TO, HAS_SUBAWARD, SUBAWARDED_TO, CLASSIFIED_AS, PERFORMED_IN, SET_ASIDE_FOR, LOCATED_IN. Full property list: [`teaming/schema.md`](teaming/schema.md).
 
 Relate features used:
@@ -48,13 +48,13 @@ Relate features used:
 - Read-only queries with JSON envelope output (`--read-only --mode envelope`).
 - 10 parameterized Cypher templates in [`queries/`](queries/) (who buys, who wins, teaming partners, recompete radar, ...). Run them all with `python queries/run.py`, or one through the CLI: `relate query --database store/teaming.rl --read-only --param state=MN "$(cat queries/t04_teaming_partners.cypher)"`.
 - MCP server (`relate serve --mcp stdio --read-only`) so Claude Code and other agents can query the same file.
-- <FULLTEXT_OR_VECTOR_FEATURE: fill in only if shipped, e.g. full-text search over award descriptions>
+- Full-text indexes (`CREATE FULLTEXT INDEX`, then `SEARCH ... IN (FULLTEXT INDEX ...)` in Cypher) over award, subaward, PSC and NAICS descriptions: "we sell cybersecurity services" finds the matching contracts, then the graph walks to their buyers, winners and the primes that sub that work out (`teaming ask`, templates T11 and T12).
 - Transactions for the import (`teaming/import.py`).
 
 ## Setup and run
-Prerequisites: macOS or Linux, Python <PYTHON_VERSION>+, Git. No API key and no account are needed for anything in this section.
+Prerequisites: macOS or Linux, Python 3.9+, Git. No API key and no account are needed for anything in this section.
 
-1. Install Relate <RELATE_VERSION> (the installer checks the signature and SHA-256):
+1. Install Relate 1.5.0 (the installer checks the signature and SHA-256):
 
    ```bash
    curl -sSfL https://relatedb.ai/install.sh | bash
@@ -90,7 +90,7 @@ Prerequisites: macOS or Linux, Python <PYTHON_VERSION>+, Git. No API key and no 
          path: Department of Defense -> Department of the Army -> W6QK ACC-ORLANDO -> W900KK24F0705 -> 4104289137 -> SUPERIOR ACCESS SOLUTIONS INC
    ```
 
-   `teaming ask --list` shows the 17 question shapes it understands; `--explain` prints the Cypher it ran.
+   `teaming ask --list` shows the 19 question shapes it understands; `--explain` prints the Cypher it ran.
    Another one: `teaming ask "Regency Consulting also works as a subcontractor. Under which prime, and for which sub-agency?"`
 
 4. Run any Cypher directly against the store:
@@ -109,29 +109,48 @@ Prerequisites: macOS or Linux, Python <PYTHON_VERSION>+, Git. No API key and no 
    It exposes `read_cypher` (read-only; writes are refused) and `get_schema`. Try: "Using the teaming-map tools, which primes
    subcontract to Iowa-based firms? Show the contract path." The templates in `queries/` are good starting Cypher.
 
-6. Rebuild the graph from public data (optional, about <REBUILD_MINUTES> minutes):
+6. Rebuild the graph from public data (optional, about 12 minutes):
 
    ```bash
    python teaming/fetch.py && python teaming/import.py --force
    ```
 
-Docker (optional): <DOCKER_STEPS — only if a docker-compose.yml ships; remove this line otherwise>.
+7. Re-run the evaluation (optional). `eval/verify.py` re-checks every expected answer against the live USAspending API;
+   `eval/run_eval.py` runs graph vs flat and rewrites `eval/results.md`. The flat baseline reads the raw CSVs, so run step 6's
+   `python teaming/fetch.py` first.
+
+   ```bash
+   python eval/verify.py && python eval/run_eval.py
+   ```
+
+Docker (optional; the steps above are the no-Docker path). Needs Docker with Compose; the image installs Relate and the Python package:
+
+```bash
+docker compose up
+```
+
+```bash
+docker compose run --rm teaming ask "Which primes already subcontract to Iowa-based firms?"
+```
+
+```bash
+docker compose run --rm --entrypoint relate teaming query --database store/teaming.rl --read-only "MATCH (n) RETURN count(n)"
+```
 
 ## Where the data lives
-- Persistent Relate store: [`store/teaming.rl`](store/teaming.rl) (single file, <STORE_SIZE_MB> MB, <NODE_COUNT> nodes, <REL_COUNT> relationships).
+- Persistent Relate store: [`store/teaming.rl`](store/teaming.rl) (single file, 16.3 MB, 11,429 nodes, 35,932 relationships).
 - Raw downloads go to `data/raw/` and are not committed (rebuild with `teaming/fetch.py`).
 - Evaluation questions and results: [`eval/`](eval/).
 
 ---
 
 ## Data sources
-- [USAspending.gov](https://www.usaspending.gov/) public API and bulk downloads (prime awards and subawards). No key or account needed. Data is public U.S. government data. Pulled on <DATA_PULL_DATE>.
+- [USAspending.gov](https://www.usaspending.gov/) public API and bulk downloads (prime awards and subawards). No key or account needed. Data is public U.S. government data. Pulled on Dec 1, 2026.
 - No other third-party data.
 
 ## AI tools used
 - Claude Code (Anthropic) helped write code, docs and the evaluation set. Every expected answer in the evaluation set is checked against USAspending.gov's live public API by `eval/verify.py` (anyone can re-run it), and against the committed graph by `eval/graph_check.py`. Details: [`notes/ai-use.md`](notes/ai-use.md).
 - Relate's Claude Code skill (`relate skill install --agent claude-code`).
-- <OTHER_AI_TOOLS — fill in from notes/ai-use.md, or remove>
 
 ## Optional LLM (off by default)
 Everything above works with no key. An optional layer turns a plain-English question into Cypher.

@@ -26,7 +26,7 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 from flat import K, Flat  # noqa: E402
 from score import score  # noqa: E402
-from teaming.ask import Asker  # noqa: E402
+from teaming.ask import INTENTS, Asker  # noqa: E402
 
 RUNS = HERE / "runs"
 
@@ -115,7 +115,7 @@ def write_results(res, qs, graph_setup, flat_setup, flat_rows):
     L += ["", "## Paraphrase misses (graph)", "",
           (", ".join(f"{i} (shape picked: {gp['raw'][i].get('intent')})" for i in miss) or "none"), ""]
     L += ["## How to read this honestly", "",
-          "- **The graph's original-wording score is in-sample.** `teaming/ask.py` routes a question to one of 17 question",
+          f"- **The graph's original-wording score is in-sample.** `teaming/ask.py` routes a question to one of {len(INTENTS)} question",
           "  shapes with wording rules, and those rules were written while looking at these 20 questions (the expected",
           "  answers were not used to write rules; they were used to find Cypher bugs, each listed in `notes/day3.md`).",
           "  The paraphrase set is the fairer number for the router. Entity lookup (states, NAICS, agencies, firms,",

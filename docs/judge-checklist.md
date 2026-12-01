@@ -10,7 +10,7 @@ Tick each box only after checking it on the real repo or Devpost page, not from 
 - [ ] Repo topic `relate` added (required)
 - [ ] Repo topic `relate-neo4j-hackathon` added (recommended)
 - [ ] Repo stays public and tagged through Dec 17, 2026
-- [ ] Persistent Relate store committed: `store/teaming.rl` (single file), under 100 MB (<STORE_SIZE_MB> MB), opens with `relate`
+- [ ] Persistent Relate store committed: `store/teaming.rl` (single file), under 100 MB (16.3 MB), opens with `relate`
 - [ ] Relate actually runs in the project (not prompt-only)
 - [ ] Demo video 1 to 2 minutes, our own work, viewable with no login: <VIDEO_URL>
 - [ ] Core features work with no API key
@@ -60,7 +60,7 @@ Tick each box only after checking it on the real repo or Devpost page, not from 
 | Criterion | Pts | Our evidence |
 |---|---|---|
 | Relate and connected context | 30 | Multi-hop path queries; every answer returns the path; single-file store; MCP |
-| Functionality and completeness | 25 | `teaming ask` templates: <TEMPLATE_COUNT> working; eval <GRAPH_SCORE>/<EVAL_N> |
+| Functionality and completeness | 25 | `teaming ask` templates: 19 question shapes and 12 Cypher templates working; eval 20/20 |
 | Usefulness | 20 | Named user: small IT firm seeking federal work and teaming partners |
 | Documentation and reproducibility | 15 | Required README template; fresh-clone test result |
 | Creativity | 10 | Empty lane: no gallery entry covers federal contracting (as of Dec 1) |

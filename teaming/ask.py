@@ -64,7 +64,13 @@ class Vocab:
 
 
 def entities(q, vocab):
-    e = {"pop": [], "home": [], "naics": re.findall(r"\b\d{6}\b", q), "org": None, "firm": None, "set_aside": []}
+    e = {"pop": [], "home": [], "naics": re.findall(r"\b\d{6}\b", q), "org": None, "firm": None, "set_aside": [],
+         "term": None}
+    # "What I sell": a quoted phrase, or the words after "I sell" / "we sell" / "we provide" / "we do".
+    m = re.search(r'"([^"]{3,})"', q) or re.search(
+        r"\b(?:i|we)\s+(?:sell|provide|offer|do)\s+(.+?)(?:\s+(?:in|to|for)\s+[A-Z]|[.?,;]|$)", q, re.I)
+    if m:
+        e["term"] = m.group(1).strip()
     low = q.lower()
     # States: names, or 2-letter codes in capitals. "based in X" / "X-based" means the firm's home state.
     mentions = [(m.start(), code) for name, code in STATE_NAMES.items() for m in re.finditer(name, low)]
@@ -141,6 +147,20 @@ def top_prime(e, by_dollars):
 
 
 INTENTS = {
+    # --- "what I sell" (full-text index over descriptions, then the graph)
+    "what_i_sell_buyers": ("set", "Buyers of work matching your words, and who wins it", lambda e: (
+        "MATCH (a:Award) SEARCH a IN (FULLTEXT INDEX award_text FOR $term LIMIT 300) "
+        f"WITH a WHERE {pop_where('a', 'prime_pop')} AND {naics_where()} "
+        "MATCH p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a)-[:AWARDED_TO]->(r:Recipient) "
+        "WITH sa, count(DISTINCT a) AS n, collect(DISTINCT r.name)[0..4] AS detail, collect(p)[0] AS p "
+        f"RETURN sa.name AS answer, n AS measure, detail, {PATH} ORDER BY measure DESC LIMIT 15")),
+    "what_i_sell_primes": ("set", "Primes that sub out work matching your words", lambda e: (
+        "MATCH (s:Subaward) SEARCH s IN (FULLTEXT INDEX subaward_text FOR $term LIMIT 500) "
+        "MATCH p = (:Agency)<-[:PART_OF]-(:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s)-[:SUBAWARDED_TO]->(sub:Recipient) "
+        "WHERE ($home IS NULL OR EXISTS { (sub)-[:LOCATED_IN]->(:Place)-[:PART_OF*0..1]->(hp:Place) WHERE hp.key IN $home }) "
+        "MATCH (a)-[:AWARDED_TO]->(prime:Recipient) "
+        "WITH prime, count(DISTINCT s) AS n, collect(DISTINCT sub.name)[0..4] AS detail, collect(p)[0] AS p "
+        f"RETURN prime.name AS answer, n AS measure, detail, {PATH} ORDER BY measure DESC LIMIT 15")),
     # --- one hop
     "top_prime_by_count": ("single", "Firm with the most prime awards", lambda e: top_prime(e, False)),
     "top_prime_by_dollars": ("single", "Firm with the most dollars obligated", lambda e: top_prime(e, True)),
@@ -236,6 +256,8 @@ def route(q, e):
     """Pick a question shape from the wording and the entities found. Returns an INTENTS key or None."""
     low = q.lower()
     sub_word = re.search(r"subcontract|subaward|\bsubs?\b", low)
+    if e["term"]:
+        return "what_i_sell_primes" if (e["home"] or re.search(r"\bprimes?\b", low)) else "what_i_sell_buyers"
     if e["firm"]:
         if "only as a subcontractor" in low or "never as a direct prime" in low:
             return "sub_only_buyers"
@@ -275,6 +297,18 @@ def route(q, e):
     return None
 
 
+FILLER = {"services", "service", "support", "work", "solutions", "products", "and", "or", "the", "a", "an", "of",
+          "for", "it", "our", "we", "my", "like", "kind", "that", "this", "things", "stuff"}
+
+
+def fulltext_query(term, mode="and"):
+    """Relate's full-text query: plain words are ORed, `AND` and `word*` work, phrases do not. Drop filler words
+    and require every remaining word (mode "and"), or accept any (mode "or")."""
+    words = [w for w in re.findall(r"[a-z0-9]+", (term or "").lower()) if w not in FILLER] or \
+        re.findall(r"[a-z0-9]+", (term or "").lower())
+    return (" AND " if mode == "and" else " ").join(words) or None
+
+
 def params(e, scope):
     eval_scope = scope == "eval"
     return {
@@ -286,6 +320,7 @@ def params(e, scope):
         "org_ag": e["org"]["code"] if e["org"] and e["org"]["label"] == "Agency" else None,
         "firm": e["firm"]["keys"] if e["firm"] else None,
         "set_aside": e["set_aside"] or None,
+        "term": fulltext_query(e["term"]),
         "s1": e["pop"][0] if len(e["pop"]) > 1 else None,
         "s2": e["pop"][1] if len(e["pop"]) > 1 else None,
     }
@@ -309,6 +344,9 @@ class Asker:
         cypher = build(e)
         p = params(e, scope)
         rows = self.db.execute(cypher, p).data()
+        if not rows and intent.startswith("what_i_sell") and " AND " in (p["term"] or ""):
+            p["term"] = fulltext_query(e["term"], mode="or")  # no award matches every word: accept any word
+            rows = self.db.execute(cypher, p).data()
         out.update(kind=kind, title=title, cypher=cypher, params=p, rows=rows)
         names = list(dict.fromkeys(r["answer"] for r in rows))
         if kind == "single":
@@ -329,6 +367,9 @@ def render(out, explain=False, max_rows=10):
     if out.get("error"):
         return "\n".join(lines + [out["error"]])
     ans = out["answer"]
+    if not out["rows"]:
+        return "\n".join(lines + [f"A ({out['title']}): no matching records in the graph "
+                                  f"({out['ms']:.0f} ms, shape: {out['intent']}). Try fewer or broader words, or another state."])
     if isinstance(ans, list) and out.get("kind") != "pair":
         shown = ", ".join(ans[:10]) + (f" (+{len(ans) - 10} more)" if len(ans) > 10 else "")
     else:

@@ -9,7 +9,7 @@ Replace every <PLACEHOLDER> with a measured value, or cut the sentence.
 Teaming Map
 
 ## Tagline (Devpost limit: check field length before pasting)
-Find who buys what you sell, who wins it, and which primes sub to firms like yours, with the contract path that proves it. <GRAPH_SCORE>/<EVAL_N> vs <FLAT_SCORE>/<EVAL_N> for flat search.
+Find who buys what you sell, who wins it, and which primes sub to firms like yours, with the contract path that proves it. 20/20 vs 4/20 for flat keyword search (18/20 vs 3/20 on reworded questions).
 
 Short fallback: Federal teaming partners for small businesses, every answer a contract path.
 
@@ -24,9 +24,9 @@ Owners and business-development staff at 5 to 50 person firms looking for their 
 ### What it does
 Ask a question. Get an answer and the chain of contract records behind it:
 
-> "<EXAMPLE_QUESTION_1>"
+> "Which primes on Army awards subcontracted to Minnesota-based firms, and who was the sub?"
 >
-> <EXAMPLE_PATH_OUTPUT>
+> Department of Defense -> Department of the Army -> W6QK ACC-ORLANDO -> W900KK24F0705 -> subaward 4104289137 -> SUPERIOR ACCESS SOLUTIONS INC (prime: Lockheed Martin)
 
 Every answer is a path through real award records, so you can check each step on USAspending.gov.
 
@@ -41,17 +41,17 @@ Every answer is a path through real award records, so you can check each step on
 
 A firm is one Recipient node whether it is a prime, a sub or both. That is what turns "who wins" and "who subs to whom" into one connected question.
 
-Scope: prime contracts and their reported subcontracts, any action dated FY2024 to FY2026, IT, engineering, consulting and facilities-support NAICS codes; prime work performed in SD, MN, IA, NE and ND, plus every subcontract performed there or won by a firm based there. <NODE_COUNT> nodes and <REL_COUNT> relationships in one <STORE_SIZE_MB> MB file.
+Scope: prime contracts and their reported subcontracts, any action dated FY2024 to FY2026, IT, engineering, consulting and facilities-support NAICS codes; prime work performed in SD, MN, IA, NE and ND, plus every subcontract performed there or won by a firm based there. 11,429 nodes and 35,932 relationships in one 16.3 MB file.
 
 ### How it uses Relate
 - **Single-file store** (`store/teaming.rl`) committed to the repo. One file, no server, no account.
 - **Cypher path queries** behind a small CLI (`teaming ask`). Answers come back as paths, not scores.
 - **MCP server** (`relate serve --mcp stdio --read-only`) so Claude Code can answer the same questions from the same file.
-- <FULLTEXT_OR_VECTOR_FEATURE — only if shipped>
+- **Full-text search** over contract descriptions for "what I sell", then graph traversal to buyers, winners and primes.
 - <WASM_BROWSER_VIEW — only if shipped>
 
 ### Measured result
-We wrote <EVAL_N> questions and checked every answer against USAspending.gov's live public API with a script anyone can re-run (`eval/verify.py`). Graph queries got <GRAPH_SCORE>/<EVAL_N> right. Keyword search over the same data as a flat CSV got <FLAT_SCORE>/<EVAL_N>. Median time: <GRAPH_MEDIAN_MS> ms vs <FLAT_MEDIAN_MS> ms. Questions, answers and scoring: `eval/` in the repo.
+We wrote 20 questions and checked every answer against USAspending.gov's live public API with a script anyone can re-run (`eval/verify.py`). Graph queries got 20/20 right; keyword search over the same data as a flat CSV got 4/20. Because our question router was written from those questions, we reworded all 20 before running either system again: 18/20 vs 3/20. Flat search is faster (1.5 ms vs 55 ms median), but it cannot link a firm's prime contracts to its subcontracts. Questions, answers and scoring: `eval/` in the repo.
 
 ### Works with no key
 The store, the CLI and the MCP server need no API key. An optional plain-English layer uses <LLM_PROVIDER> <LLM_MODEL>; the key goes in `.env` (see `.env.example`).
@@ -60,17 +60,17 @@ The store, the CLI and the MCP server need no API key. An optional plain-English
 <NEXT_STEPS — e.g. more states and NAICS codes; keep honest and short>
 
 ## Built with
-Relate (Neo4j), Cypher, Python, USAspending.gov API, Model Context Protocol (MCP), Claude Code, <OTHER_STACK_ITEMS>
+Relate (Neo4j), Cypher, Python, USAspending.gov API, Model Context Protocol (MCP), Claude Code, Docker
 
 ## Try it
 - Repo: <REPO_URL>
 - Video: <VIDEO_URL>
 
 ## AI and third-party disclosure
-- AI tools: Claude Code (Anthropic) helped write code, docs and the evaluation questions. All evaluation answers are checked against the live USAspending.gov API by `eval/verify.py`. <OTHER_AI_TOOLS>
+- AI tools: Claude Code (Anthropic) helped write code, docs and the evaluation questions. All evaluation answers are checked against the live USAspending.gov API by `eval/verify.py`.
 - Optional runtime LLM: <LLM_PROVIDER> <LLM_MODEL>, off by default.
 - Data: USAspending.gov public data (no key, no account).
-- Third-party tools: Relate <RELATE_VERSION> (Apache 2.0), <PYTHON_LIBRARIES>.
+- Third-party tools: Relate 1.5.0 (Apache 2.0), relate-db 1.5.0, PyYAML.
 - New project: started Dec 1, 2026, during the contest period. No earlier code reused.
 
 ## Team

@@ -1,0 +1,7 @@
+# docker compose up             -> lists the question shapes, then asks the example question
+# docker compose run --rm teaming ask "Which primes already subcontract to Iowa-based firms?"
+services:
+  teaming:
+    build: .
+    image: teaming-map:local
+    command: ["ask", "Which primes on Army awards subcontracted to Minnesota-based firms, and who was the sub?"]

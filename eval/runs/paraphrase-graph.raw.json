@@ -3,7 +3,7 @@
   "question": "In South Dakota, which company has won the largest number of IT prime contracts since FY2024?",
   "exact": 0,
   "partial": 0.0,
-  "ms": 1.4257920000000368,
+  "ms": 0.3658330000000376,
   "intent": null,
   "rows": [],
   "answer": null,
@@ -13,7 +13,7 @@
   "question": "Which sub-agency awarded the most IT prime contracts for work in Minnesota?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 56.88112499999942,
+  "ms": 59.00491600000013,
   "intent": "top_buyer_subagency",
   "rows": [
    {
@@ -48,6 +48,7 @@
    "org_ag": null,
    "firm": null,
    "set_aside": null,
+   "term": null,
    "s1": null,
    "s2": null
   }
@@ -56,7 +57,7 @@
   "question": "Who received the most dollars obligated on IT contracts performed in Iowa?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 58.514457999999436,
+  "ms": 61.68608399999975,
   "intent": "top_prime_by_dollars",
   "rows": [
    {
@@ -92,6 +93,7 @@
    "org_ag": null,
    "firm": null,
    "set_aside": null,
+   "term": null,
    "s1": null,
    "s2": null
   }
@@ -100,7 +102,7 @@
   "question": "Which companies won Iowa IT prime contracts under a HUBZone set-aside (HZC)?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 1.7678329999997189,
+  "ms": 1.8924580000003743,
   "intent": "set_aside_winners",
   "rows": [
    {
@@ -140,6 +142,7 @@
    "set_aside": [
     "HZC"
    ],
+   "term": null,
    "s1": null,
    "s2": null
   }
@@ -148,7 +151,7 @@
   "question": "Which departments bought NAICS 541512 work performed in North Dakota?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 35.317125000000615,
+  "ms": 37.422499999999914,
   "intent": "buying_departments",
   "rows": [
    {
@@ -220,6 +223,7 @@
    "org_ag": null,
    "firm": null,
    "set_aside": null,
+   "term": null,
    "s1": null,
    "s2": null
   }
@@ -228,7 +232,7 @@
   "question": "Who got the most subawards for work performed in Nebraska?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 61.466334000000344,
+  "ms": 61.061708000000436,
   "intent": "top_sub_by_count",
   "rows": [
    {
@@ -265,6 +269,7 @@
    "org_ag": null,
    "firm": null,
    "set_aside": null,
+   "term": null,
    "s1": null,
    "s2": null
   }
@@ -273,7 +278,7 @@
   "question": "Under GSA's Federal Acquisition Service, which primes sent subcontract work performed in Iowa, and to whom?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 41.80287500000013,
+  "ms": 40.17204200000002,
   "intent": "primes_subbing",
   "rows": [
    {
@@ -340,6 +345,7 @@
    "org_ag": null,
    "firm": null,
    "set_aside": null,
+   "term": null,
    "s1": null,
    "s2": null
   },
@@ -362,7 +368,7 @@
   "question": "Which primes on Air Force IT contracts have subawards performed in Nebraska?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 60.74141700000002,
+  "ms": 63.53649999999966,
   "intent": "primes_subbing",
   "rows": [
    {
@@ -834,6 +840,7 @@
    "org_ag": null,
    "firm": null,
    "set_aside": null,
+   "term": null,
    "s1": null,
    "s2": null
   },
@@ -980,7 +987,7 @@
   "question": "Which companies were subcontractors on Department of the Navy IT contracts in the five states?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 36.930665999999945,
+  "ms": 35.62679200000041,
   "intent": "subs_on_buyer",
   "rows": [
    {
@@ -1070,6 +1077,7 @@
    "org_ag": null,
    "firm": null,
    "set_aside": null,
+   "term": null,
    "s1": "SD",
    "s2": "MN"
   },
@@ -1096,7 +1104,7 @@
   "question": "Which firms won IT prime contracts in both North Dakota and Minnesota?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 53.17562499999973,
+  "ms": 50.60170799999941,
   "intent": "primes_in_both_states",
   "rows": [
    {
@@ -1214,6 +1222,7 @@
    "org_ag": null,
    "firm": null,
    "set_aside": null,
+   "term": null,
    "s1": "ND",
    "s2": "MN"
   }
@@ -1222,7 +1231,7 @@
   "question": "Which firms show up both as a prime and as a subcontractor in the five states?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 140.42475000000022,
+  "ms": 139.4684580000005,
   "intent": "prime_and_sub_firms",
   "rows": [
    {
@@ -1346,6 +1355,7 @@
    "org_ag": null,
    "firm": null,
    "set_aside": null,
+   "term": null,
    "s1": "SD",
    "s2": "MN"
   }
@@ -1354,7 +1364,7 @@
   "question": "Which primes on Centers for Medicare and Medicaid Services contracts subcontracted work in the five states, and to whom?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 31.532540999999803,
+  "ms": 32.222415999999754,
   "intent": "primes_subbing",
   "rows": [
    {
@@ -1456,6 +1466,7 @@
    "org_ag": null,
    "firm": null,
    "set_aside": null,
+   "term": null,
    "s1": "SD",
    "s2": "MN"
   },
@@ -1486,7 +1497,7 @@
   "question": "Sterling Computers works as a subcontractor on Air Force contracts. Under which primes?",
   "exact": 0,
   "partial": 0.286,
-  "ms": 65.7881250000001,
+  "ms": 71.88912500000022,
   "intent": "prime_and_buyer_for_sub",
   "rows": [
    {
@@ -1979,6 +1990,7 @@
     "YZTLALWM4UC7"
    ],
    "set_aside": null,
+   "term": null,
    "s1": null,
    "s2": null
   },
@@ -2129,7 +2141,7 @@
   "question": "Which subcontractors work under General Dynamics Information Technology in the five states?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 124.99995900000016,
+  "ms": 136.50587500000012,
   "intent": "subs_of_prime_firm",
   "rows": [
    {
@@ -2266,6 +2278,7 @@
     "SMNWM6HN79X5"
    ],
    "set_aside": null,
+   "term": null,
    "s1": "SD",
    "s2": "MN"
   }
@@ -2274,7 +2287,7 @@
   "question": "On Army IT contracts, which primes used a Minnesota-based subcontractor, and who was the sub?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 39.40620799999994,
+  "ms": 45.59108400000067,
   "intent": "primes_subbing_to_based",
   "rows": [
    {
@@ -2327,6 +2340,7 @@
    "org_ag": null,
    "firm": null,
    "set_aside": null,
+   "term": null,
    "s1": null,
    "s2": null
   },
@@ -2341,7 +2355,7 @@
   "question": "Which primes on Federal Acquisition Service contracts subcontract to Nebraska-based firms?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 44.44987499999975,
+  "ms": 47.362833000000215,
   "intent": "primes_subbing_to_based",
   "rows": [
    {
@@ -2461,6 +2475,7 @@
    "org_ag": null,
    "firm": null,
    "set_aside": null,
+   "term": null,
    "s1": null,
    "s2": null
   },
@@ -2491,7 +2506,7 @@
   "question": "Peraton Enterprise Solutions subcontracts Air Force work performed in Nebraska. In which states are its subcontractors based?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 58.763916000000194,
+  "ms": 59.928332999999334,
   "intent": "sub_home_states",
   "rows": [
    {
@@ -2722,6 +2737,7 @@
     "MBSRAWAQ9559"
    ],
    "set_aside": null,
+   "term": null,
    "s1": null,
    "s2": null
   }
@@ -2730,7 +2746,7 @@
   "question": "Regency Consulting also works as a subcontractor. Under which prime, and for which sub-agency?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 55.92166600000059,
+  "ms": 55.64183299999925,
   "intent": "prime_and_buyer_for_sub",
   "rows": [
    {
@@ -2781,6 +2797,7 @@
     "SC8LMLWA6H51"
    ],
    "set_aside": null,
+   "term": null,
    "s1": null,
    "s2": null
   },
@@ -2795,7 +2812,7 @@
   "question": "Which sub-agencies does Sterling Computers reach only as a subcontractor, never as a direct prime?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 300.57020799999987,
+  "ms": 308.49720900000045,
   "intent": "sub_only_buyers",
   "rows": [
    {
@@ -2922,6 +2939,7 @@
     "YZTLALWM4UC7"
    ],
    "set_aside": null,
+   "term": null,
    "s1": null,
    "s2": null
   }
@@ -2930,7 +2948,7 @@
   "question": "Which Nebraska-based subcontractors also won IT prime contracts themselves, and from which departments?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 17.461582999999337,
+  "ms": 18.62566600000015,
   "intent": "based_subs_with_primes",
   "rows": [
    {
@@ -3004,6 +3022,7 @@
    "org_ag": null,
    "firm": null,
    "set_aside": null,
+   "term": null,
    "s1": null,
    "s2": null
   },

@@ -308,7 +308,13 @@ def write(g, store):
         db.rollback()
         raise
     db.autocommit = True
+    # Full-text indexes for "what I sell" matching (queries/t11, `teaming ask` shape what_i_sell).
+    for name, label in FULLTEXT.items():
+        db.execute(f"CREATE FULLTEXT INDEX {name} IF NOT EXISTS FOR (n:{label}) ON EACH [n.description]")
     return db
+
+
+FULLTEXT = {"award_text": "Award", "subaward_text": "Subaward", "psc_text": "PSC", "naics_text": "NAICS"}
 
 
 def verify(db, g, n_primes, n_subs):
@@ -339,6 +345,10 @@ def verify(db, g, n_primes, n_subs):
         "Agency/SubAgency names in subaward-file spelling": "MATCH (n) WHERE (n:Agency OR n:SubAgency) AND "
             "(n.name = toUpper(n.name) OR n.name =~ '.*\\\\([A-Z]{2,}\\\\)$' OR n.name STARTS WITH 'DEPT') RETURN count(n) AS c",
     }
+    for name, label in FULLTEXT.items():  # each full-text index exists and finds something
+        checks[f"Full-text index {name} returns no hits for 'services'"] = (
+            f"MATCH (n:{label}) SEARCH n IN (FULLTEXT INDEX {name} FOR 'services' LIMIT 1) "
+            "WITH count(n) AS hits RETURN CASE WHEN hits > 0 THEN 0 ELSE 1 END AS c")
     for label, q in checks.items():
         bad = db.execute(q).single()["c"]
         ok &= bad == 0

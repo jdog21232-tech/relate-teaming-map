@@ -3,7 +3,7 @@
   "question": "In South Dakota, which company has won the largest number of IT prime contracts since FY2024?",
   "exact": 0,
   "partial": 0.25,
-  "ms": 1.5,
+  "ms": 1.6,
   "column": "firm",
   "hits": 20,
   "answer": [
@@ -103,7 +103,7 @@
   "question": "Who received the most dollars obligated on IT contracts performed in Iowa?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 0.7,
+  "ms": 0.8,
   "column": "firm",
   "hits": 20,
   "answer": "REGENCY CONSULTING INC",
@@ -481,7 +481,7 @@
   "question": "Which firms won IT prime contracts in both North Dakota and Minnesota?",
   "exact": 0,
   "partial": 0.0,
-  "ms": 1.4,
+  "ms": 1.3,
   "column": "firm",
   "hits": 20,
   "answer": [
@@ -1014,7 +1014,7 @@
   "question": "Which sub-agencies does Sterling Computers reach only as a subcontractor, never as a direct prime?",
   "exact": 0,
   "partial": 0.125,
-  "ms": 1.4,
+  "ms": 1.5,
   "column": "sub_agency",
   "hits": 20,
   "answer": [
@@ -1070,7 +1070,7 @@
   "question": "Which Nebraska-based subcontractors also won IT prime contracts themselves, and from which departments?",
   "exact": 0,
   "partial": 0.167,
-  "ms": 1.8,
+  "ms": 1.7,
   "column": "sub",
   "hits": 20,
   "answer": [

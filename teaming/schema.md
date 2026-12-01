@@ -99,12 +99,17 @@ RETURN prime.name AS prime, count(DISTINCT sub) AS mn_subs, sum(s.amount) AS sub
 ORDER BY sub_dollars DESC LIMIT 10
 ```
 
-5. For one firm (by UEI), show every agency it has worked for, as prime or as sub, with the path.
+5. For one firm (by UEI), show every agency it has worked for, as prime or as sub.
+   (Two separate OPTIONAL MATCHes multiply: for Sterling, 407 prime paths x 158 sub paths hit Relate's
+   256 MB value limit. A `CALL { ... UNION ... }` keeps the two roles apart.)
 ```cypher
 MATCH (r:Recipient {uei:$uei})
-OPTIONAL MATCH p1 = (r)<-[:AWARDED_TO]-(:Award)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(:Agency)
-OPTIONAL MATCH p2 = (r)<-[:SUBAWARDED_TO]-(:Subaward)<-[:HAS_SUBAWARD]-(:Award)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(:Agency)
-RETURN p1, p2
+CALL {
+  WITH r MATCH (r)<-[:AWARDED_TO]-(:Award)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(ag:Agency) RETURN ag, 'prime' AS role
+  UNION
+  WITH r MATCH (r)<-[:SUBAWARDED_TO]-(:Subaward)<-[:HAS_SUBAWARD]-(:Award)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(ag:Agency) RETURN ag, 'sub' AS role
+}
+RETURN ag.name AS agency, collect(DISTINCT role) AS roles ORDER BY agency
 ```
 
 Counts and data-quality notes after the first import: see `notes/day1.md`.
@@ -120,7 +125,14 @@ Counts and data-quality notes after the first import: see `notes/day1.md`.
   `small_business` is only known for firms that also hold a prime award in the sample (else null).
 - A `Recipient` can have more than one `LOCATED_IN` edge when its address differs across rows.
 - `Subaward.key` = `"<SAM report id>:<subaward number>"`.
+- `Agency` and `SubAgency` are keyed on code. Display names come from the prime file; a code seen only in
+  the subaward file gets a cleaned name (`org_name()` in `import.py`: "MISSILE DEFENSE AGENCY (MDA)" ->
+  "Missile Defense Agency"). `import.py` fails the build if a subaward-file spelling is left.
+- A few firms have `LOCATED_IN` edges to two states (address changed between rows), so a "based in"
+  filter can include them for either state.
 
 ## Changelog
 - 2026-12-01 v1: first version.
 - 2026-12-01 v1.1: added "Data notes that affect queries" after the first import. No label, type or property renamed.
+- 2026-12-01 v1.2 (Day 2 review, run early): example 5 rewritten (the old form hit the 256 MB value limit); agency name
+  note added. No label, type or property renamed.

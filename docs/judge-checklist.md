@@ -30,14 +30,14 @@ Tick each box only after checking it on the real repo or Devpost page, not from 
 - [ ] Answers "how are you using Relate, and why?"
 - [ ] Docker path (if any) plus a no-Docker path
 - [ ] Data sources, AI tools used, Optional LLM, License sections present
-- [ ] No `<PLACEHOLDER>` left: `grep -n '<[A-Z_]*>' README.md docs/*.md` returns nothing
+- [ ] No placeholder left: `grep -nE '<[A-Z][A-Z0-9_]+([ >]|$)' README.md docs/*.md` returns nothing (the old pattern `<[A-Z_]*>` missed placeholders with a digit or a note after the name)
 
 ## Repo contents
 - [ ] `LICENSE` (MIT)
 - [ ] `.env.example` (if the LLM layer ships)
 - [ ] `.gitignore` covers `.env`, `.venv/`, `data/raw/`
 - [ ] `teaming/schema.md` matches the real graph
-- [ ] `eval/` has questions, hand-checked answers and results
+- [ ] `eval/` has questions, answers checked by `eval/verify.py` (live API) and `eval/graph_check.py` (store), and results
 - [ ] `requirements.txt` (or equivalent) pins versions
 - [ ] Secret scan of full history is clean (e.g. `git log -p | grep -iE 'api[_-]?key|sk-'` shows nothing real)
 

@@ -64,6 +64,10 @@ def main():
     if status.get("status") != "finished":
         sys.exit(f"download job did not finish: {status}")
 
+    # Remove files from an earlier fetch: names carry a timestamp, so old CSVs would otherwise pile up
+    # next to the new ones. import.py reads only the files listed in MANIFEST.json.
+    for old in list(out.glob("*.csv")) + list(out.glob("*.zip")):
+        old.unlink()
     zpath = out / job["file_name"]
     urllib.request.urlretrieve(job["file_url"], zpath)
     sha = hashlib.sha256(zpath.read_bytes()).hexdigest()

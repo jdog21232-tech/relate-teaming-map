@@ -1,0 +1,3 @@
+# Python 3.9+. Install: pip install -r requirements.txt
+relate-db==1.5.0   # Relate embedded graph database (import, eval/graph_check.py)
+PyYAML>=5.4        # eval/ (questions.yaml); not needed by teaming/fetch.py, which is standard library only

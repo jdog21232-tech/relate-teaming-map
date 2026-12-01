@@ -51,7 +51,7 @@ Scope: prime contracts and their reported subcontracts, any action dated FY2024 
 - <WASM_BROWSER_VIEW — only if shipped>
 
 ### Measured result
-We wrote <EVAL_N> questions and checked every answer by hand on USAspending.gov. Graph queries got <GRAPH_SCORE>/<EVAL_N> right. Keyword search over the same data as a flat CSV got <FLAT_SCORE>/<EVAL_N>. Median time: <GRAPH_MEDIAN_MS> ms vs <FLAT_MEDIAN_MS> ms. Questions, answers and scoring: `eval/` in the repo.
+We wrote <EVAL_N> questions and checked every answer against USAspending.gov's live public API with a script anyone can re-run (`eval/verify.py`). Graph queries got <GRAPH_SCORE>/<EVAL_N> right. Keyword search over the same data as a flat CSV got <FLAT_SCORE>/<EVAL_N>. Median time: <GRAPH_MEDIAN_MS> ms vs <FLAT_MEDIAN_MS> ms. Questions, answers and scoring: `eval/` in the repo.
 
 ### Works with no key
 The store, the CLI and the MCP server need no API key. An optional plain-English layer uses <LLM_PROVIDER> <LLM_MODEL>; the key goes in `.env` (see `.env.example`).
@@ -67,7 +67,7 @@ Relate (Neo4j), Cypher, Python, USAspending.gov API, Model Context Protocol (MCP
 - Video: <VIDEO_URL>
 
 ## AI and third-party disclosure
-- AI tools: Claude Code (Anthropic) helped write code, docs and the evaluation questions. All evaluation answers were checked by hand. <OTHER_AI_TOOLS>
+- AI tools: Claude Code (Anthropic) helped write code, docs and the evaluation questions. All evaluation answers are checked against the live USAspending.gov API by `eval/verify.py`. <OTHER_AI_TOOLS>
 - Optional runtime LLM: <LLM_PROVIDER> <LLM_MODEL>, off by default.
 - Data: USAspending.gov public data (no key, no account).
 - Third-party tools: Relate <RELATE_VERSION> (Apache 2.0), <PYTHON_LIBRARIES>.

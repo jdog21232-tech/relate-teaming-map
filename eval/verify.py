@@ -136,7 +136,7 @@ def q06():
 def q07():
     s = subs(["IA"], **subtier("Federal Acquisition Service", "General Services Administration"))
     pairs = sorted({(r["Prime Recipient Name"], r["Sub-Awardee Name"]) for r in s})
-    return sorted({p for p, _ in pairs}), pairs
+    return {"value": sorted({p for p, _ in pairs}), "pairs": pairs}, pairs
 
 
 def q08():
@@ -147,7 +147,7 @@ def q08():
 def q09():
     s = subs(STATES, **subtier("Department of the Navy", "Department of Defense"))
     trip = sorted({(r["Prime Recipient Name"], r["Sub-Awardee Name"], sub_home(r)) for r in s})
-    return sorted({t[1] for t in trip}), trip
+    return {"value": sorted({t[1] for t in trip}), "pairs": sorted({t[:2] for t in trip})}, trip
 
 
 def q10():
@@ -165,7 +165,7 @@ def q11():
 def q12():
     s = subs(STATES, **subtier("Centers for Medicare and Medicaid Services", "Department of Health and Human Services"))
     pairs = sorted({(r["Prime Recipient Name"], r["Sub-Awardee Name"]) for r in s})
-    return sorted({p for p, _ in pairs}), pairs
+    return {"value": sorted({p for p, _ in pairs}), "pairs": pairs}, pairs
 
 
 def q13():
@@ -182,13 +182,13 @@ def q14():
 def q15():
     s = subs(STATES, **subtier("Department of the Army", "Department of Defense"))
     hit = sorted({(r["Prime Recipient Name"], r["Sub-Awardee Name"], r["Prime Award ID"]) for r in s if sub_home(r) == "MN"})
-    return sorted({h[0] for h in hit}), hit
+    return {"value": sorted({h[0] for h in hit}), "pairs": sorted({h[:2] for h in hit})}, hit
 
 
 def q16():
     s = subs(STATES, **subtier("Federal Acquisition Service", "General Services Administration"))
     hit = sorted({(r["Prime Recipient Name"], r["Sub-Awardee Name"]) for r in s if sub_home(r) == "NE"})
-    return sorted({h[0] for h in hit}), hit
+    return {"value": sorted({h[0] for h in hit}), "pairs": hit}, hit
 
 
 def q17():
@@ -216,15 +216,18 @@ def q20():
     for r in primes(STATES):
         if r["Recipient UEI"] in ne_subs:
             agencies[r["Recipient Name"]].add(r["Awarding Agency"])
-    return sorted(agencies), {k: sorted(v) for k, v in agencies.items()}
+    return ({"value": sorted(agencies), "pairs": sorted((k, a) for k, v in agencies.items() for a in v)},
+            {k: sorted(v) for k, v in agencies.items()})
 
 
 CHECKS = {f"Q{i:02d}": globals()[f"q{i:02d}"] for i in range(1, 21)}
 
 
-def norm(x):
+def norm(x, top=True):
+    """Sets compare unordered; an inner (prime, sub) pair keeps its order."""
     if isinstance(x, (list, tuple, set)):
-        return sorted(norm(i) for i in x)
+        items = [norm(i, top=False) for i in x]
+        return sorted(items) if top else items
     return " ".join(str(x).upper().replace(".", "").replace(",", "").split())
 
 
@@ -236,12 +239,19 @@ def main():
         if want and q["id"] not in want:
             continue
         got, evidence = CHECKS[q["id"]]()
+        pairs = None
+        if isinstance(got, dict):  # questions with prime -> sub pairs: check both parts (exact match needs both)
+            got, pairs = got["value"], got["pairs"]
         ok = norm(got) == norm(q["expected"]["value"])
+        if "pairs" in q["expected"]:
+            ok = ok and pairs is not None and norm(pairs) == norm(q["expected"]["pairs"])
         bad += not ok
         print(f"{q['id']} {'OK ' if ok else 'DIFF'} {got}")
         print(f"     evidence: {evidence}")
         if not ok:
             print(f"     expected: {q['expected']['value']}")
+            if "pairs" in q["expected"]:
+                print(f"     pairs got {pairs}\n     pairs expected {q['expected']['pairs']}")
     print("all match" if not bad else f"{bad} answer(s) differ")
     sys.exit(1 if bad else 0)
 

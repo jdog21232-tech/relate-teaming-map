@@ -9,7 +9,8 @@ Usage: python teaming/import.py [--raw data/raw] [--store store/teaming.rl] [--f
 """
 import argparse
 import csv
-import glob
+import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -39,12 +40,43 @@ def year(v):
     return int(v) if v else None
 
 
-def read_csv(raw, pattern):
-    files = sorted(glob.glob(str(Path(raw) / pattern)))
+def read_csv(raw, prefix):
+    """All rows of the files named in MANIFEST.json that start with `prefix` (a large download is split
+    into _1, _2, ... files). The manifest is the source of truth, so stale CSVs from an older fetch are
+    never read."""
+    mpath = Path(raw) / "MANIFEST.json"
+    if not mpath.exists():
+        sys.exit(f"no {mpath}; run teaming/fetch.py first")
+    files = sorted(f["name"] for f in json.loads(mpath.read_text())["files"] if f["name"].startswith(prefix))
     if not files:
-        sys.exit(f"no file matching {pattern} in {raw}; run teaming/fetch.py first")
-    with open(files[0], newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+        sys.exit(f"MANIFEST.json lists no {prefix}* file")
+    rows = []
+    for name in files:
+        with open(Path(raw) / name, newline="", encoding="utf-8") as f:
+            rows += list(csv.DictReader(f))
+    return rows
+
+
+SMALL_WORDS = {"of", "the", "and", "for", "on", "in", "to", "a"}
+
+
+def org_name(name):
+    """Canonical display name for an agency or sub-agency. The prime file uses 'Department of the Air
+    Force'; the subaward file uses 'DEPT OF THE AIR FORCE', 'MISSILE DEFENSE AGENCY (MDA)',
+    'HOUSING AND URBAN DEVELOPMENT, DEPARTMENT OF' or 'Department of Defense (DOD)'. Keys are codes;
+    this only fixes the name shown."""
+    name = clean(name)
+    if not name:
+        return None
+    name = re.sub(r"\s*\([A-Z0-9&.\- ]{2,12}\)$", "", name)                # trailing "(MDA)", "(HUD)"
+    m = re.match(r"^(.*),\s*(DEPARTMENT OF|DEPT OF)( THE)?$", name, re.I)    # "X, DEPARTMENT OF"
+    if m:
+        name = f"Department of{' the' if m.group(3) else ''} {m.group(1)}"
+    name = re.sub(r"^DEPT\.? OF ", "Department of ", name, flags=re.I)
+    if name.isupper() or name.startswith("Department of ") and name[14:].isupper():
+        words = name.split()
+        name = " ".join(w.lower() if i and w.lower() in SMALL_WORDS else w.capitalize() for i, w in enumerate(words))
+    return name
 
 
 class Graph:
@@ -103,8 +135,8 @@ def recipient(g, uei, name, **props):
 
 def org(g, ag_code, ag_name, sub_code, sub_name, off_code, off_name):
     """Agency <- SubAgency <- Office. Returns (label, key) for the most specific level."""
-    a = g.node("Agency", clean(ag_code), name=clean(ag_name))
-    s = g.node("SubAgency", clean(sub_code), name=clean(sub_name))
+    a = g.node("Agency", clean(ag_code), name=org_name(ag_name))
+    s = g.node("SubAgency", clean(sub_code), name=org_name(sub_name))
     o = g.node("Office", clean(off_code), name=clean(off_name))
     g.rel("PART_OF", "SubAgency", s, "Agency", a)
     g.rel("PART_OF", "Office", o, "SubAgency", s)
@@ -124,8 +156,8 @@ SUB_TYPES = {
 
 def build(raw):
     g = Graph()
-    primes = read_csv(raw, "Contracts_PrimeAwardSummaries_*.csv")
-    subs = read_csv(raw, "Contracts_Subawards_*.csv")
+    primes = read_csv(raw, "Contracts_PrimeAwardSummaries_")
+    subs = read_csv(raw, "Contracts_Subawards_")
 
     for r in primes:
         ak = clean(r["contract_award_unique_key"])
@@ -270,6 +302,20 @@ def verify(db, g, n_primes, n_subs):
                       "RETURN count(DISTINCT s) AS c").single()["c"]
     print(f"Raw rows: prime rows {n_primes} -> non-stub Award {real}; subaward rows {n_subs} -> linked Subaward {subs}")
     ok &= real == n_primes and subs == n_subs
+    # Structural checks (HANDOFF issue 3, schema "Path tip"): every Award, stubs included, has exactly one
+    # AWARDED_BY and one AWARDED_TO, and rolls up to an Agency.
+    checks = {
+        "Awards without exactly one AWARDED_BY": "MATCH (a:Award) WHERE COUNT { (a)-[:AWARDED_BY]->() } <> 1 RETURN count(a) AS c",
+        "Awards without exactly one AWARDED_TO": "MATCH (a:Award) WHERE COUNT { (a)-[:AWARDED_TO]->() } <> 1 RETURN count(a) AS c",
+        "Awards that do not reach an Agency": "MATCH (a:Award) WHERE NOT EXISTS { (a)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(:Agency) } RETURN count(a) AS c",
+        # HANDOFF issue 2: names come from the prime file or org_name(); no subaward-file spellings left.
+        "Agency/SubAgency names in subaward-file spelling": "MATCH (n) WHERE (n:Agency OR n:SubAgency) AND "
+            "(n.name = toUpper(n.name) OR n.name =~ '.*\\\\([A-Z]{2,}\\\\)$' OR n.name STARTS WITH 'DEPT') RETURN count(n) AS c",
+    }
+    for label, q in checks.items():
+        bad = db.execute(q).single()["c"]
+        ok &= bad == 0
+        print(f"  {label}: {bad}  {'OK' if bad == 0 else 'FAIL'}")
     return ok
 
 

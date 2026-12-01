@@ -36,7 +36,7 @@ A firm is one Recipient node whether it is a prime, a sub or both, so a teaming 
 
 Scope of the committed graph: prime contracts (award types A to D) and their reported subcontracts, any action dated FY2024 to FY2026, place of performance South Dakota, Minnesota, Iowa, Nebraska and North Dakota, NAICS 541511, 541512 and 541519 (IT services).
 
-Measured result: on <EVAL_N> hand-checked questions, graph queries answered <GRAPH_SCORE>/<EVAL_N> correctly versus <FLAT_SCORE>/<EVAL_N> for keyword search over the same flat CSV (median time <GRAPH_MEDIAN_MS> ms vs <FLAT_MEDIAN_MS> ms). Method and raw results: [`eval/`](eval/).
+Measured result: on <EVAL_N> questions whose answers are checked against USAspending.gov's live API, graph queries answered <GRAPH_SCORE>/<EVAL_N> correctly versus <FLAT_SCORE>/<EVAL_N> for keyword search over the same flat CSV (median time <GRAPH_MEDIAN_MS> ms vs <FLAT_MEDIAN_MS> ms). Method and raw results: [`eval/`](eval/).
 
 ## How it uses Relate
 - Mode: single file (`store/teaming.rl`)
@@ -86,7 +86,6 @@ Prerequisites: macOS or Linux, Python <PYTHON_VERSION>+, Git. No API key and no 
    ```bash
    relate query --database store/teaming.rl --read-only --mode envelope "MATCH (a:Agency) RETURN a.name LIMIT 5"
    ```
-   <!-- VERIFY exact `relate` query subcommand syntax against Relate 1.5.0 docs. -->
 
 5. Use it from Claude Code over MCP (read-only):
 
@@ -99,7 +98,7 @@ Prerequisites: macOS or Linux, Python <PYTHON_VERSION>+, Git. No API key and no 
 6. Rebuild the graph from public data (optional, about <REBUILD_MINUTES> minutes):
 
    ```bash
-   python teaming/fetch.py && python teaming/import.py
+   python teaming/fetch.py && python teaming/import.py --force
    ```
 
 Docker (optional): <DOCKER_STEPS — only if a docker-compose.yml ships; remove this line otherwise>.
@@ -116,7 +115,7 @@ Docker (optional): <DOCKER_STEPS — only if a docker-compose.yml ships; remove 
 - No other third-party data.
 
 ## AI tools used
-- Claude Code (Anthropic) helped write code, docs and the evaluation set. All answers in the evaluation set were checked by hand against USAspending.gov. Details: [`notes/ai-use.md`](notes/ai-use.md).
+- Claude Code (Anthropic) helped write code, docs and the evaluation set. Every expected answer in the evaluation set is checked against USAspending.gov's live public API by `eval/verify.py` (anyone can re-run it), and against the committed graph by `eval/graph_check.py`. Details: [`notes/ai-use.md`](notes/ai-use.md).
 - Relate's Claude Code skill (`relate skill install --agent claude-code`).
 - <OTHER_AI_TOOLS — fill in from notes/ai-use.md, or remove>
 

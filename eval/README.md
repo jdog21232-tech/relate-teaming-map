@@ -9,6 +9,7 @@ keyword search. The result is reported as "graph X/20 vs flat Y/20" (exact match
 | `questions.yaml` | The 20 questions, expected answers, the API query that checks each one, date checked |
 | `verify.py` | Re-checks every expected answer against the live USAspending API (no key, no account) |
 | `score.py` | Scores a system's answers file: exact match and partial |
+| `graph_check.py` | Answers all 20 with Cypher against `store/teaming.rl` and checks them with the exact-match rule. A data check that the shipped graph holds the expected answers, **not** the scored run (its queries were written knowing the questions) |
 
 ## Scope
 
@@ -47,6 +48,8 @@ Checked on 2026-12-01, two independent ways. Both gave the same answer for all 2
    with `spending_level` `awards` or `subawards`. Each question has its own filter: state, NAICS,
    set-aside code, or awarding sub-agency. The `check.api` field says which. `verify.py` runs these
    queries live, so anyone can re-check: `python eval/verify.py` (or `python eval/verify.py Q07 Q18`).
+   It compares `value` and, for questions that have them, the prime -> sub `pairs` (exact match needs both;
+   before the Day 2 review it compared `value` only).
 2. **USAspending Custom Award Download.** The same files the graph is built from
    (`teaming/fetch.py` → `data/raw/`: 1,886 prime contracts, 314 subawards on 2026-12-01).
 

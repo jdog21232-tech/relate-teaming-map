@@ -46,7 +46,7 @@ Tick each box only after checking it on the real repo or Devpost page, not from 
 ## Fresh-clone test (judge simulation, on a clean machine)
 - [ ] Clone into an empty folder on a machine that never ran the project
 - [ ] Follow README only, word for word; no fixes from memory
-- [ ] First answer with a path in under 10 minutes (actual: about 1 min no-Docker, 1 to 2 min Docker; measured Dec 1 on a fresh clone on the dev Mac, see notes/day5.md. Repeat on a machine that never ran the project)
+- [ ] First answer with a path in under 10 minutes (actual: 1 to 3 min no-Docker, 1 to 2 min Docker; measured Dec 1 on a fresh clone on the dev Mac, see notes/day5.md. Repeat on a machine that never ran the project)
 - [ ] MCP server starts and Claude Code answers at least one question
 - [ ] Every README command runs as written; note any fix and update README
 

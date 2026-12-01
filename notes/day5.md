@@ -27,3 +27,9 @@ off. A machine that never ran the project is still the better test (see `docs/ju
 4. Step 6's "about 12 minutes" is now "1 to 12 minutes": USAspending caches identical download requests.
 
 Nothing else broke: no missing file, no private path, no step that needs a key or an account.
+
+## Re-check after the LLM and WASM work (same day)
+A second fresh clone with pip's cache off: Python setup took 132 s (the first run took 6 s; download speed varies), so the
+README now says 1 to 3 minutes to a first answer. In that clone: `teaming ask --llm` (rules miss, Ollama picks the shape:
+correct), `--llm-only`, `python -m unittest discover tests` OK, `node web/smoke.mjs` OK (5,594 nodes, 10,000 relationships,
+0.46 s), and `python3 -m http.server -d web` serves the page, slice, JS and `.wasm` (as `application/wasm`).

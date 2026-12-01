@@ -55,7 +55,7 @@ Relate features used:
 Prerequisites: macOS or Linux, Python 3.9+, Git. No API key and no account are needed for anything in this section.
 
 Time to a first answer, measured on a fresh clone (Dec 1, 2026, macOS on Apple silicon): Relate install 3 s, clone + venv +
-`pip install` about 6 s, first `teaming ask` under 1 s, so **about 1 minute** including reading. Docker path: about 35 s to build
+`pip install` 6 s to 2 minutes (two runs; it depends on download speed), first `teaming ask` under 1 s, so **1 to 3 minutes**. Docker path: about 35 s to build
 and answer with the base image already pulled, so allow 1 to 2 minutes cold.
 
 1. Install Relate 1.5.0 (the installer checks the signature and SHA-256):

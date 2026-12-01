@@ -63,7 +63,7 @@ The store, the CLI and the MCP server need no API key. An optional layer lets a 
 Relate (Neo4j), Cypher, Python, USAspending.gov API, Model Context Protocol (MCP), Claude Code, Docker
 
 ## Try it
-- Repo: <REPO_URL>
+- Repo: https://github.com/jdog21232-tech/relate-teaming-map
 - Video: <VIDEO_URL>
 
 ## AI and third-party disclosure
@@ -74,6 +74,6 @@ Relate (Neo4j), Cypher, Python, USAspending.gov API, Model Context Protocol (MCP
 - New project: started Dec 1, 2026, during the contest period. No earlier code reused.
 
 ## Team
-JustGreen Technology, Sioux Falls, SD. <TEAM_MEMBERS>
+JustGreen Technology, Sioux Falls, SD. Solo entry.
 
 Relate is a product of Neo4j, Inc. This project is not endorsed by Neo4j.

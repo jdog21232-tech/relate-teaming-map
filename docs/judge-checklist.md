@@ -6,7 +6,7 @@ Tick each box only after checking it on the real repo or Devpost page, not from 
 
 ## Disqualifiers (must all be true)
 - [ ] New project, started on or after Nov 11, 2026 (ours: Dec 1, 2026). Any reused code disclosed in README.
-- [ ] Public GitHub repo: <REPO_URL>
+- [ ] Public GitHub repo: https://github.com/jdog21232-tech/relate-teaming-map
 - [ ] Repo topic `relate` added (required)
 - [ ] Repo topic `relate-neo4j-hackathon` added (recommended)
 - [ ] Repo stays public and tagged through Dec 17, 2026
@@ -54,7 +54,7 @@ Tick each box only after checking it on the real repo or Devpost page, not from 
 - [ ] Title, tagline, description pasted from `docs/devpost.md`, placeholders filled
 - [ ] "Built with" tags filled
 - [ ] Repo link and video link work in a private/incognito window
-- [ ] Screenshots: <SCREENSHOT_LIST>
+- [ ] Screenshots: `docs/screenshots/web-view.png` (browser view, desktop), `docs/screenshots/web-view-phone.png` (phone width)
 - [ ] Measured result in tagline matches `eval/results.md` exactly
 - [ ] Owner reviews and submits (Claude does not submit)
 

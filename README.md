@@ -1,9 +1,3 @@
-<!--
-DRAFT (Session C, Dec 1, 2026). Not final. Every <PLACEHOLDER> must be replaced with a measured
-value or removed before submission. Commands marked "VERIFY" are planned, not yet tested.
-Node and relationship names match teaming/schema.md v1 (Dec 1, 2026); re-check its Changelog before final.
--->
-
 # Teaming Map
 Ask which federal agencies buy what you sell, who already wins that work, and which prime contractors subcontract to small businesses like yours, and get back the exact chain of contract records that proves each answer.
 
@@ -79,7 +73,7 @@ and answer with the base image already pulled, so allow 1 to 2 minutes cold.
 2. Clone and set up Python:
 
    ```bash
-   git clone <REPO_URL>
+   git clone https://github.com/jdog21232-tech/relate-teaming-map.git
    ```
 
    ```bash
@@ -194,7 +188,7 @@ python3 -m http.server 8000 -d web
 Then open http://localhost:8000 (a page opened as a file cannot load the `.wasm`). Headless check: `node web/smoke.mjs`.
 
 ## Built in the contest period
-This project was started on Dec 1, 2026, after the Nov 11, 2026 start of the Relate by Neo4j Hackathon. No earlier code was reused. <REUSED_CODE_DISCLOSURE_IF_ANY>
+This project was started on Dec 1, 2026, after the Nov 11, 2026 start of the Relate by Neo4j Hackathon. No earlier code was reused. Third-party code is vendored only for the browser view: Relate's WebAssembly build (`@relate/relate-wasm` 1.5.0, Apache-2.0) in `web/vendor/relate-wasm/`, with its licence.
 
 Built by JustGreen Technology, Sioux Falls, SD. Relate is a product of Neo4j, Inc. This project is not endorsed by Neo4j.
 

@@ -41,7 +41,7 @@ Every answer is a path through real award records, so you can check each step on
 
 A firm is one Recipient node whether it is a prime, a sub or both. That is what turns "who wins" and "who subs to whom" into one connected question.
 
-Scope: prime contracts and their reported subcontracts, any action dated FY2024 to FY2026, work performed in SD, MN, IA, NE and ND, NAICS 541511, 541512 and 541519. <NODE_COUNT> nodes and <REL_COUNT> relationships in one <STORE_SIZE_MB> MB file.
+Scope: prime contracts and their reported subcontracts, any action dated FY2024 to FY2026, IT, engineering, consulting and facilities-support NAICS codes; prime work performed in SD, MN, IA, NE and ND, plus every subcontract performed there or won by a firm based there. <NODE_COUNT> nodes and <REL_COUNT> relationships in one <STORE_SIZE_MB> MB file.
 
 ### How it uses Relate
 - **Single-file store** (`store/teaming.rl`) committed to the repo. One file, no server, no account.

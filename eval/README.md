@@ -13,7 +13,9 @@ keyword search. The result is reported as "graph X/20 vs flat Y/20" (exact match
 
 ## Scope
 
-Same scope as the graph (`teaming/schema.md` v1):
+The questions keep the Day 1 scope below. The graph is wider since Day 2 (more NAICS codes, and
+subawards to firms based in the five states wherever the work was done), so graph queries for these
+questions must filter to this scope; `graph_check.py` shows how. Scope of the questions:
 
 - Prime contracts, award types A, B, C, D, plus the procurement subawards reported under them.
 - Any action dated FY2024 to FY2026 (2023-10-01 to 2026-09-30).

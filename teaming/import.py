@@ -40,21 +40,39 @@ def year(v):
     return int(v) if v else None
 
 
-def read_csv(raw, prefix):
-    """All rows of the files named in MANIFEST.json that start with `prefix` (a large download is split
-    into _1, _2, ... files). The manifest is the source of truth, so stale CSVs from an older fetch are
-    never read."""
-    mpath = Path(raw) / "MANIFEST.json"
-    if not mpath.exists():
-        sys.exit(f"no {mpath}; run teaming/fetch.py first")
-    files = sorted(f["name"] for f in json.loads(mpath.read_text())["files"] if f["name"].startswith(prefix))
-    if not files:
-        sys.exit(f"MANIFEST.json lists no {prefix}* file")
+def read_csv(folder, manifest, prefix):
+    """All rows of the files in one pull's MANIFEST.json that start with `prefix` (a large download is
+    split into _1, _2, ... files). The manifest is the source of truth, so stale CSVs are never read."""
     rows = []
-    for name in files:
-        with open(Path(raw) / name, newline="", encoding="utf-8") as f:
+    for name in sorted(f["name"] for f in manifest["files"] if f["name"].startswith(prefix)):
+        with open(folder / name, newline="", encoding="utf-8") as f:
             rows += list(csv.DictReader(f))
     return rows
+
+
+def read_pulls(raw):
+    """Prime and subaward rows from every pull under data/raw/ (see PULLS in fetch.py), de-duplicated
+    by award key and subaward key, because the pulls overlap."""
+    raw = Path(raw)
+    manifests = sorted(raw.glob("*/MANIFEST.json")) or sorted(raw.glob("MANIFEST.json"))  # Day 1 layout
+    if not manifests:
+        sys.exit(f"no MANIFEST.json under {raw}; run teaming/fetch.py first")
+    primes, subs = {}, {}
+    for mpath in manifests:
+        m = json.loads(mpath.read_text())
+        use = m.get("use", ["primes", "subawards"])
+        if "primes" in use:
+            for r in read_csv(mpath.parent, m, "Contracts_PrimeAwardSummaries_"):
+                primes.setdefault(r["contract_award_unique_key"].strip(), r)
+        if "subawards" in use:
+            for r in read_csv(mpath.parent, m, "Contracts_Subawards_"):
+                subs.setdefault(sub_key(r), r)
+        print(f"pull {m.get('pull', mpath.parent.name)}: uses {use}; primes so far {len(primes)}, subawards so far {len(subs)}")
+    return list(primes.values()), list(subs.values())
+
+
+def sub_key(r):
+    return f'{clean(r["subaward_sam_report_id"])}:{clean(r["subaward_number"])}'
 
 
 SMALL_WORDS = {"of", "the", "and", "for", "on", "in", "to", "a"}
@@ -156,8 +174,7 @@ SUB_TYPES = {
 
 def build(raw):
     g = Graph()
-    primes = read_csv(raw, "Contracts_PrimeAwardSummaries_")
-    subs = read_csv(raw, "Contracts_Subawards_")
+    primes, subs = read_pulls(raw)
 
     for r in primes:
         ak = clean(r["contract_award_unique_key"])
@@ -197,41 +214,51 @@ def build(raw):
               place(g, r["primary_place_of_performance_state_code"], r["primary_place_of_performance_county_name"],
                     r["primary_place_of_performance_state_name"]))
 
+    # Stub primes: a subaward whose prime is not in the prime file (performed outside the 5 states, or
+    # outside the NAICS / date scope). Subaward reports for one prime can disagree on the prime's office or
+    # awardee (a DCMA office that administers it later, a novated contract), so a stub takes its prime fields
+    # from its EARLIEST subaward report only: AWARDED_BY / AWARDED_TO describe the award event (the office that
+    # awarded it, the firm that won it). This keeps exactly one AWARDED_BY and one AWARDED_TO per Award.
+    # Day 2 data: 16 stubs had 2 offices, 9 had 2 awardees (5 of them the same firm under a new UEI).
     prime_keys = set(g.nodes.get("Award", {}))
-    stubs = 0
+    first = {}
     for r in subs:
         ak = clean(r["prime_award_unique_key"])
         if ak not in prime_keys:
-            if ak not in g.nodes["Award"]:
-                stubs += 1
-            # Prime performed outside our 5 states: keep a stub so the prime -> sub chain is complete.
-            g.node("Award", ak, piid=clean(r["prime_award_piid"]), parent_piid=clean(r["prime_award_parent_piid"]),
-                   description=clean(r["prime_award_base_transaction_description"]),
-                   obligated=money(r["prime_award_amount"]),
-                   start_date=clean(r["prime_award_period_of_performance_start_date"]),
-                   end_date=clean(r["prime_award_period_of_performance_current_end_date"]),
-                   last_action_date=clean(r["prime_award_latest_action_date"]),
-                   fy=year(r["prime_award_latest_action_date_fiscal_year"]),
-                   url=f"https://www.usaspending.gov/award/{ak}/", stub=True)
-            lbl, ok = org(g, r["prime_award_awarding_agency_code"], r["prime_award_awarding_agency_name"],
-                          r["prime_award_awarding_sub_agency_code"], r["prime_award_awarding_sub_agency_name"],
-                          r["prime_award_awarding_office_code"], r["prime_award_awarding_office_name"])
-            g.rel("AWARDED_BY", "Award", ak, lbl, ok)
-            pk = recipient(g, r["prime_awardee_uei"], r["prime_awardee_name"],
-                           parent_uei=clean(r["prime_awardee_parent_uei"]),
-                           parent_name=clean(r["prime_awardee_parent_name"]), city=clean(r["prime_awardee_city_name"]),
-                           state=clean(r["prime_awardee_state_code"]))
-            g.rel("AWARDED_TO", "Award", ak, "Recipient", pk)
-            g.rel("LOCATED_IN", "Recipient", pk, "Place",
-                  place(g, r["prime_awardee_state_code"], r["prime_awardee_county_name"], r["prime_awardee_state_name"]))
-            n = g.node("NAICS", clean(r["prime_award_naics_code"]), description=clean(r["prime_award_naics_description"]))
-            g.rel("CLASSIFIED_AS", "Award", ak, "NAICS", n)
-            g.rel("PERFORMED_IN", "Award", ak, "Place",
-                  place(g, r["prime_award_primary_place_of_performance_state_code"],
-                        r["prime_award_primary_place_of_performance_county_name"],
-                        r["prime_award_primary_place_of_performance_state_name"]))
+            cur = first.get(ak)
+            if cur is None or (r["subaward_action_date"] or "9999") < (cur["subaward_action_date"] or "9999"):
+                first[ak] = r
+    stubs = len(first)
+    for ak, r in first.items():
+        g.node("Award", ak, piid=clean(r["prime_award_piid"]), parent_piid=clean(r["prime_award_parent_piid"]),
+               description=clean(r["prime_award_base_transaction_description"]),
+               obligated=money(r["prime_award_amount"]),
+               start_date=clean(r["prime_award_period_of_performance_start_date"]),
+               end_date=clean(r["prime_award_period_of_performance_current_end_date"]),
+               last_action_date=clean(r["prime_award_latest_action_date"]),
+               fy=year(r["prime_award_latest_action_date_fiscal_year"]),
+               url=f"https://www.usaspending.gov/award/{ak}/", stub=True)
+        lbl, ok = org(g, r["prime_award_awarding_agency_code"], r["prime_award_awarding_agency_name"],
+                      r["prime_award_awarding_sub_agency_code"], r["prime_award_awarding_sub_agency_name"],
+                      r["prime_award_awarding_office_code"], r["prime_award_awarding_office_name"])
+        g.rel("AWARDED_BY", "Award", ak, lbl, ok)
+        pk = recipient(g, r["prime_awardee_uei"], r["prime_awardee_name"],
+                       parent_uei=clean(r["prime_awardee_parent_uei"]),
+                       parent_name=clean(r["prime_awardee_parent_name"]), city=clean(r["prime_awardee_city_name"]),
+                       state=clean(r["prime_awardee_state_code"]))
+        g.rel("AWARDED_TO", "Award", ak, "Recipient", pk)
+        g.rel("LOCATED_IN", "Recipient", pk, "Place",
+              place(g, r["prime_awardee_state_code"], r["prime_awardee_county_name"], r["prime_awardee_state_name"]))
+        n = g.node("NAICS", clean(r["prime_award_naics_code"]), description=clean(r["prime_award_naics_description"]))
+        g.rel("CLASSIFIED_AS", "Award", ak, "NAICS", n)
+        g.rel("PERFORMED_IN", "Award", ak, "Place",
+              place(g, r["prime_award_primary_place_of_performance_state_code"],
+                    r["prime_award_primary_place_of_performance_county_name"],
+                    r["prime_award_primary_place_of_performance_state_name"]))
 
-        sk = f'{clean(r["subaward_sam_report_id"])}:{clean(r["subaward_number"])}'
+    for r in subs:
+        ak = clean(r["prime_award_unique_key"])
+        sk = sub_key(r)
         g.node("Subaward", sk, number=clean(r["subaward_number"]), amount=money(r["subaward_amount"]),
                action_date=clean(r["subaward_action_date"]), fy=year(r["subaward_action_date_fiscal_year"]),
                description=clean(r["subaward_description"]))
@@ -333,7 +360,7 @@ def main():
     store.parent.mkdir(parents=True, exist_ok=True)
 
     g, n_primes, n_subs, stubs = build(args.raw)
-    print(f"built from raw: {n_primes} prime rows, {n_subs} subaward rows, {stubs} stub prime awards")
+    print(f"built from raw: {n_primes} distinct prime rows, {n_subs} distinct subaward rows, {stubs} stub prime awards")
     db = write(g, store)
     ok = verify(db, g, n_primes, n_subs)
     db.close()

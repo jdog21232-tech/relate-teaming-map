@@ -1,4 +1,4 @@
-# Teaming Map graph schema (v1, Dec 1 2026)
+# Teaming Map graph schema (v1.3, Dec 1 2026)
 
 Owner of this file: Session A (graph core). Sessions B (`eval/`) and C (`docs/`, `web/`, `README.md`) read it.
 If a name changes, the change is logged at the bottom under "Changelog" so other sessions can follow.
@@ -7,11 +7,16 @@ If a name changes, the change is logged at the bottom under "Changelog" so other
 
 - Source: USAspending.gov public API, Custom Award Download (`POST /api/v2/download/awards/`), no key, no account.
 - Prime awards: contracts only (award types A, B, C, D = BPA call, purchase order, delivery order, definitive contract).
-- Subawards: procurement subcontracts (FSRS reports) under those primes.
+- Subawards: procurement subcontracts (FSRS / SAM.gov reports) under those primes.
 - Time: any action dated FY2024 to FY2026 (Oct 1 2023 to Sep 30 2026).
-- Place of performance: SD, MN, IA, NE, ND.
-- NAICS: 541511 (custom programming), 541512 (computer systems design), 541519 (other computer related).
-- Store: one file, `store/teaming.rl` (Relate single-file mode). Rebuild: `python teaming/fetch.py && python teaming/import.py`.
+- Prime NAICS: 541511 (custom programming), 541512 (computer systems design), 541519 (other computer related),
+  plus since Day 2: 518210 (data processing, hosting), 541330 (engineering), 541611 (management consulting),
+  541690 (other technical consulting), 561210 (facilities support).
+- Two pulls (`teaming/fetch.py`, `PULLS`):
+  - `core`: prime awards **and** subawards with place of performance in SD, MN, IA, NE, ND.
+  - `sub_home`: subawards to firms **based** in those 5 states, wherever the work was done. Many newer
+    (SAM.gov era) subaward reports have no place of performance at all, so only this pull finds them.
+- Store: one file, `store/teaming.rl` (Relate single-file mode). Rebuild: `python teaming/fetch.py && python teaming/import.py --force`.
 
 ## Picture
 
@@ -118,9 +123,17 @@ Counts and data-quality notes after the first import: see `notes/day1.md`.
 - `SetAside`: 1,158 of 1,886 prime rows leave the set-aside field blank (common for task orders under an IDV,
   where the set-aside sits on the parent contract). Blank = **no `SET_ASIDE_FOR` edge**. `NONE` = the record
   says no set-aside was used. So "awards with no set-aside" is `code = 'NONE'`, not "no edge".
-- Stub awards (`stub: true`, 66 of them): primes performed outside our 5 states that have a subaward performed
-  inside them. They have no `PSC` and no `SET_ASIDE_FOR`; `obligated` is USAspending's prime award amount.
-- `Subaward` and subawardee `Place` are state level only (the subaward file has no county).
+- Stub awards (`stub: true`, 869 after Day 2): primes that are not in the prime file (performed outside the 5
+  states, or outside the NAICS/date scope) but have a subaward in the graph. They have no `PSC` and no
+  `SET_ASIDE_FOR`; `obligated` is USAspending's prime award amount. Their office, agency and awardee come from
+  their **earliest** subaward report, because later reports sometimes name an administering DCMA office or a
+  new holder after a novation (Day 2: 16 stubs had 2 offices, 9 had 2 awardees).
+- The graph is wider than any one question. To ask about IT work only, filter the prime award:
+  `WHERE EXISTS { (a)-[:CLASSIFIED_AS]->(n:NAICS) WHERE n.code IN ['541511','541512','541519'] }`.
+  To ask about work done in the 5 states, filter `Subaward` by `PERFORMED_IN`; 2,244 of 3,554 subawards
+  have no `PERFORMED_IN` edge because the report left place of performance blank.
+- `Subaward` and subawardee `Place` are state level only (the subaward file has no county). A `Subaward`
+  with no reported place of performance has no `PERFORMED_IN` edge.
 - Subawardee flags come from SAM business types: `woman_owned`, `veteran_owned`, `sdvosb`, `minority_owned`.
   `small_business` is only known for firms that also hold a prime award in the sample (else null).
 - A `Recipient` can have more than one `LOCATED_IN` edge when its address differs across rows.
@@ -136,3 +149,5 @@ Counts and data-quality notes after the first import: see `notes/day1.md`.
 - 2026-12-01 v1.1: added "Data notes that affect queries" after the first import. No label, type or property renamed.
 - 2026-12-01 v1.2 (Day 2 review, run early): example 5 rewritten (the old form hit the 256 MB value limit); agency name
   note added. No label, type or property renamed.
+- 2026-12-01 v1.3 (Day 2 widening): 5 more prime NAICS, second pull `sub_home`, stub prime fields from the
+  earliest subaward report. No label, type or property renamed; eval queries add explicit scope filters.

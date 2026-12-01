@@ -34,7 +34,7 @@ Relationships that matter:
 A firm is one Recipient node whether it is a prime, a sub or both, so a teaming chain is one path:
 `(prime:Recipient)<-[:AWARDED_TO]-(:Award)-[:HAS_SUBAWARD]->(:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient)`.
 
-Scope of the committed graph: prime contracts (award types A to D) and their reported subcontracts, any action dated FY2024 to FY2026, place of performance South Dakota, Minnesota, Iowa, Nebraska and North Dakota, NAICS 541511, 541512 and 541519 (IT services).
+Scope of the committed graph: prime contracts (award types A to D) and their reported subcontracts, any action dated FY2024 to FY2026, for IT, engineering, consulting and facilities-support work (NAICS 541511, 541512, 541519, 518210, 541330, 541611, 541690, 561210). Prime awards performed in South Dakota, Minnesota, Iowa, Nebraska or North Dakota, plus every subcontract performed in those states or won by a firm based there.
 
 Measured result: on <EVAL_N> questions whose answers are checked against USAspending.gov's live API, graph queries answered <GRAPH_SCORE>/<EVAL_N> correctly versus <FLAT_SCORE>/<EVAL_N> for keyword search over the same flat CSV (median time <GRAPH_MEDIAN_MS> ms vs <FLAT_MEDIAN_MS> ms). Method and raw results: [`eval/`](eval/).
 
@@ -46,6 +46,7 @@ Measured result: on <EVAL_N> questions whose answers are checked against USAspen
 Relate features used:
 - Cypher traversal over multi-hop paths (Agency → Award → Recipient → Subaward → small business). Each answer returns the path, not just a name.
 - Read-only queries with JSON envelope output (`--read-only --mode envelope`).
+- 10 parameterized Cypher templates in [`queries/`](queries/) (who buys, who wins, teaming partners, recompete radar, ...). Run them all with `python queries/run.py`, or one through the CLI: `relate query --database store/teaming.rl --read-only --param state=MN "$(cat queries/t04_teaming_partners.cypher)"`.
 - MCP server (`relate serve --mcp stdio --read-only`) so Claude Code and other agents can query the same file.
 - <FULLTEXT_OR_VECTOR_FEATURE: fill in only if shipped, e.g. full-text search over award descriptions>
 - Transactions for the import (`teaming/import.py`).

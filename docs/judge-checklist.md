@@ -14,7 +14,9 @@ Tick each box only after checking it on the real repo or Devpost page, not from 
 - [ ] Relate actually runs in the project (not prompt-only)
 - [ ] Demo video 1 to 2 minutes, our own work, viewable with no login: <VIDEO_URL>
 - [ ] Core features work with no API key
-- [ ] If the optional LLM ships: README names provider + model + where the key goes; `.env.example` present; no real key anywhere in Git history; video shows it working
+- [ ] Optional LLM (ships, off by default): README names provider (Ollama, local) + model (qwen2.5:7b) + where a key would go (`.env.example`, none needed); no real key anywhere in Git history; video shows `teaming ask --llm` working; its score stays out of the headline (`eval/results-llm.md`)
+- [ ] LLM write guard: `python -m unittest discover tests` passes
+- [ ] Browser view: `python3 -m http.server 8000 -d web` then http://localhost:8000 loads Relate WASM and draws a path; `node web/smoke.mjs` passes; vendored Relate WASM keeps its Apache-2.0 `LICENSE`
 - [ ] No shared access codes or keys handed to judges
 - [ ] AI tools disclosed (Claude Code, and anything in `notes/ai-use.md`)
 - [ ] Third-party tools and data disclosed (Relate, USAspending.gov, Python libraries)

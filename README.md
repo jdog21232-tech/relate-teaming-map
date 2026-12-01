@@ -165,13 +165,33 @@ docker compose run --rm --entrypoint relate teaming query --database store/teami
 - Relate's Claude Code skill (`relate skill install --agent claude-code`).
 
 ## Optional LLM (off by default)
-Everything above works with no key. An optional layer turns a plain-English question into Cypher.
+Everything above works with no LLM and no key, and the scored eval is the no-LLM path. An optional layer lets a local model
+route a question the rules don't recognize: the model only picks one of the question shapes (or writes one read-only Cypher
+query); the graph answers and still prints the contract path. Writes are refused twice: a guard rejects any write clause
+(`tests/test_llm_guard.py`), and the store is opened read-only.
 
-- Provider: <LLM_PROVIDER>
-- Model: <LLM_MODEL>
-- Where the key goes: copy `.env.example` to `.env` and set `<LLM_KEY_ENV_VAR>=your-key`. `.env` is gitignored; never commit a real key.
-- Run: `<LLM_COMMAND>`
-- No-cost local option: <OLLAMA_MODEL_OR_REMOVE>
+- Provider: **Ollama** (local, free, no account, no key), the default.
+- Model: **`qwen2.5:7b`** (4.7 GB): `ollama pull qwen2.5:7b`, then keep Ollama running (`ollama serve`, or the Ollama app).
+- Where a key goes: nowhere for Ollama. Optionally, any OpenAI-compatible endpoint: copy `.env.example` to `.env` and set
+  `TEAMING_LLM=openai`, `TEAMING_LLM_BASE_URL`, `TEAMING_LLM_MODEL` and `TEAMING_LLM_API_KEY`. `.env` is gitignored; never commit a real key. Nobody needs to set these.
+- Run: `teaming ask --llm "In South Dakota, which company has won the largest number of IT prime contracts since FY2024?"`
+  (`--llm`: the model is asked only when no rule matches; `--llm-only`: the model routes every question.)
+- Measured, separately from the headline ([`eval/results-llm.md`](eval/results-llm.md)): on the reworded questions, `--llm`
+  scores 19/20 (the rules alone: 18/20); `--llm-only` scores 14/20 with this 7B model, about 3 s per question. So the default keeps the rules first.
+- No-cost local option: this is it. A first call takes about 45 s while Ollama loads the model.
+
+## Browser view (WebAssembly)
+[`web/index.html`](web/index.html) runs Relate's own WebAssembly build (`@relate/relate-wasm` 1.5.0, Apache-2.0, vendored in
+`web/vendor/relate-wasm/` with its licence) in the page. Relate's WASM build cannot open a `.rl` file, so
+`web/export_slice.py` exports the teaming slice of the store (every prime -> sub chain: 5,594 nodes, 10,000 relationships,
+1.4 MB) and the page loads it into an in-memory Relate database (about 0.5 s), asks "which primes subcontract to firms
+based in my state?" in Cypher, and draws the chosen answer's contract path. No server code, no CDN, no key.
+
+```bash
+python3 -m http.server 8000 -d web
+```
+
+Then open http://localhost:8000 (a page opened as a file cannot load the `.wasm`). Headless check: `node web/smoke.mjs`.
 
 ## Built in the contest period
 This project was started on Dec 1, 2026, after the Nov 11, 2026 start of the Relate by Neo4j Hackathon. No earlier code was reused. <REUSED_CODE_DISCLOSURE_IF_ANY>

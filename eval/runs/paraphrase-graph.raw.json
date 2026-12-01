@@ -3,17 +3,18 @@
   "question": "In South Dakota, which company has won the largest number of IT prime contracts since FY2024?",
   "exact": 0,
   "partial": 0.0,
-  "ms": 0.3658330000000376,
+  "ms": 0.3824580000006961,
   "intent": null,
   "rows": [],
   "answer": null,
+  "via": "rules",
   "error": "No question shape matched. Try `teaming ask --list` for the kinds of questions it answers."
  },
  "Q02": {
   "question": "Which sub-agency awarded the most IT prime contracts for work in Minnesota?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 59.00491600000013,
+  "ms": 197.28304200000048,
   "intent": "top_buyer_subagency",
   "rows": [
    {
@@ -28,6 +29,7 @@
    }
   ],
   "answer": "Department of Veterans Affairs",
+  "via": "rules",
   "kind": "single",
   "title": "Sub-agency with the most prime awards",
   "cypher": "MATCH p = (sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award {stub:false})-[:AWARDED_TO]->(:Recipient) WHERE ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($prime_pop IS NULL OR EXISTS { (a)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $prime_pop }) WITH sa, count(DISTINCT a) AS n, collect(p)[0] AS p RETURN sa.name AS answer, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC LIMIT 1",
@@ -57,7 +59,7 @@
   "question": "Who received the most dollars obligated on IT contracts performed in Iowa?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 61.68608399999975,
+  "ms": 63.28362499999951,
   "intent": "top_prime_by_dollars",
   "rows": [
    {
@@ -73,6 +75,7 @@
    }
   ],
   "answer": "REGENCY CONSULTING INC",
+  "via": "rules",
   "kind": "single",
   "title": "Firm with the most dollars obligated",
   "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award {stub:false})-[:AWARDED_TO]->(r:Recipient) WHERE ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($prime_pop IS NULL OR EXISTS { (a)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $prime_pop }) WITH r, sum(a.obligated) AS n, collect(p)[0] AS p RETURN r.name AS answer, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC LIMIT 1",
@@ -102,7 +105,7 @@
   "question": "Which companies won Iowa IT prime contracts under a HUBZone set-aside (HZC)?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 1.8924580000003743,
+  "ms": 1.784083000000436,
   "intent": "set_aside_winners",
   "rows": [
    {
@@ -120,6 +123,7 @@
   "answer": [
    "REGENCY CONSULTING INC"
   ],
+  "via": "rules",
   "kind": "set",
   "title": "Winners of set-aside awards",
   "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award {stub:false})-[:AWARDED_TO]->(r:Recipient), (a)-[:SET_ASIDE_FOR]->(sa:SetAside) WHERE sa.code IN $set_aside AND ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($prime_pop IS NULL OR EXISTS { (a)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $prime_pop }) WITH r, count(DISTINCT a) AS n, collect(p)[0] AS p RETURN r.name AS answer, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC",
@@ -151,7 +155,7 @@
   "question": "Which departments bought NAICS 541512 work performed in North Dakota?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 37.422499999999914,
+  "ms": 36.08087500000057,
   "intent": "buying_departments",
   "rows": [
    {
@@ -205,6 +209,7 @@
    "Department of Health and Human Services",
    "Department of Homeland Security"
   ],
+  "via": "rules",
   "kind": "set",
   "title": "Departments that bought it",
   "cypher": "MATCH p = (ag:Agency)<-[:PART_OF]-(:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award {stub:false})-[:AWARDED_TO]->(r:Recipient) WHERE ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($prime_pop IS NULL OR EXISTS { (a)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $prime_pop }) WITH ag, count(DISTINCT a) AS n, collect(p)[0] AS p RETURN ag.name AS answer, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC",
@@ -232,7 +237,7 @@
   "question": "Who got the most subawards for work performed in Nebraska?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 61.061708000000436,
+  "ms": 72.85504200000048,
   "intent": "top_sub_by_count",
   "rows": [
    {
@@ -249,6 +254,7 @@
    }
   ],
   "answer": "LOGISTICS365 INC",
+  "via": "rules",
   "kind": "single",
   "title": "Firm with the most subawards",
   "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient) WHERE ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) WITH sub, count(DISTINCT s) AS n, collect(p)[0] AS p RETURN sub.name AS answer, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC LIMIT 1",
@@ -278,7 +284,7 @@
   "question": "Under GSA's Federal Acquisition Service, which primes sent subcontract work performed in Iowa, and to whom?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 40.17204200000002,
+  "ms": 48.97612499999937,
   "intent": "primes_subbing",
   "rows": [
    {
@@ -325,6 +331,7 @@
    "BOOZ ALLEN HAMILTON INC.",
    "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC."
   ],
+  "via": "rules",
   "kind": "set",
   "title": "Primes that subcontract, and to whom",
   "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient), (a)-[:AWARDED_TO]->(prime:Recipient) WHERE ($org_sub IS NULL OR EXISTS { (a)-[:AWARDED_BY]->(:Office)-[:PART_OF]->(:SubAgency {code:$org_sub}) }) AND ($org_ag IS NULL OR EXISTS { (a)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(:Agency {code:$org_ag}) }) AND ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) WITH prime, sub, count(DISTINCT s) AS n, collect(p)[0] AS p RETURN prime.name AS answer, sub.name AS partner, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC, answer",
@@ -368,7 +375,7 @@
   "question": "Which primes on Air Force IT contracts have subawards performed in Nebraska?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 63.53649999999966,
+  "ms": 66.92962500000021,
   "intent": "primes_subbing",
   "rows": [
    {
@@ -820,6 +827,7 @@
    "LOCKHEED MARTIN CORPORATION",
    "CGI FEDERAL INC."
   ],
+  "via": "rules",
   "kind": "set",
   "title": "Primes that subcontract, and to whom",
   "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient), (a)-[:AWARDED_TO]->(prime:Recipient) WHERE ($org_sub IS NULL OR EXISTS { (a)-[:AWARDED_BY]->(:Office)-[:PART_OF]->(:SubAgency {code:$org_sub}) }) AND ($org_ag IS NULL OR EXISTS { (a)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(:Agency {code:$org_ag}) }) AND ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) WITH prime, sub, count(DISTINCT s) AS n, collect(p)[0] AS p RETURN prime.name AS answer, sub.name AS partner, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC, answer",
@@ -987,7 +995,7 @@
   "question": "Which companies were subcontractors on Department of the Navy IT contracts in the five states?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 35.62679200000041,
+  "ms": 37.48287499999936,
   "intent": "subs_on_buyer",
   "rows": [
    {
@@ -1049,6 +1057,7 @@
    "CRYSTAL GROUP, INC",
    "RACKMASTER SYSTEMS, INC"
   ],
+  "via": "rules",
   "kind": "set",
   "title": "Subcontractors on this buyer's awards",
   "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient), (a)-[:AWARDED_TO]->(prime:Recipient) WHERE ($org_sub IS NULL OR EXISTS { (a)-[:AWARDED_BY]->(:Office)-[:PART_OF]->(:SubAgency {code:$org_sub}) }) AND ($org_ag IS NULL OR EXISTS { (a)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(:Agency {code:$org_ag}) }) AND ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) WITH prime, sub, count(DISTINCT s) AS n, collect(p)[0] AS p RETURN sub.name AS answer, prime.name AS partner, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC, answer",
@@ -1104,7 +1113,7 @@
   "question": "Which firms won IT prime contracts in both North Dakota and Minnesota?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 50.60170799999941,
+  "ms": 53.70733400000027,
   "intent": "primes_in_both_states",
   "rows": [
    {
@@ -1200,6 +1209,7 @@
    "MCI COMMUNICATIONS SERVICES LLC",
    "SOLVENTUM HEALTH INFORMATION SYSTEMS, INC."
   ],
+  "via": "rules",
   "kind": "set",
   "title": "Firms with prime awards in both states",
   "cypher": "MATCH (r:Recipient) WHERE EXISTS { (r)<-[:AWARDED_TO]-(a:Award {stub:false})-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(:Place {key:$s1}) WHERE ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) } AND EXISTS { (r)<-[:AWARDED_TO]-(a:Award {stub:false})-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(:Place {key:$s2}) WHERE ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) } CALL { WITH r MATCH p = (st:Place)<-[:PART_OF*0..1]-(:Place)<-[:PERFORMED_IN]-(:Award {stub:false})-[:AWARDED_TO]->(r) WHERE st.key IN [$s1, $s2] RETURN p LIMIT 1 } RETURN r.name AS answer, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY answer",
@@ -1231,7 +1241,7 @@
   "question": "Which firms show up both as a prime and as a subcontractor in the five states?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 139.4684580000005,
+  "ms": 177.7192919999999,
   "intent": "prime_and_sub_firms",
   "rows": [
    {
@@ -1327,6 +1337,7 @@
    "STERLING COMPUTERS CORPORATION",
    "WESTWIND COMPUTER PRODUCTS, INC."
   ],
+  "via": "rules",
   "kind": "set",
   "title": "Firms that are both prime and subcontractor",
   "cypher": "MATCH (r:Recipient) WHERE EXISTS { (r)<-[:AWARDED_TO]-(a:Award {stub:false}) WHERE ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($prime_pop IS NULL OR EXISTS { (a)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $prime_pop }) } AND EXISTS { (r)<-[:SUBAWARDED_TO]-(s:Subaward)<-[:HAS_SUBAWARD]-(a:Award) WHERE ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) } CALL { WITH r MATCH p = (:Award {stub:false})-[:AWARDED_TO]->(r)<-[:SUBAWARDED_TO]-(:Subaward)<-[:HAS_SUBAWARD]-(:Award) RETURN p LIMIT 1 } RETURN r.name AS answer, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY answer",
@@ -1364,7 +1375,7 @@
   "question": "Which primes on Centers for Medicare and Medicaid Services contracts subcontracted work in the five states, and to whom?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 32.222415999999754,
+  "ms": 35.62479200000013,
   "intent": "primes_subbing",
   "rows": [
    {
@@ -1438,6 +1449,7 @@
    "LEIDOS, INC.",
    "SEMANTICBITS, LLC"
   ],
+  "via": "rules",
   "kind": "set",
   "title": "Primes that subcontract, and to whom",
   "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient), (a)-[:AWARDED_TO]->(prime:Recipient) WHERE ($org_sub IS NULL OR EXISTS { (a)-[:AWARDED_BY]->(:Office)-[:PART_OF]->(:SubAgency {code:$org_sub}) }) AND ($org_ag IS NULL OR EXISTS { (a)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(:Agency {code:$org_ag}) }) AND ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) WITH prime, sub, count(DISTINCT s) AS n, collect(p)[0] AS p RETURN prime.name AS answer, sub.name AS partner, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC, answer",
@@ -1497,7 +1509,7 @@
   "question": "Sterling Computers works as a subcontractor on Air Force contracts. Under which primes?",
   "exact": 0,
   "partial": 0.286,
-  "ms": 71.88912500000022,
+  "ms": 72.31854199999965,
   "intent": "prime_and_buyer_for_sub",
   "rows": [
    {
@@ -1960,6 +1972,7 @@
    "NORTHROP GRUMMAN SYSTEMS CORPORATION",
    "Department of the Air Force"
   ],
+  "via": "rules",
   "kind": "pair",
   "title": "Prime and sub-agency this firm subcontracts for",
   "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient), (a)-[:AWARDED_TO]->(prime:Recipient) WHERE sub.key IN $firm AND ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) WITH prime, sa, count(DISTINCT s) AS n, collect(p)[0] AS p RETURN prime.name AS answer, sa.name AS partner, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC",
@@ -2141,7 +2154,7 @@
   "question": "Which subcontractors work under General Dynamics Information Technology in the five states?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 136.50587500000012,
+  "ms": 194.96508300000048,
   "intent": "subs_of_prime_firm",
   "rows": [
    {
@@ -2248,6 +2261,7 @@
    "ITG REVENUE MANAGEMENT SOLUTIONS, LLC",
    "OPTUM360 LLC"
   ],
+  "via": "rules",
   "kind": "set",
   "title": "Subcontractors under this prime",
   "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient), (a)-[:AWARDED_TO]->(prime:Recipient) WHERE ($org_sub IS NULL OR EXISTS { (a)-[:AWARDED_BY]->(:Office)-[:PART_OF]->(:SubAgency {code:$org_sub}) }) AND ($org_ag IS NULL OR EXISTS { (a)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(:Agency {code:$org_ag}) }) AND prime.key IN $firm AND ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) WITH sub, collect(DISTINCT sa.name) AS buyers, count(DISTINCT s) AS n, collect(p)[0] AS p RETURN sub.name AS answer, buyers AS detail, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC",
@@ -2287,7 +2301,7 @@
   "question": "On Army IT contracts, which primes used a Minnesota-based subcontractor, and who was the sub?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 45.59108400000067,
+  "ms": 45.65087499999976,
   "intent": "primes_subbing_to_based",
   "rows": [
    {
@@ -2310,6 +2324,7 @@
   "answer": [
    "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC."
   ],
+  "via": "rules",
   "kind": "set",
   "title": "Primes subcontracting to firms based in the state",
   "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient), (a)-[:AWARDED_TO]->(prime:Recipient) WHERE ($org_sub IS NULL OR EXISTS { (a)-[:AWARDED_BY]->(:Office)-[:PART_OF]->(:SubAgency {code:$org_sub}) }) AND ($org_ag IS NULL OR EXISTS { (a)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(:Agency {code:$org_ag}) }) AND EXISTS { (sub)-[:LOCATED_IN]->(:Place)-[:PART_OF*0..1]->(hp:Place) WHERE hp.key IN $home } AND ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) MATCH (sub)-[:LOCATED_IN]->(home:Place) WITH prime, sub, collect(DISTINCT home.state) AS detail, count(DISTINCT s) AS n, collect(p)[0] AS p RETURN prime.name AS answer, sub.name AS partner, detail, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC, answer",
@@ -2355,7 +2370,7 @@
   "question": "Which primes on Federal Acquisition Service contracts subcontract to Nebraska-based firms?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 47.362833000000215,
+  "ms": 55.216290999999806,
   "intent": "primes_subbing_to_based",
   "rows": [
    {
@@ -2445,6 +2460,7 @@
    "CACI, INC. - FEDERAL",
    "KBR WYLE SERVICES, LLC"
   ],
+  "via": "rules",
   "kind": "set",
   "title": "Primes subcontracting to firms based in the state",
   "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient), (a)-[:AWARDED_TO]->(prime:Recipient) WHERE ($org_sub IS NULL OR EXISTS { (a)-[:AWARDED_BY]->(:Office)-[:PART_OF]->(:SubAgency {code:$org_sub}) }) AND ($org_ag IS NULL OR EXISTS { (a)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(:Agency {code:$org_ag}) }) AND EXISTS { (sub)-[:LOCATED_IN]->(:Place)-[:PART_OF*0..1]->(hp:Place) WHERE hp.key IN $home } AND ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) MATCH (sub)-[:LOCATED_IN]->(home:Place) WITH prime, sub, collect(DISTINCT home.state) AS detail, count(DISTINCT s) AS n, collect(p)[0] AS p RETURN prime.name AS answer, sub.name AS partner, detail, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC, answer",
@@ -2506,7 +2522,7 @@
   "question": "Peraton Enterprise Solutions subcontracts Air Force work performed in Nebraska. In which states are its subcontractors based?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 59.928332999999334,
+  "ms": 64.28000000000011,
   "intent": "sub_home_states",
   "rows": [
    {
@@ -2715,6 +2731,7 @@
    "MA",
    "PA"
   ],
+  "via": "rules",
   "kind": "set",
   "title": "Home states of this prime's subcontractors",
   "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient), (a)-[:AWARDED_TO]->(prime:Recipient) WHERE ($org_sub IS NULL OR EXISTS { (a)-[:AWARDED_BY]->(:Office)-[:PART_OF]->(:SubAgency {code:$org_sub}) }) AND ($org_ag IS NULL OR EXISTS { (a)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(:Agency {code:$org_ag}) }) AND prime.key IN $firm AND ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) MATCH (sub)-[:LOCATED_IN]->(home:Place) WITH home.state AS st, count(DISTINCT sub) AS n, collect(DISTINCT sub.name)[0..3] AS detail, collect(p)[0] AS p RETURN st AS answer, n AS measure, detail, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC",
@@ -2746,7 +2763,7 @@
   "question": "Regency Consulting also works as a subcontractor. Under which prime, and for which sub-agency?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 55.64183299999925,
+  "ms": 57.26949999999853,
   "intent": "prime_and_buyer_for_sub",
   "rows": [
    {
@@ -2767,6 +2784,7 @@
    "NORTHROP GRUMMAN SYSTEMS CORPORATION",
    "Missile Defense Agency"
   ],
+  "via": "rules",
   "kind": "pair",
   "title": "Prime and sub-agency this firm subcontracts for",
   "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient), (a)-[:AWARDED_TO]->(prime:Recipient) WHERE sub.key IN $firm AND ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) WITH prime, sa, count(DISTINCT s) AS n, collect(p)[0] AS p RETURN prime.name AS answer, sa.name AS partner, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC",
@@ -2812,7 +2830,7 @@
   "question": "Which sub-agencies does Sterling Computers reach only as a subcontractor, never as a direct prime?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 308.49720900000045,
+  "ms": 314.81325000000027,
   "intent": "sub_only_buyers",
   "rows": [
    {
@@ -2909,6 +2927,7 @@
    "Defense Human Resources Activity",
    "Department of Housing and Urban Development"
   ],
+  "via": "rules",
   "kind": "set",
   "title": "Sub-agencies reached only as a subcontractor",
   "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient) WHERE sub.key IN $firm AND ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) AND NOT EXISTS { (sa)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(b:Award {stub:false})-[:AWARDED_TO]->(r2:Recipient) WHERE r2.key IN $firm AND ($naics IS NULL OR EXISTS { (b)-[:CLASSIFIED_AS]->(nb:NAICS) WHERE nb.code IN $naics }) } WITH sa, count(DISTINCT s) AS n, collect(p)[0] AS p RETURN sa.name AS answer, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC",
@@ -2948,7 +2967,7 @@
   "question": "Which Nebraska-based subcontractors also won IT prime contracts themselves, and from which departments?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 18.62566600000015,
+  "ms": 18.510250000000283,
   "intent": "based_subs_with_primes",
   "rows": [
    {
@@ -2992,6 +3011,7 @@
    "DATA SECURITY, INC",
    "LOGISTICS365 INC"
   ],
+  "via": "rules",
   "kind": "set",
   "title": "Local subcontractors that also win prime awards, and from whom",
   "cypher": "MATCH (sub:Recipient) WHERE EXISTS { (sub)-[:LOCATED_IN]->(:Place)-[:PART_OF*0..1]->(hp:Place) WHERE hp.key IN $home } AND EXISTS { (sub)<-[:SUBAWARDED_TO]-(s:Subaward)<-[:HAS_SUBAWARD]-(a:Award) WHERE ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) } MATCH p = (ag:Agency)<-[:PART_OF]-(:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award {stub:false})-[:AWARDED_TO]->(sub) WHERE ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($prime_pop IS NULL OR EXISTS { (a)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $prime_pop }) WITH sub, ag, count(DISTINCT a) AS n, collect(p)[0] AS p RETURN sub.name AS answer, ag.name AS partner, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY answer",

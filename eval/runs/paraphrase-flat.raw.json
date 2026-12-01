@@ -3,7 +3,7 @@
   "question": "In South Dakota, which company has won the largest number of IT prime contracts since FY2024?",
   "exact": 0,
   "partial": 0.25,
-  "ms": 1.6,
+  "ms": 1.5,
   "column": "firm",
   "hits": 20,
   "answer": [
@@ -57,7 +57,7 @@
   "question": "Which sub-agency awarded the most IT prime contracts for work in Minnesota?",
   "exact": 0,
   "partial": 0.0,
-  "ms": 1.4,
+  "ms": 1.5,
   "column": "sub_agency",
   "hits": 20,
   "answer": "MISSILE DEFENSE AGENCY (MDA)",
@@ -149,7 +149,7 @@
   "question": "Which companies won Iowa IT prime contracts under a HUBZone set-aside (HZC)?",
   "exact": 0,
   "partial": 0.333,
-  "ms": 1.5,
+  "ms": 1.7,
   "column": "firm",
   "hits": 20,
   "answer": [
@@ -201,7 +201,7 @@
   "question": "Which departments bought NAICS 541512 work performed in North Dakota?",
   "exact": 0,
   "partial": 0.667,
-  "ms": 1.0,
+  "ms": 1.1,
   "column": "department",
   "hits": 20,
   "answer": [
@@ -253,7 +253,7 @@
   "question": "Who got the most subawards for work performed in Nebraska?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 0.3,
+  "ms": 0.4,
   "column": "sub",
   "hits": 20,
   "answer": "LOGISTICS365 INC",
@@ -299,7 +299,7 @@
   "question": "Under GSA's Federal Acquisition Service, which primes sent subcontract work performed in Iowa, and to whom?",
   "exact": 0,
   "partial": 0.606,
-  "ms": 1.4,
+  "ms": 1.6,
   "column": "prime",
   "hits": 20,
   "answer": [
@@ -384,7 +384,7 @@
   "question": "Which primes on Air Force IT contracts have subawards performed in Nebraska?",
   "exact": 0,
   "partial": 0.667,
-  "ms": 1.5,
+  "ms": 1.8,
   "column": "prime",
   "hits": 20,
   "answer": [
@@ -433,7 +433,7 @@
   "question": "Which companies were subcontractors on Department of the Navy IT contracts in the five states?",
   "exact": 0,
   "partial": 0.0,
-  "ms": 1.2,
+  "ms": 1.3,
   "column": "sub",
   "hits": 20,
   "answer": [
@@ -481,7 +481,7 @@
   "question": "Which firms won IT prime contracts in both North Dakota and Minnesota?",
   "exact": 0,
   "partial": 0.0,
-  "ms": 1.3,
+  "ms": 1.8,
   "column": "firm",
   "hits": 20,
   "answer": [
@@ -600,7 +600,7 @@
   "question": "Which primes on Centers for Medicare and Medicaid Services contracts subcontracted work in the five states, and to whom?",
   "exact": 0,
   "partial": 0.773,
-  "ms": 1.6,
+  "ms": 1.8,
   "column": "prime",
   "hits": 20,
   "answer": [
@@ -677,7 +677,7 @@
   "question": "Sterling Computers works as a subcontractor on Air Force contracts. Under which primes?",
   "exact": 0,
   "partial": 0.571,
-  "ms": 2.0,
+  "ms": 2.1,
   "column": "prime",
   "hits": 20,
   "answer": [
@@ -726,7 +726,7 @@
   "question": "Which subcontractors work under General Dynamics Information Technology in the five states?",
   "exact": 0,
   "partial": 0.8,
-  "ms": 0.4,
+  "ms": 0.3,
   "column": "sub",
   "hits": 20,
   "answer": [
@@ -860,7 +860,7 @@
   "question": "Which primes on Federal Acquisition Service contracts subcontract to Nebraska-based firms?",
   "exact": 0,
   "partial": 0.364,
-  "ms": 1.8,
+  "ms": 2.1,
   "column": "prime",
   "hits": 20,
   "answer": [
@@ -965,7 +965,7 @@
   "question": "Regency Consulting also works as a subcontractor. Under which prime, and for which sub-agency?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 1.0,
+  "ms": 1.2,
   "column": "prime",
   "hits": 20,
   "answer": [
@@ -1014,7 +1014,7 @@
   "question": "Which sub-agencies does Sterling Computers reach only as a subcontractor, never as a direct prime?",
   "exact": 0,
   "partial": 0.125,
-  "ms": 1.5,
+  "ms": 1.4,
   "column": "sub_agency",
   "hits": 20,
   "answer": [

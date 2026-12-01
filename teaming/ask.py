@@ -331,11 +331,20 @@ class Asker:
         self.db = relate.connect(str(store or default_store()), read_only=True)
         self.vocab = Vocab(self.db)
 
-    def ask(self, q, scope="all"):
+    def ask(self, q, scope="all", llm=None, llm_mode="fallback"):
+        """Answer q. Without `llm` the rule router picks the question shape. With `llm` (teaming/llm.py) the model
+        picks the shape, or writes one read-only Cypher query; either way the answer comes from the graph.
+        llm_mode "fallback" (default) asks the model only when no rule matches; "only" always asks it."""
         t0 = time.perf_counter()
         e = entities(q, self.vocab)
         intent = route(q, e)
-        out = {"question": q, "intent": intent, "entities": e, "rows": [], "answer": None}
+        if llm is None or (llm_mode == "fallback" and intent is not None):
+            return self.run(q, intent, e, scope, t0)
+        from teaming.llm import apply_plan  # only imported when the optional LLM path is used
+        return apply_plan(self, q, e, scope, llm, t0)
+
+    def run(self, q, intent, e, scope, t0, via="rules"):
+        out = {"question": q, "intent": intent, "entities": e, "rows": [], "answer": None, "via": via}
         if intent is None:
             out["error"] = "No question shape matched. Try `teaming ask --list` for the kinds of questions it answers."
             out["ms"] = (time.perf_counter() - t0) * 1000
@@ -366,6 +375,8 @@ def render(out, explain=False, max_rows=10):
     lines = [f"Q: {out['question']}"]
     if out.get("error"):
         return "\n".join(lines + [out["error"]])
+    if out.get("warning"):
+        lines.append("WARNING: " + out["warning"])
     ans = out["answer"]
     if not out["rows"]:
         return "\n".join(lines + [f"A ({out['title']}): no matching records in the graph "
@@ -388,7 +399,8 @@ def render(out, explain=False, max_rows=10):
         lines.append(f"      path: {' -> '.join(str(x) for x in r['path'])}")
     if len(out["rows"]) > max_rows:
         lines.append(f"  ... {len(out['rows']) - max_rows} more rows (--all to show)")
-    lines.append(f"({len(out['rows'])} rows, {out['ms']:.0f} ms, shape: {out['intent']})")
+    lines.append(f"({len(out['rows'])} rows, {out['ms']:.0f} ms, shape: {out['intent']}"
+                 + (f", chosen by {out['via']}" if out.get("via", "rules") != "rules" else "") + ")")
     if explain:
         shown = {k: v for k, v in out["entities"].items() if v}
         lines += ["entities: " + json.dumps(shown), "params: " + json.dumps(out["params"]), "cypher: " + out["cypher"]]

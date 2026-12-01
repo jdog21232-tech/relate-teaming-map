@@ -11,12 +11,16 @@ Required by the Relate by Neo4j Hackathon rules. Add one line per tool, per sess
 | 2026-12-01 | Claude Code (desktop app), Day 3 session | Claude Opus 5.5 (`claude-opus-5-5`) | Wrote the `teaming ask` CLI (rule router + Cypher, no LLM), the MCP project config, the flat keyword-search baseline, the paraphrase set and the scored eval run. | `teaming/ask.py`, `teaming/__main__.py`, `pyproject.toml`, `.mcp.json`, `eval/flat.py`, `eval/run_eval.py`, `eval/paraphrases.yaml`, `eval/results.md`, `eval/runs/`, `notes/day3.md` |
 | 2026-12-01 | Claude Code (desktop app), Day 4 session | Claude Opus 5.5 (`claude-opus-5-5`) | Added full-text indexes and the "what I sell" question shapes and templates, Docker files, `.env.example`, and filled the build placeholders in README and docs. | `teaming/import.py`, `teaming/ask.py`, `queries/t11*`, `queries/t12*`, `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `.env.example`, `README.md`, `docs/*.md`, `notes/day4.md` |
 | 2026-12-01 | Claude Code (desktop app), Day 5 session | Claude Opus 5.5 (`claude-opus-5-5`) | Ran the fresh-clone test (no-Docker and Docker paths) and fixed the README steps that broke. | `README.md`, `docs/judge-checklist.md`, `notes/day5.md` |
+| 2026-12-01 | Claude Code (desktop app), LLM + WASM session | Claude Opus 5.5 (`claude-opus-5-5`) | Built the optional LLM layer (`teaming/llm.py`, write guard and tests), the LLM-path eval, and the WebAssembly browser view (`web/`), and updated the docs. | `teaming/llm.py`, `teaming/ask.py`, `teaming/__main__.py`, `tests/`, `eval/run_llm.py`, `eval/results-llm.md`, `web/`, `README.md`, `docs/*.md`, `.env.example`, `notes/llm-and-wasm.md` |
 | 2026-12-01 | Relate agent skill (`relate skill install --agent claude-code`, Relate 1.5.0) | n/a (documentation bundle for the agent) | Gave Claude Code the Relate CLI, Cypher and Python reference | none |
 
 ## Third-party tools and data
 - Relate 1.5.0 (Apache 2.0): CLI binary and `relate-db` Python package.
 - USAspending.gov public API (`/api/v2/download/awards/`), U.S. Department of the Treasury. Public domain, no key.
 - Python 3.9+: standard library, `relate-db`, and PyYAML (eval only). Versions in `requirements.txt`.
+- `@relate/relate-wasm` 1.5.0 (Apache-2.0), vendored in `web/vendor/relate-wasm/` with its licence; npm tarball integrity checked against the registry (sha512).
+- Ollama (MIT) and the qwen2.5:7b model, optional, local only.
 
 ## Runtime LLM use
-None so far. The graph, import and queries run with no API key and no LLM.
+Optional and off by default: `teaming ask --llm` can call a local Ollama model (qwen2.5:7b, Apache-2.0 per `ollama show --license`, run
+locally, free, no key) to pick a question shape. Everything else, and the scored eval, runs with no LLM.

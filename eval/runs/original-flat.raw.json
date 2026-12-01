@@ -3,7 +3,7 @@
   "question": "Which firm won the most prime awards for IT services (NAICS 541511/541512/541519) performed in South Dakota, FY2024-FY2026?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 2.7,
+  "ms": 2.8,
   "column": "firm",
   "hits": 20,
   "answer": "STERLING COMPUTERS CORPORATION",
@@ -49,7 +49,7 @@
   "question": "Which sub-agency made the most IT prime awards performed in Minnesota, FY2024-FY2026?",
   "exact": 0,
   "partial": 0.0,
-  "ms": 1.3,
+  "ms": 1.5,
   "column": "sub_agency",
   "hits": 20,
   "answer": "MISSILE DEFENSE AGENCY (MDA)",
@@ -141,7 +141,7 @@
   "question": "Who won HUBZone set-aside (HZC) IT prime awards performed in Iowa, FY2024-FY2026?",
   "exact": 0,
   "partial": 0.4,
-  "ms": 1.6,
+  "ms": 1.5,
   "column": "firm",
   "hits": 20,
   "answer": [
@@ -192,7 +192,7 @@
   "question": "Which federal departments bought computer systems design (NAICS 541512) performed in North Dakota, FY2024-FY2026?",
   "exact": 0,
   "partial": 0.75,
-  "ms": 1.8,
+  "ms": 2.0,
   "column": "department",
   "hits": 20,
   "answer": [
@@ -289,7 +289,7 @@
   "question": "Which primes on GSA Federal Acquisition Service awards subcontracted work performed in Iowa, and to whom?",
   "exact": 0,
   "partial": 0.606,
-  "ms": 1.7,
+  "ms": 1.9,
   "column": "prime",
   "hits": 20,
   "answer": [
@@ -539,7 +539,7 @@
   "question": "Which firms appear both as a prime (IT prime award performed in the five states) and as a subcontractor (subaward performed in the five states)?",
   "exact": 0,
   "partial": 0.273,
-  "ms": 1.3,
+  "ms": 1.2,
   "column": "firm",
   "hits": 20,
   "answer": [
@@ -599,7 +599,7 @@
   "question": "On Centers for Medicare and Medicaid Services (CMS) IT awards, which primes subcontracted work performed in the five states, and to whom?",
   "exact": 0,
   "partial": 0.773,
-  "ms": 1.6,
+  "ms": 1.7,
   "column": "prime",
   "hits": 20,
   "answer": [
@@ -952,7 +952,7 @@
   "question": "Regency Consulting, the top IT prime in Iowa, also works as a subcontractor. Under which prime, and for which sub-agency?",
   "exact": 1,
   "partial": 1.0,
-  "ms": 1.2,
+  "ms": 1.1,
   "column": "sub_agency",
   "hits": 20,
   "answer": [
@@ -1001,7 +1001,7 @@
   "question": "Which sub-agencies does Sterling Computers Corporation reach only as a subcontractor, never as a direct prime, within this scope?",
   "exact": 0,
   "partial": 0.167,
-  "ms": 1.6,
+  "ms": 1.8,
   "column": "sub_agency",
   "hits": 20,
   "answer": [

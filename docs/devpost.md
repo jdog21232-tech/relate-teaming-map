@@ -48,13 +48,13 @@ Scope: prime contracts and their reported subcontracts, any action dated FY2024 
 - **Cypher path queries** behind a small CLI (`teaming ask`). Answers come back as paths, not scores.
 - **MCP server** (`relate serve --mcp stdio --read-only`) so Claude Code can answer the same questions from the same file.
 - **Full-text search** over contract descriptions for "what I sell", then graph traversal to buyers, winners and primes.
-- <WASM_BROWSER_VIEW — only if shipped>
+- **Browser view:** Relate's WebAssembly build runs in the page, loads the teaming slice, and draws the contract path of the answer you pick.
 
 ### Measured result
 We wrote 20 questions and checked every answer against USAspending.gov's live public API with a script anyone can re-run (`eval/verify.py`). Graph queries got 20/20 right; keyword search over the same data as a flat CSV got 4/20. Because our question router was written from those questions, we reworded all 20 before running either system again: 18/20 vs 3/20. Flat search is faster (1.5 ms vs 55 ms median), but it cannot link a firm's prime contracts to its subcontracts. Questions, answers and scoring: `eval/` in the repo.
 
 ### Works with no key
-The store, the CLI and the MCP server need no API key. An optional plain-English layer uses <LLM_PROVIDER> <LLM_MODEL>; the key goes in `.env` (see `.env.example`).
+The store, the CLI and the MCP server need no API key. An optional layer lets a local Ollama model (qwen2.5:7b, free, no key) route questions the rules don't recognize; the graph still answers with the path. Any OpenAI-compatible endpoint can be set in `.env` (see `.env.example`); nobody needs to.
 
 ### What's next
 <NEXT_STEPS — e.g. more states and NAICS codes; keep honest and short>
@@ -68,7 +68,7 @@ Relate (Neo4j), Cypher, Python, USAspending.gov API, Model Context Protocol (MCP
 
 ## AI and third-party disclosure
 - AI tools: Claude Code (Anthropic) helped write code, docs and the evaluation questions. All evaluation answers are checked against the live USAspending.gov API by `eval/verify.py`.
-- Optional runtime LLM: <LLM_PROVIDER> <LLM_MODEL>, off by default.
+- Optional runtime LLM: Ollama with qwen2.5:7b (local), off by default. Its score is reported separately (`eval/results-llm.md`).
 - Data: USAspending.gov public data (no key, no account).
 - Third-party tools: Relate 1.5.0 (Apache 2.0), relate-db 1.5.0, PyYAML.
 - New project: started Dec 1, 2026, during the contest period. No earlier code reused.

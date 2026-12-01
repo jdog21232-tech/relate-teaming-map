@@ -18,6 +18,10 @@ def main(argv=None):
     a.add_argument("--json", action="store_true", help="print the full result as JSON")
     a.add_argument("--all", action="store_true", help="print every answer row")
     a.add_argument("--list", action="store_true", help="list the question shapes it answers")
+    a.add_argument("--llm", action="store_true",
+                   help="optional: let a local LLM (Ollama by default, see .env.example) pick the question shape; "
+                        "when no rule matches; the graph still answers and prints the path")
+    a.add_argument("--llm-only", action="store_true", help="optional: let the LLM pick the shape for every question")
     args = ap.parse_args(argv)
     if args.list:
         for k, (kind, title, _) in INTENTS.items():
@@ -26,7 +30,11 @@ def main(argv=None):
     if not args.question:
         ap.error("ask needs a question (or --list)")
     asker = Asker(args.store) if args.store else Asker()
-    out = asker.ask(args.question, scope=args.scope)
+    llm = None
+    if args.llm or args.llm_only:
+        from teaming.llm import LLM
+        llm = LLM()
+    out = asker.ask(args.question, scope=args.scope, llm=llm, llm_mode="only" if args.llm_only else "fallback")
     if args.json:
         print(json.dumps(out, default=str, indent=2))
     else:

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teaming Map: contract paths in the browser</title>
+<meta name="description" content="Which primes already subcontract to firms in your state? Relate (WASM) answers in the browser and draws the contract path.">
+<style>
+  :root {
+    --bg: #f7f6f2; --panel: #ffffff; --ink: #1c1f1d; --muted: #5d645f; --line: #d9dcd6;
+    --accent: #1f7a46; --accent-ink: #ffffff; --accent-soft: #e4f1e8; --focus: #1f7a46;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --serif: Georgia, "Times New Roman", serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141715; --panel: #1c201d; --ink: #e8ebe7; --muted: #a2aaa4; --line: #343a36;
+            --accent: #4cc283; --accent-ink: #0d140f; --accent-soft: #1c3326; --focus: #4cc283; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--sans); }
+  main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font: 600 28px/1.2 var(--serif); margin: 0 0 4px; }
+  .lede { margin: 0 0 20px; color: var(--muted); max-width: 70ch; }
+  .status { font: 13px/1.4 var(--mono); color: var(--muted); margin: 0 0 20px; min-height: 18px; }
+  .status.err { color: #b3261e; }
+  form { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 0 0 20px; }
+  label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+  select { min-height: 48px; min-width: 220px; padding: 8px 12px; font: 16px var(--sans); color: var(--ink);
+           background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .layout { display: grid; gap: 20px; grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .layout { grid-template-columns: minmax(320px, 400px) 1fr; } }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; min-width: 0; }
+  h2 { font: 600 16px/1.3 var(--sans); margin: 0 0 12px; }
+  ol.answers { list-style: none; margin: 0; padding: 0; max-height: 560px; overflow-y: auto; }
+  ol.answers button { width: 100%; min-height: 48px; text-align: left; padding: 8px 12px; margin: 0 0 4px; cursor: pointer;
+                      background: transparent; color: var(--ink); border: 1px solid transparent; border-radius: 8px; font: inherit; }
+  ol.answers button:hover { border-color: var(--line); }
+  ol.answers button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+  .pair { display: block; font-weight: 600; overflow-wrap: break-word; }
+  .meta { display: block; font: 13px/1.4 var(--mono); color: var(--muted); }
+  .chain { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+  .node { border: 1px solid var(--line); border-radius: 8px; padding: 12px; background: var(--panel); flex: 1 1 0; min-width: 0; }
+  .node .kind { display: block; font: 12px/1.3 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .node .name { display: block; font-weight: 600; overflow-wrap: break-word; }
+  .node .sub { display: block; font: 13px/1.4 var(--mono); color: var(--muted); overflow-wrap: break-word; }
+  .node.focal { border-color: var(--accent); background: var(--accent-soft); }
+  .edge { display: flex; align-items: center; justify-content: flex-start; padding-left: 16px !important; font: 12px/1.2 var(--mono); color: var(--muted);
+          padding: 4px 0; }
+  .edge::before { content: "\2193"; margin-right: 6px; }
+  .proof { margin: 16px 0 0; font-size: 14px; color: var(--muted); }
+  .proof a { color: var(--accent); }
+  details { margin-top: 16px; }
+  summary { cursor: pointer; color: var(--muted); font-size: 14px; min-height: 32px; }
+  pre { font: 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: break-word; background: var(--bg);
+        border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 8px 0 0; }
+  .empty { color: var(--muted); }
+  .loader { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--line); border-top-color: var(--accent);
+            border-radius: 50%; animation: spin 0.8s linear infinite; vertical-align: -2px; margin-right: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .loader { animation: none; } }
+  footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Teaming Map</h1>
+  <p class="lede">Which prime contractors already subcontract to firms based in your state? This page runs the
+    Relate graph database in your browser (WebAssembly), asks it in Cypher, and draws the contract path that proves
+    each answer. No server, no key.</p>
+  <p class="status" id="status" role="status"><span class="loader" aria-hidden="true"></span>Loading Relate (WASM) and the graph slice…</p>
+
+  <form id="ask" aria-label="Question">
+    <label>Subcontractors based in
+      <select id="state" disabled>
+        <option value="SD">South Dakota</option><option value="MN" selected>Minnesota</option>
+        <option value="IA">Iowa</option><option value="NE">Nebraska</option><option value="ND">North Dakota</option>
+      </select>
+    </label>
+    <label>On awards from
+      <select id="agency" disabled><option value="">Any department</option></select>
+    </label>
+  </form>
+
+  <div class="layout">
+    <section aria-labelledby="answers-h">
+      <h2 id="answers-h">Primes &rarr; local subcontractors</h2>
+      <ol class="answers" id="answers"><li class="empty">Waiting for the graph…</li></ol>
+    </section>
+    <section aria-labelledby="path-h">
+      <h2 id="path-h">Contract path (the proof)</h2>
+      <ol class="chain" id="chain"><li class="empty">Pick an answer to see its path.</li></ol>
+      <p class="proof" id="proof"></p>
+      <details>
+        <summary>Cypher this page ran in Relate</summary>
+        <pre id="cypher"></pre>
+      </details>
+    </section>
+  </div>
+
+  <footer>Data: USAspending.gov (public), FY2024&ndash;FY2026, exported from <code>store/teaming.rl</code> by
+    <code>web/export_slice.py</code>. Engine: Relate 1.5.0 WebAssembly build (<code>@relate/relate-wasm</code>, Apache-2.0),
+    vendored in <code>web/vendor/</code>. Built by JustGreen Technology. Relate is a product of Neo4j, Inc.; this project
+    is not endorsed by Neo4j.</footer>
+</main>
+
+<script type="module">
+import { openGraph, counts, departments, partners, path, PARTNERS, PATH } from "./graph.js";
+
+const $ = (id) => document.getElementById(id);
+const money = (n) => (n == null ? "" : "$" + Math.round(n).toLocaleString("en-US"));
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let db;
+
+function showPath(key) {
+  const p = path(db, key);
+  const flags = [p.woman_owned && "woman-owned", p.veteran_owned && "veteran-owned", p.small_business && "small business"].filter(Boolean);
+  const steps = [
+    ["Department", p.agency, ""],
+    ["Sub-agency", p.subagency, ""],
+    ["Contracting office", p.office, ""],
+    ["Prime award", p.piid, `${p.prime} · ${money(p.obligated)} obligated`],
+    ["Subaward", p.number, `${money(p.amount)} · FY${p.fy}`],
+    ["Subcontractor", p.sub, [`based in ${p.home.join(", ")}`, ...flags].join(" · ")],
+  ];
+  const edges = ["PART_OF", "PART_OF", "AWARDED_BY", "HAS_SUBAWARD", "SUBAWARDED_TO"];
+  $("chain").innerHTML = steps.map(([kind, name, sub], i) =>
+    `<li class="node${i === steps.length - 1 ? " focal" : ""}"><span class="kind">${kind}</span>` +
+    `<span class="name">${esc(name)}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ""}</li>` +
+    (i < edges.length ? `<li class="edge" aria-hidden="true">${edges[i]}</li>` : "")).join("");
+  $("proof").innerHTML = `${p.hops} relationships in the graph. Check the prime award on ` +
+    `<a href="${esc(p.url)}" target="_blank" rel="noopener">USAspending.gov</a>.`;
+  $("cypher").textContent = PARTNERS.trim() + "\n\n// then, for the chosen answer:\n" + PATH.trim();
+}
+
+function ask() {
+  const t0 = performance.now();
+  const rows = partners(db, $("state").value, $("agency").value);
+  const ms = performance.now() - t0;
+  if (!rows.length) {
+    $("answers").innerHTML = '<li class="empty">No subcontracts to firms in that state on that department\'s awards.</li>';
+    $("chain").innerHTML = '<li class="empty">No path to show.</li>';
+    $("proof").textContent = "";
+  } else {
+    $("answers").innerHTML = rows.map((r, i) =>
+      `<li><button type="button" data-key="${esc(r.example)}" aria-pressed="${i === 0}">` +
+      `<span class="pair">${esc(r.prime)} &rarr; ${esc(r.sub)}</span>` +
+      `<span class="meta">${r.subawards} subaward${r.subawards === 1 ? "" : "s"} · ${money(r.dollars)}</span></button></li>`).join("");
+    showPath(rows[0].example);
+  }
+  $("status").textContent = $("status").dataset.base + ` · last query ${ms.toFixed(0)} ms, ${rows.length} answers`;
+}
+
+$("answers").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button[data-key]");
+  if (!b) return;
+  for (const x of $("answers").querySelectorAll("button")) x.setAttribute("aria-pressed", String(x === b));
+  showPath(b.dataset.key);
+});
+$("state").addEventListener("change", ask);
+$("agency").addEventListener("change", ask);
+
+try {
+  const t0 = performance.now();
+  const slice = await (await fetch("./data/slice.json")).json();
+  db = await openGraph(slice);
+  const c = counts(db);
+  $("status").dataset.base = `Relate 1.5.0 (WASM) · ${c.nodes.toLocaleString()} nodes, ${c.rels.toLocaleString()} relationships loaded in ${(performance.now() - t0).toFixed(0)} ms`;
+  for (const d of departments(db)) $("agency").insertAdjacentHTML("beforeend", `<option value="${esc(d.code)}">${esc(d.name)}</option>`);
+  $("state").disabled = $("agency").disabled = false;
+  ask();
+} catch (err) {
+  $("status").className = "status err";
+  $("status").textContent = "Could not start: " + err.message +
+    (location.protocol === "file:" ? " Open this page through a local web server: python3 -m http.server 8000 -d web" : "");
+}
+</script>
+</body>
+</html>

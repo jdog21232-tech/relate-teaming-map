@@ -1,0 +1,325 @@
+{
+ "Q01": {
+  "question": "In South Dakota, which company has won the largest number of IT prime contracts since FY2024?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 2900,
+  "shape": "top_prime_by_count",
+  "rule_shape": null,
+  "llm_plan": {
+   "shape": "top_prime_by_count",
+   "states_performed": [
+    "SD"
+   ],
+   "states_based": [
+    "SD"
+   ],
+   "naics": [
+    "5413"
+   ],
+   "buyer": "",
+   "firm": "",
+   "set_aside": "",
+   "term": "IT"
+  },
+  "answer": "STERLING COMPUTERS CORPORATION",
+  "error": null
+ },
+ "Q02": {
+  "question": "Which sub-agency awarded the most IT prime contracts for work in Minnesota?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 55,
+  "shape": "top_buyer_subagency",
+  "rule_shape": "top_buyer_subagency",
+  "llm_plan": null,
+  "answer": "Department of Veterans Affairs",
+  "error": null
+ },
+ "Q03": {
+  "question": "Who received the most dollars obligated on IT contracts performed in Iowa?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 58,
+  "shape": "top_prime_by_dollars",
+  "rule_shape": "top_prime_by_dollars",
+  "llm_plan": null,
+  "answer": "REGENCY CONSULTING INC",
+  "error": null
+ },
+ "Q04": {
+  "question": "Which companies won Iowa IT prime contracts under a HUBZone set-aside (HZC)?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 2,
+  "shape": "set_aside_winners",
+  "rule_shape": "set_aside_winners",
+  "llm_plan": null,
+  "answer": [
+   "REGENCY CONSULTING INC"
+  ],
+  "error": null
+ },
+ "Q05": {
+  "question": "Which departments bought NAICS 541512 work performed in North Dakota?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 35,
+  "shape": "buying_departments",
+  "rule_shape": "buying_departments",
+  "llm_plan": null,
+  "answer": [
+   "Department of Defense",
+   "Department of Veterans Affairs",
+   "Department of Health and Human Services",
+   "Department of Homeland Security"
+  ],
+  "error": null
+ },
+ "Q06": {
+  "question": "Who got the most subawards for work performed in Nebraska?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 59,
+  "shape": "top_sub_by_count",
+  "rule_shape": "top_sub_by_count",
+  "llm_plan": null,
+  "answer": "LOGISTICS365 INC",
+  "error": null
+ },
+ "Q07": {
+  "question": "Under GSA's Federal Acquisition Service, which primes sent subcontract work performed in Iowa, and to whom?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 40,
+  "shape": "primes_subbing",
+  "rule_shape": "primes_subbing",
+  "llm_plan": null,
+  "answer": [
+   "BOOZ ALLEN HAMILTON INC.",
+   "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC."
+  ],
+  "error": null
+ },
+ "Q08": {
+  "question": "Which primes on Air Force IT contracts have subawards performed in Nebraska?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 58,
+  "shape": "primes_subbing",
+  "rule_shape": "primes_subbing",
+  "llm_plan": null,
+  "answer": [
+   "PERATON ENTERPRISE SOLUTIONS LLC",
+   "SCIENCE APPLICATIONS INTERNATIONAL CORPORATION",
+   "LOCKHEED MARTIN CORPORATION",
+   "CGI FEDERAL INC."
+  ],
+  "error": null
+ },
+ "Q09": {
+  "question": "Which companies were subcontractors on Department of the Navy IT contracts in the five states?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 34,
+  "shape": "subs_on_buyer",
+  "rule_shape": "subs_on_buyer",
+  "llm_plan": null,
+  "answer": [
+   "STERLING COMPUTERS CORPORATION",
+   "ARCAS TECHNOLOGY INCORPORATED",
+   "CRYSTAL GROUP, INC",
+   "RACKMASTER SYSTEMS, INC"
+  ],
+  "error": null
+ },
+ "Q10": {
+  "question": "Which firms won IT prime contracts in both North Dakota and Minnesota?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 50,
+  "shape": "primes_in_both_states",
+  "rule_shape": "primes_in_both_states",
+  "llm_plan": null,
+  "answer": [
+   "AEG GROUP INC",
+   "ATT MOBILITY LLC",
+   "BLUE TECH INC.",
+   "CELLCO PARTNERSHIP",
+   "DATARAY INC",
+   "FOUR POINTS TECHNOLOGY, L.L.C.",
+   "GOVERNMENT ACQUISITIONS LLC",
+   "MCI COMMUNICATIONS SERVICES LLC",
+   "SOLVENTUM HEALTH INFORMATION SYSTEMS, INC."
+  ],
+  "error": null
+ },
+ "Q11": {
+  "question": "Which firms show up both as a prime and as a subcontractor in the five states?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 136,
+  "shape": "prime_and_sub_firms",
+  "rule_shape": "prime_and_sub_firms",
+  "llm_plan": null,
+  "answer": [
+   "CARL ZEISS INDUSTRIAL QUALITY SOLUTIONS LLC",
+   "DAKTRONICS, INC.",
+   "DATA SECURITY, INC",
+   "LOGISTICS365 INC",
+   "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+   "REGENCY CONSULTING INC",
+   "ROCKWELL COLLINS, INC.",
+   "STERLING COMPUTERS CORPORATION",
+   "WESTWIND COMPUTER PRODUCTS, INC."
+  ],
+  "error": null
+ },
+ "Q12": {
+  "question": "Which primes on Centers for Medicare and Medicaid Services contracts subcontracted work in the five states, and to whom?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 31,
+  "shape": "primes_subbing",
+  "rule_shape": "primes_subbing",
+  "llm_plan": null,
+  "answer": [
+   "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+   "LEIDOS, INC.",
+   "SEMANTICBITS, LLC"
+  ],
+  "error": null
+ },
+ "Q13": {
+  "question": "Sterling Computers works as a subcontractor on Air Force contracts. Under which primes?",
+  "exact": 0,
+  "partial": 0.286,
+  "ms": 67,
+  "shape": "prime_and_buyer_for_sub",
+  "rule_shape": "prime_and_buyer_for_sub",
+  "llm_plan": null,
+  "answer": [
+   "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+   "Department of the Air Force"
+  ],
+  "error": null
+ },
+ "Q14": {
+  "question": "Which subcontractors work under General Dynamics Information Technology in the five states?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 133,
+  "shape": "subs_of_prime_firm",
+  "rule_shape": "subs_of_prime_firm",
+  "llm_plan": null,
+  "answer": [
+   "STERLING COMPUTERS CORPORATION",
+   "OPTUMINSIGHT, INC.",
+   "MG FACILITY SERVICES, LLC",
+   "FORTRA LLC",
+   "ITG REVENUE MANAGEMENT SOLUTIONS, LLC",
+   "OPTUM360 LLC"
+  ],
+  "error": null
+ },
+ "Q15": {
+  "question": "On Army IT contracts, which primes used a Minnesota-based subcontractor, and who was the sub?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 40,
+  "shape": "primes_subbing_to_based",
+  "rule_shape": "primes_subbing_to_based",
+  "llm_plan": null,
+  "answer": [
+   "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC."
+  ],
+  "error": null
+ },
+ "Q16": {
+  "question": "Which primes on Federal Acquisition Service contracts subcontract to Nebraska-based firms?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 45,
+  "shape": "primes_subbing_to_based",
+  "rule_shape": "primes_subbing_to_based",
+  "llm_plan": null,
+  "answer": [
+   "DELOITTE CONSULTING LLP",
+   "BOOZ ALLEN HAMILTON INC.",
+   "CACI, INC. - FEDERAL",
+   "KBR WYLE SERVICES, LLC"
+  ],
+  "error": null
+ },
+ "Q17": {
+  "question": "Peraton Enterprise Solutions subcontracts Air Force work performed in Nebraska. In which states are its subcontractors based?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 60,
+  "shape": "sub_home_states",
+  "rule_shape": "sub_home_states",
+  "llm_plan": null,
+  "answer": [
+   "VA",
+   "FL",
+   "CA",
+   "TX",
+   "MD",
+   "GA",
+   "NM",
+   "SD",
+   "NE",
+   "SC",
+   "MA",
+   "PA"
+  ],
+  "error": null
+ },
+ "Q18": {
+  "question": "Regency Consulting also works as a subcontractor. Under which prime, and for which sub-agency?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 56,
+  "shape": "prime_and_buyer_for_sub",
+  "rule_shape": "prime_and_buyer_for_sub",
+  "llm_plan": null,
+  "answer": [
+   "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+   "Missile Defense Agency"
+  ],
+  "error": null
+ },
+ "Q19": {
+  "question": "Which sub-agencies does Sterling Computers reach only as a subcontractor, never as a direct prime?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 303,
+  "shape": "sub_only_buyers",
+  "rule_shape": "sub_only_buyers",
+  "llm_plan": null,
+  "answer": [
+   "Federal Acquisition Service",
+   "Missile Defense Agency",
+   "Centers for Medicare and Medicaid Services",
+   "Office of the Assistant Secretary for Administration and Management",
+   "Defense Threat Reduction Agency",
+   "Defense Human Resources Activity",
+   "Department of Housing and Urban Development"
+  ],
+  "error": null
+ },
+ "Q20": {
+  "question": "Which Nebraska-based subcontractors also won IT prime contracts themselves, and from which departments?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 18,
+  "shape": "based_subs_with_primes",
+  "rule_shape": "based_subs_with_primes",
+  "llm_plan": null,
+  "answer": [
+   "DATA SECURITY, INC",
+   "LOGISTICS365 INC"
+  ],
+  "error": null
+ }
+}

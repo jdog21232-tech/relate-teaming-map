@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "teaming-map": {
+      "command": "relate",
+      "args": ["serve", "--mcp", "stdio", "--database", "store/teaming.rl", "--read-only"]
+    }
+  }
+}

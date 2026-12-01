@@ -1,0 +1,2541 @@
+{
+ "Q01": {
+  "question": "Which firm won the most prime awards for IT services (NAICS 541511/541512/541519) performed in South Dakota, FY2024-FY2026?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 66.673125,
+  "intent": "top_prime_by_count",
+  "rows": [
+   {
+    "answer": "STERLING COMPUTERS CORPORATION",
+    "measure": 406,
+    "path": [
+     "Department of Transportation",
+     "Federal Railroad Administration",
+     "693JJ6 FEDERAL RAILROAD ADMIN",
+     "693JJ620F000045",
+     "STERLING COMPUTERS CORPORATION"
+    ]
+   }
+  ],
+  "answer": "STERLING COMPUTERS CORPORATION",
+  "kind": "single",
+  "title": "Firm with the most prime awards",
+  "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award {stub:false})-[:AWARDED_TO]->(r:Recipient) WHERE ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($prime_pop IS NULL OR EXISTS { (a)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $prime_pop }) WITH r, count(DISTINCT a) AS n, collect(p)[0] AS p RETURN r.name AS answer, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC LIMIT 1",
+  "params": {
+   "naics": [
+    "541511",
+    "541512",
+    "541519"
+   ],
+   "prime_pop": [
+    "SD"
+   ],
+   "sub_pop": [
+    "SD"
+   ],
+   "home": null,
+   "org_sub": null,
+   "org_ag": null,
+   "firm": null,
+   "set_aside": null,
+   "s1": null,
+   "s2": null
+  }
+ },
+ "Q02": {
+  "question": "Which sub-agency made the most IT prime awards performed in Minnesota, FY2024-FY2026?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 55.44591700000001,
+  "intent": "top_buyer_subagency",
+  "rows": [
+   {
+    "answer": "Department of Veterans Affairs",
+    "measure": 97,
+    "path": [
+     "Department of Veterans Affairs",
+     "NETWORK CONTRACT OFFICE 23 (36C263)",
+     "36C26326P0544",
+     "PROAIM AMERICAS, LLC."
+    ]
+   }
+  ],
+  "answer": "Department of Veterans Affairs",
+  "kind": "single",
+  "title": "Sub-agency with the most prime awards",
+  "cypher": "MATCH p = (sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award {stub:false})-[:AWARDED_TO]->(:Recipient) WHERE ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($prime_pop IS NULL OR EXISTS { (a)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $prime_pop }) WITH sa, count(DISTINCT a) AS n, collect(p)[0] AS p RETURN sa.name AS answer, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC LIMIT 1",
+  "params": {
+   "naics": [
+    "541511",
+    "541512",
+    "541519"
+   ],
+   "prime_pop": [
+    "MN"
+   ],
+   "sub_pop": [
+    "MN"
+   ],
+   "home": null,
+   "org_sub": null,
+   "org_ag": null,
+   "firm": null,
+   "set_aside": null,
+   "s1": null,
+   "s2": null
+  }
+ },
+ "Q03": {
+  "question": "Which firm has the most dollars obligated on IT prime awards performed in Iowa, FY2024-FY2026?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 58.660209000000016,
+  "intent": "top_prime_by_dollars",
+  "rows": [
+   {
+    "answer": "REGENCY CONSULTING INC",
+    "measure": 79557571.21,
+    "path": [
+     "Department of Transportation",
+     "Federal Motor Carrier Safety Administration",
+     "693JJ4 OFFICE OF ACQUISITION MGT",
+     "693JJ424F00021N",
+     "REGENCY CONSULTING INC"
+    ]
+   }
+  ],
+  "answer": "REGENCY CONSULTING INC",
+  "kind": "single",
+  "title": "Firm with the most dollars obligated",
+  "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award {stub:false})-[:AWARDED_TO]->(r:Recipient) WHERE ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($prime_pop IS NULL OR EXISTS { (a)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $prime_pop }) WITH r, sum(a.obligated) AS n, collect(p)[0] AS p RETURN r.name AS answer, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC LIMIT 1",
+  "params": {
+   "naics": [
+    "541511",
+    "541512",
+    "541519"
+   ],
+   "prime_pop": [
+    "IA"
+   ],
+   "sub_pop": [
+    "IA"
+   ],
+   "home": null,
+   "org_sub": null,
+   "org_ag": null,
+   "firm": null,
+   "set_aside": null,
+   "s1": null,
+   "s2": null
+  }
+ },
+ "Q04": {
+  "question": "Who won HUBZone set-aside (HZC) IT prime awards performed in Iowa, FY2024-FY2026?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 1.9597920000000713,
+  "intent": "set_aside_winners",
+  "rows": [
+   {
+    "answer": "REGENCY CONSULTING INC",
+    "measure": 12,
+    "path": [
+     "Department of Defense",
+     "Department of the Navy",
+     "NUWC DIV NEWPORT",
+     "N6660424F0603",
+     "REGENCY CONSULTING INC"
+    ]
+   }
+  ],
+  "answer": [
+   "REGENCY CONSULTING INC"
+  ],
+  "kind": "set",
+  "title": "Winners of set-aside awards",
+  "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award {stub:false})-[:AWARDED_TO]->(r:Recipient), (a)-[:SET_ASIDE_FOR]->(sa:SetAside) WHERE sa.code IN $set_aside AND ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($prime_pop IS NULL OR EXISTS { (a)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $prime_pop }) WITH r, count(DISTINCT a) AS n, collect(p)[0] AS p RETURN r.name AS answer, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC",
+  "params": {
+   "naics": [
+    "541511",
+    "541512",
+    "541519"
+   ],
+   "prime_pop": [
+    "IA"
+   ],
+   "sub_pop": [
+    "IA"
+   ],
+   "home": null,
+   "org_sub": null,
+   "org_ag": null,
+   "firm": null,
+   "set_aside": [
+    "HZC"
+   ],
+   "s1": null,
+   "s2": null
+  }
+ },
+ "Q05": {
+  "question": "Which federal departments bought computer systems design (NAICS 541512) performed in North Dakota, FY2024-FY2026?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 35.07379199999994,
+  "intent": "buying_departments",
+  "rows": [
+   {
+    "answer": "Department of Defense",
+    "measure": 15,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4659  319 CONS PK",
+     "FA465925MU006",
+     "AEG GROUP INC"
+    ]
+   },
+   {
+    "answer": "Department of Veterans Affairs",
+    "measure": 3,
+    "path": [
+     "Department of Veterans Affairs",
+     "Department of Veterans Affairs",
+     "NETWORK CONTRACT OFFICE 23 (36C263)",
+     "36C26325P0912",
+     "JOHNSON CONTROLS FIRE PROTECTION LP"
+    ]
+   },
+   {
+    "answer": "Department of Health and Human Services",
+    "measure": 3,
+    "path": [
+     "Department of Health and Human Services",
+     "Indian Health Service",
+     "GREAT PLAINS AREA INDIAN HEALTH SVC",
+     "75H70623P00663",
+     "JOHNSON CONTROLS, INC"
+    ]
+   },
+   {
+    "answer": "Department of Homeland Security",
+    "measure": 1,
+    "path": [
+     "Department of Homeland Security",
+     "U.S. Customs and Border Protection",
+     "INFORMATION TECHNOLOGY CONTRACTING DIVISION",
+     "70B04C23F00000556",
+     "SENTRILLION CORPORATION"
+    ]
+   }
+  ],
+  "answer": [
+   "Department of Defense",
+   "Department of Veterans Affairs",
+   "Department of Health and Human Services",
+   "Department of Homeland Security"
+  ],
+  "kind": "set",
+  "title": "Departments that bought it",
+  "cypher": "MATCH p = (ag:Agency)<-[:PART_OF]-(:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award {stub:false})-[:AWARDED_TO]->(r:Recipient) WHERE ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($prime_pop IS NULL OR EXISTS { (a)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $prime_pop }) WITH ag, count(DISTINCT a) AS n, collect(p)[0] AS p RETURN ag.name AS answer, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC",
+  "params": {
+   "naics": [
+    "541512"
+   ],
+   "prime_pop": [
+    "ND"
+   ],
+   "sub_pop": [
+    "ND"
+   ],
+   "home": null,
+   "org_sub": null,
+   "org_ag": null,
+   "firm": null,
+   "set_aside": null,
+   "s1": null,
+   "s2": null
+  }
+ },
+ "Q06": {
+  "question": "Which firm received the most subawards performed in Nebraska under IT prime contracts, FY2024-FY2026?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 59.751333999999986,
+  "intent": "top_sub_by_count",
+  "rows": [
+   {
+    "answer": "LOGISTICS365 INC",
+    "measure": 28,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0048",
+     "PO-0067005",
+     "LOGISTICS365 INC"
+    ]
+   }
+  ],
+  "answer": "LOGISTICS365 INC",
+  "kind": "single",
+  "title": "Firm with the most subawards",
+  "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient) WHERE ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) WITH sub, count(DISTINCT s) AS n, collect(p)[0] AS p RETURN sub.name AS answer, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC LIMIT 1",
+  "params": {
+   "naics": [
+    "541511",
+    "541512",
+    "541519"
+   ],
+   "prime_pop": [
+    "NE"
+   ],
+   "sub_pop": [
+    "NE"
+   ],
+   "home": null,
+   "org_sub": null,
+   "org_ag": null,
+   "firm": null,
+   "set_aside": null,
+   "s1": null,
+   "s2": null
+  }
+ },
+ "Q07": {
+  "question": "Which primes on GSA Federal Acquisition Service awards subcontracted work performed in Iowa, and to whom?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 39.9998749999999,
+  "intent": "primes_subbing",
+  "rows": [
+   {
+    "answer": "BOOZ ALLEN HAMILTON INC.",
+    "partner": "ROCKWELL COLLINS, INC.",
+    "measure": 3,
+    "path": [
+     "General Services Administration",
+     "Federal Acquisition Service",
+     "GSA FAS AAS FEDSIM",
+     "47QFCA20F0032",
+     "P154219",
+     "ROCKWELL COLLINS, INC."
+    ]
+   },
+   {
+    "answer": "BOOZ ALLEN HAMILTON INC.",
+    "partner": "ROBOFLOW, INC",
+    "measure": 1,
+    "path": [
+     "General Services Administration",
+     "Federal Acquisition Service",
+     "GSA FAS AAS FEDSIM",
+     "47QFCA22F0019",
+     "P174870",
+     "ROBOFLOW, INC"
+    ]
+   },
+   {
+    "answer": "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+    "partner": "ITG REVENUE MANAGEMENT SOLUTIONS, LLC",
+    "measure": 1,
+    "path": [
+     "General Services Administration",
+     "Federal Acquisition Service",
+     "GSA FAS AAS FEDSIM",
+     "47QFCA20F0049",
+     "GDIT-57392",
+     "ITG REVENUE MANAGEMENT SOLUTIONS, LLC"
+    ]
+   }
+  ],
+  "answer": [
+   "BOOZ ALLEN HAMILTON INC.",
+   "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC."
+  ],
+  "kind": "set",
+  "title": "Primes that subcontract, and to whom",
+  "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient), (a)-[:AWARDED_TO]->(prime:Recipient) WHERE ($org_sub IS NULL OR EXISTS { (a)-[:AWARDED_BY]->(:Office)-[:PART_OF]->(:SubAgency {code:$org_sub}) }) AND ($org_ag IS NULL OR EXISTS { (a)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(:Agency {code:$org_ag}) }) AND ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) WITH prime, sub, count(DISTINCT s) AS n, collect(p)[0] AS p RETURN prime.name AS answer, sub.name AS partner, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC, answer",
+  "params": {
+   "naics": [
+    "541511",
+    "541512",
+    "541519"
+   ],
+   "prime_pop": [
+    "IA"
+   ],
+   "sub_pop": [
+    "IA"
+   ],
+   "home": null,
+   "org_sub": "4732",
+   "org_ag": null,
+   "firm": null,
+   "set_aside": null,
+   "s1": null,
+   "s2": null
+  },
+  "pairs": [
+   [
+    "BOOZ ALLEN HAMILTON INC.",
+    "ROCKWELL COLLINS, INC."
+   ],
+   [
+    "BOOZ ALLEN HAMILTON INC.",
+    "ROBOFLOW, INC"
+   ],
+   [
+    "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+    "ITG REVENUE MANAGEMENT SOLUTIONS, LLC"
+   ]
+  ]
+ },
+ "Q08": {
+  "question": "Which primes holding Air Force IT awards reported subawards performed in Nebraska?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 60.21883400000006,
+  "intent": "primes_subbing",
+  "rows": [
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "LOGISTICS365 INC",
+    "measure": 27,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0048",
+     "PO-0067005",
+     "LOGISTICS365 INC"
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "STERLING COMPUTERS CORPORATION",
+    "measure": 14,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0048",
+     "PO-0067644",
+     "STERLING COMPUTERS CORPORATION"
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "WESTWIND COMPUTER PRODUCTS, INC.",
+    "measure": 10,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0048",
+     "PO-0067695",
+     "WESTWIND COMPUTER PRODUCTS, INC."
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "CARAHSOFT TECHNOLOGY CORP",
+    "measure": 9,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "PO-0063935",
+     "CARAHSOFT TECHNOLOGY CORP"
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "INSIGHT GLOBAL, LLC",
+    "measure": 8,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "44756",
+     "INSIGHT GLOBAL, LLC"
+    ]
+   },
+   {
+    "answer": "SCIENCE APPLICATIONS INTERNATIONAL CORPORATION",
+    "partner": "AVITURE INC",
+    "measure": 8,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0027",
+     "KGM-SK0051",
+     "AVITURE INC"
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "M2 TECHNOLOGY, INC.",
+    "measure": 6,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "PO-0062165",
+     "M2 TECHNOLOGY, INC."
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "TEKSYSTEMS, INC.",
+    "measure": 5,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "46908",
+     "TEKSYSTEMS, INC."
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "BEACON HILL SOLUTIONS GROUP, LLC",
+    "measure": 5,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "44266",
+     "BEACON HILL SOLUTIONS GROUP, LLC"
+    ]
+   },
+   {
+    "answer": "SCIENCE APPLICATIONS INTERNATIONAL CORPORATION",
+    "partner": "SHYFT SOLUTIONS LLC",
+    "measure": 5,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0027",
+     "KGM-SK0055",
+     "SHYFT SOLUTIONS LLC"
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+    "measure": 4,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "PO-0061419",
+     "NORTHROP GRUMMAN SYSTEMS CORPORATION"
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "KAMBRIAN CORPORATION",
+    "measure": 3,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0048",
+     "PO-0067353",
+     "KAMBRIAN CORPORATION"
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "TD SYNNEX CORPORATION",
+    "measure": 3,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "PO-0064595",
+     "TD SYNNEX CORPORATION"
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "BLACKWOOD ASSOCIATES, INC.",
+    "measure": 3,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "PO-0063162",
+     "BLACKWOOD ASSOCIATES, INC."
+    ]
+   },
+   {
+    "answer": "LOCKHEED MARTIN CORPORATION",
+    "partner": "MCCALLIE ASSOCIATES, INC.",
+    "measure": 2,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA2217  COCOM C2 AFLCMC/HBC",
+     "FA873022F8505",
+     "4105310868",
+     "MCCALLIE ASSOCIATES, INC."
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "QUINTRON SYSTEMS, LLC",
+    "measure": 2,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "PO-0062053",
+     "QUINTRON SYSTEMS, LLC"
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "ANSYS GOVERNMENT INITIATIVES, LLC",
+    "measure": 2,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "PO-0060455",
+     "ANSYS GOVERNMENT INITIATIVES, LLC"
+    ]
+   },
+   {
+    "answer": "SCIENCE APPLICATIONS INTERNATIONAL CORPORATION",
+    "partner": "MCCALLIE ASSOCIATES, INC.",
+    "measure": 2,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0027",
+     "KGM-SK0053",
+     "MCCALLIE ASSOCIATES, INC."
+    ]
+   },
+   {
+    "answer": "CGI FEDERAL INC.",
+    "partner": "OAKLEA SECURITY SERVICES LLC",
+    "measure": 1,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460023F0044",
+     "PR23003370 CO 4",
+     "OAKLEA SECURITY SERVICES LLC"
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "NORTHERN TECHNOLOGIES GROUP INC",
+    "measure": 1,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0048",
+     "PO-0067126",
+     "NORTHERN TECHNOLOGIES GROUP INC"
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "ALL POINTS LOGISTICS, LLC",
+    "measure": 1,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0048",
+     "PO-0066914",
+     "ALL POINTS LOGISTICS, LLC"
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "SD3IT, LLC",
+    "measure": 1,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "PO-0061952",
+     "SD3IT, LLC"
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+    "measure": 1,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "PO-0064739",
+     "NORTHROP GRUMMAN SYSTEMS CORPORATION"
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "MYTHICS, LLC",
+    "measure": 1,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "PO-0063878",
+     "MYTHICS, LLC"
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "INGRAM MICRO INC",
+    "measure": 1,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "PO-0064569",
+     "INGRAM MICRO INC"
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "HEWLETT PACKARD ENTERPRISE CO",
+    "measure": 1,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "PO-0063097",
+     "HEWLETT PACKARD ENTERPRISE CO"
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "DYNAMIC SYSTEMS INC",
+    "measure": 1,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "PO-0062411",
+     "DYNAMIC SYSTEMS INC"
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "DELL MARKETING L.P.",
+    "measure": 1,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "PO-0060220",
+     "DELL MARKETING L.P."
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "DELL FEDERAL SYSTEMS L.P",
+    "measure": 1,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "PO-0060674",
+     "DELL FEDERAL SYSTEMS L.P"
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "C2 DEFENSE INC.",
+    "measure": 1,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "PO-0064792",
+     "C2 DEFENSE INC."
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "SENECA RESOURCES LLC",
+    "measure": 1,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460023F0053",
+     "43450",
+     "SENECA RESOURCES LLC"
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "TECHNOLOGY SOLUTIONS PROVIDER, LLC",
+    "measure": 1,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460021F0053",
+     "PO-0058194",
+     "TECHNOLOGY SOLUTIONS PROVIDER, LLC"
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "PROFESSIONAL SYSTEMS ASSOCIATES, INC.",
+    "measure": 1,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460021F0053",
+     "PO-0058310",
+     "PROFESSIONAL SYSTEMS ASSOCIATES, INC."
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "partner": "NORSEMAN DEFENSE SERVICES INC",
+    "measure": 1,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460021F0053",
+     "PO-0058014",
+     "NORSEMAN DEFENSE SERVICES INC"
+    ]
+   }
+  ],
+  "answer": [
+   "PERATON ENTERPRISE SOLUTIONS LLC",
+   "SCIENCE APPLICATIONS INTERNATIONAL CORPORATION",
+   "LOCKHEED MARTIN CORPORATION",
+   "CGI FEDERAL INC."
+  ],
+  "kind": "set",
+  "title": "Primes that subcontract, and to whom",
+  "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient), (a)-[:AWARDED_TO]->(prime:Recipient) WHERE ($org_sub IS NULL OR EXISTS { (a)-[:AWARDED_BY]->(:Office)-[:PART_OF]->(:SubAgency {code:$org_sub}) }) AND ($org_ag IS NULL OR EXISTS { (a)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(:Agency {code:$org_ag}) }) AND ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) WITH prime, sub, count(DISTINCT s) AS n, collect(p)[0] AS p RETURN prime.name AS answer, sub.name AS partner, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC, answer",
+  "params": {
+   "naics": [
+    "541511",
+    "541512",
+    "541519"
+   ],
+   "prime_pop": [
+    "NE"
+   ],
+   "sub_pop": [
+    "NE"
+   ],
+   "home": null,
+   "org_sub": "5700",
+   "org_ag": null,
+   "firm": null,
+   "set_aside": null,
+   "s1": null,
+   "s2": null
+  },
+  "pairs": [
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "LOGISTICS365 INC"
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "STERLING COMPUTERS CORPORATION"
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "WESTWIND COMPUTER PRODUCTS, INC."
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "CARAHSOFT TECHNOLOGY CORP"
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "INSIGHT GLOBAL, LLC"
+   ],
+   [
+    "SCIENCE APPLICATIONS INTERNATIONAL CORPORATION",
+    "AVITURE INC"
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "M2 TECHNOLOGY, INC."
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "TEKSYSTEMS, INC."
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "BEACON HILL SOLUTIONS GROUP, LLC"
+   ],
+   [
+    "SCIENCE APPLICATIONS INTERNATIONAL CORPORATION",
+    "SHYFT SOLUTIONS LLC"
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "NORTHROP GRUMMAN SYSTEMS CORPORATION"
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "KAMBRIAN CORPORATION"
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "TD SYNNEX CORPORATION"
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "BLACKWOOD ASSOCIATES, INC."
+   ],
+   [
+    "LOCKHEED MARTIN CORPORATION",
+    "MCCALLIE ASSOCIATES, INC."
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "QUINTRON SYSTEMS, LLC"
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "ANSYS GOVERNMENT INITIATIVES, LLC"
+   ],
+   [
+    "SCIENCE APPLICATIONS INTERNATIONAL CORPORATION",
+    "MCCALLIE ASSOCIATES, INC."
+   ],
+   [
+    "CGI FEDERAL INC.",
+    "OAKLEA SECURITY SERVICES LLC"
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "NORTHERN TECHNOLOGIES GROUP INC"
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "ALL POINTS LOGISTICS, LLC"
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "SD3IT, LLC"
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "NORTHROP GRUMMAN SYSTEMS CORPORATION"
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "MYTHICS, LLC"
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "INGRAM MICRO INC"
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "HEWLETT PACKARD ENTERPRISE CO"
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "DYNAMIC SYSTEMS INC"
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "DELL MARKETING L.P."
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "DELL FEDERAL SYSTEMS L.P"
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "C2 DEFENSE INC."
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "SENECA RESOURCES LLC"
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "TECHNOLOGY SOLUTIONS PROVIDER, LLC"
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "PROFESSIONAL SYSTEMS ASSOCIATES, INC."
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "NORSEMAN DEFENSE SERVICES INC"
+   ]
+  ]
+ },
+ "Q09": {
+  "question": "Which firms were subcontractors on Department of the Navy IT prime awards, with the subaward performed in SD, MN, IA, NE or ND?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 35.443875000000126,
+  "intent": "subs_on_buyer",
+  "rows": [
+   {
+    "answer": "STERLING COMPUTERS CORPORATION",
+    "partner": "LEIDOS, INC.",
+    "measure": 7,
+    "path": [
+     "Department of Defense",
+     "Department of the Navy",
+     "NAVSUP FLT LOG CTR JACKSONVILLE",
+     "N6883623FJS0T",
+     "P010321461-0",
+     "STERLING COMPUTERS CORPORATION"
+    ]
+   },
+   {
+    "answer": "ARCAS TECHNOLOGY INCORPORATED",
+    "partner": "LEIDOS, INC.",
+    "measure": 1,
+    "path": [
+     "Department of Defense",
+     "Department of the Navy",
+     "NAVSUP FLT LOG CTR JACKSONVILLE",
+     "N6883623FJS0T",
+     "P010298527-0",
+     "ARCAS TECHNOLOGY INCORPORATED"
+    ]
+   },
+   {
+    "answer": "CRYSTAL GROUP, INC",
+    "partner": "CSRA LLC",
+    "measure": 1,
+    "path": [
+     "Department of Defense",
+     "Department of the Navy",
+     "NAVAL AIR WARFARE CENTER",
+     "N6893622F0647",
+     "GDIT-36713",
+     "CRYSTAL GROUP, INC"
+    ]
+   },
+   {
+    "answer": "RACKMASTER SYSTEMS, INC",
+    "partner": "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+    "measure": 1,
+    "path": [
+     "Department of Defense",
+     "Department of the Navy",
+     "NSWC DAHLGREN",
+     "N0017824PC622",
+     "5000548169",
+     "RACKMASTER SYSTEMS, INC"
+    ]
+   }
+  ],
+  "answer": [
+   "STERLING COMPUTERS CORPORATION",
+   "ARCAS TECHNOLOGY INCORPORATED",
+   "CRYSTAL GROUP, INC",
+   "RACKMASTER SYSTEMS, INC"
+  ],
+  "kind": "set",
+  "title": "Subcontractors on this buyer's awards",
+  "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient), (a)-[:AWARDED_TO]->(prime:Recipient) WHERE ($org_sub IS NULL OR EXISTS { (a)-[:AWARDED_BY]->(:Office)-[:PART_OF]->(:SubAgency {code:$org_sub}) }) AND ($org_ag IS NULL OR EXISTS { (a)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(:Agency {code:$org_ag}) }) AND ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) WITH prime, sub, count(DISTINCT s) AS n, collect(p)[0] AS p RETURN sub.name AS answer, prime.name AS partner, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC, answer",
+  "params": {
+   "naics": [
+    "541511",
+    "541512",
+    "541519"
+   ],
+   "prime_pop": [
+    "SD",
+    "MN",
+    "IA",
+    "NE",
+    "ND"
+   ],
+   "sub_pop": [
+    "SD",
+    "MN",
+    "IA",
+    "NE",
+    "ND"
+   ],
+   "home": null,
+   "org_sub": "1700",
+   "org_ag": null,
+   "firm": null,
+   "set_aside": null,
+   "s1": "SD",
+   "s2": "MN"
+  },
+  "pairs": [
+   [
+    "LEIDOS, INC.",
+    "STERLING COMPUTERS CORPORATION"
+   ],
+   [
+    "LEIDOS, INC.",
+    "ARCAS TECHNOLOGY INCORPORATED"
+   ],
+   [
+    "CSRA LLC",
+    "CRYSTAL GROUP, INC"
+   ],
+   [
+    "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+    "RACKMASTER SYSTEMS, INC"
+   ]
+  ]
+ },
+ "Q10": {
+  "question": "Which firms won IT prime awards performed in both Minnesota and North Dakota, FY2024-FY2026?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 55.66216700000015,
+  "intent": "primes_in_both_states",
+  "rows": [
+   {
+    "answer": "AEG GROUP INC",
+    "path": [
+     "MINNESOTA",
+     "Koochiching County, MN",
+     "140P6426F0039",
+     "AEG GROUP INC"
+    ]
+   },
+   {
+    "answer": "ATT MOBILITY LLC",
+    "path": [
+     "MINNESOTA",
+     "Hennepin County, MN",
+     "140A0620F0008",
+     "ATT MOBILITY LLC"
+    ]
+   },
+   {
+    "answer": "BLUE TECH INC.",
+    "path": [
+     "MINNESOTA",
+     "Dakota County, MN",
+     "36C26324F0030",
+     "BLUE TECH INC."
+    ]
+   },
+   {
+    "answer": "CELLCO PARTNERSHIP",
+    "path": [
+     "MINNESOTA",
+     "Hennepin County, MN",
+     "140A2320F0299",
+     "CELLCO PARTNERSHIP"
+    ]
+   },
+   {
+    "answer": "DATARAY INC",
+    "path": [
+     "MINNESOTA",
+     "Cass County, MN",
+     "75H70523P00023",
+     "DATARAY INC"
+    ]
+   },
+   {
+    "answer": "FOUR POINTS TECHNOLOGY, L.L.C.",
+    "path": [
+     "MINNESOTA",
+     "Dakota County, MN",
+     "36C26323F0117",
+     "FOUR POINTS TECHNOLOGY, L.L.C."
+    ]
+   },
+   {
+    "answer": "GOVERNMENT ACQUISITIONS LLC",
+    "path": [
+     "MINNESOTA",
+     "Saint Louis County, MN",
+     "70B04C26F00000666",
+     "GOVERNMENT ACQUISITIONS LLC"
+    ]
+   },
+   {
+    "answer": "MCI COMMUNICATIONS SERVICES LLC",
+    "path": [
+     "MINNESOTA",
+     "Stearns County, MN",
+     "HC101322FE982",
+     "MCI COMMUNICATIONS SERVICES LLC"
+    ]
+   },
+   {
+    "answer": "SOLVENTUM HEALTH INFORMATION SYSTEMS, INC.",
+    "path": [
+     "MINNESOTA",
+     "Ramsey County, MN",
+     "75H71019F81103",
+     "SOLVENTUM HEALTH INFORMATION SYSTEMS, INC."
+    ]
+   }
+  ],
+  "answer": [
+   "AEG GROUP INC",
+   "ATT MOBILITY LLC",
+   "BLUE TECH INC.",
+   "CELLCO PARTNERSHIP",
+   "DATARAY INC",
+   "FOUR POINTS TECHNOLOGY, L.L.C.",
+   "GOVERNMENT ACQUISITIONS LLC",
+   "MCI COMMUNICATIONS SERVICES LLC",
+   "SOLVENTUM HEALTH INFORMATION SYSTEMS, INC."
+  ],
+  "kind": "set",
+  "title": "Firms with prime awards in both states",
+  "cypher": "MATCH (r:Recipient) WHERE EXISTS { (r)<-[:AWARDED_TO]-(a:Award {stub:false})-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(:Place {key:$s1}) WHERE ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) } AND EXISTS { (r)<-[:AWARDED_TO]-(a:Award {stub:false})-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(:Place {key:$s2}) WHERE ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) } CALL { WITH r MATCH p = (st:Place)<-[:PART_OF*0..1]-(:Place)<-[:PERFORMED_IN]-(:Award {stub:false})-[:AWARDED_TO]->(r) WHERE st.key IN [$s1, $s2] RETURN p LIMIT 1 } RETURN r.name AS answer, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY answer",
+  "params": {
+   "naics": [
+    "541511",
+    "541512",
+    "541519"
+   ],
+   "prime_pop": [
+    "MN",
+    "ND"
+   ],
+   "sub_pop": [
+    "MN",
+    "ND"
+   ],
+   "home": null,
+   "org_sub": null,
+   "org_ag": null,
+   "firm": null,
+   "set_aside": null,
+   "s1": "MN",
+   "s2": "ND"
+  }
+ },
+ "Q11": {
+  "question": "Which firms appear both as a prime (IT prime award performed in the five states) and as a subcontractor (subaward performed in the five states)?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 141.23583400000018,
+  "intent": "prime_and_sub_firms",
+  "rows": [
+   {
+    "answer": "CARL ZEISS INDUSTRIAL QUALITY SOLUTIONS LLC",
+    "path": [
+     "80NSSC25PA990",
+     "CARL ZEISS INDUSTRIAL QUALITY SOLUTIONS LLC",
+     "N00064722",
+     "DENA0002839"
+    ]
+   },
+   {
+    "answer": "DAKTRONICS, INC.",
+    "path": [
+     "2031ZB25P00006",
+     "DAKTRONICS, INC.",
+     "400370242",
+     "N6600123F0544"
+    ]
+   },
+   {
+    "answer": "DATA SECURITY, INC",
+    "path": [
+     "N3904024P0211",
+     "DATA SECURITY, INC",
+     "P000050119",
+     "N0003922F3013"
+    ]
+   },
+   {
+    "answer": "LOGISTICS365 INC",
+    "path": [
+     "FA480024P0063",
+     "LOGISTICS365 INC",
+     "PO-0078262",
+     "W900KK25F0043"
+    ]
+   },
+   {
+    "answer": "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+    "path": [
+     "FA873022C8510",
+     "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+     "PO-0061419",
+     "FA460024F0006"
+    ]
+   },
+   {
+    "answer": "REGENCY CONSULTING INC",
+    "path": [
+     "S5121A25FE013",
+     "REGENCY CONSULTING INC",
+     "5300164721",
+     "HQ085421F0029"
+    ]
+   },
+   {
+    "answer": "ROCKWELL COLLINS, INC.",
+    "path": [
+     "W15P7T16C0008",
+     "ROCKWELL COLLINS, INC.",
+     "2790851-00",
+     "FA813421F1003"
+    ]
+   },
+   {
+    "answer": "STERLING COMPUTERS CORPORATION",
+    "path": [
+     "W50S7125FA046",
+     "STERLING COMPUTERS CORPORATION",
+     "P262281",
+     "FA875025FB015"
+    ]
+   },
+   {
+    "answer": "WESTWIND COMPUTER PRODUCTS, INC.",
+    "path": [
+     "89503022FWA400642",
+     "WESTWIND COMPUTER PRODUCTS, INC.",
+     "PO-0067695",
+     "FA460024F0048"
+    ]
+   }
+  ],
+  "answer": [
+   "CARL ZEISS INDUSTRIAL QUALITY SOLUTIONS LLC",
+   "DAKTRONICS, INC.",
+   "DATA SECURITY, INC",
+   "LOGISTICS365 INC",
+   "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+   "REGENCY CONSULTING INC",
+   "ROCKWELL COLLINS, INC.",
+   "STERLING COMPUTERS CORPORATION",
+   "WESTWIND COMPUTER PRODUCTS, INC."
+  ],
+  "kind": "set",
+  "title": "Firms that are both prime and subcontractor",
+  "cypher": "MATCH (r:Recipient) WHERE EXISTS { (r)<-[:AWARDED_TO]-(a:Award {stub:false}) WHERE ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($prime_pop IS NULL OR EXISTS { (a)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $prime_pop }) } AND EXISTS { (r)<-[:SUBAWARDED_TO]-(s:Subaward)<-[:HAS_SUBAWARD]-(a:Award) WHERE ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) } CALL { WITH r MATCH p = (:Award {stub:false})-[:AWARDED_TO]->(r)<-[:SUBAWARDED_TO]-(:Subaward)<-[:HAS_SUBAWARD]-(:Award) RETURN p LIMIT 1 } RETURN r.name AS answer, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY answer",
+  "params": {
+   "naics": [
+    "541511",
+    "541512",
+    "541519"
+   ],
+   "prime_pop": [
+    "SD",
+    "MN",
+    "IA",
+    "NE",
+    "ND"
+   ],
+   "sub_pop": [
+    "SD",
+    "MN",
+    "IA",
+    "NE",
+    "ND"
+   ],
+   "home": null,
+   "org_sub": null,
+   "org_ag": null,
+   "firm": null,
+   "set_aside": null,
+   "s1": "SD",
+   "s2": "MN"
+  }
+ },
+ "Q12": {
+  "question": "On Centers for Medicare and Medicaid Services (CMS) IT awards, which primes subcontracted work performed in the five states, and to whom?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 32.21354099999996,
+  "intent": "primes_subbing",
+  "rows": [
+   {
+    "answer": "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+    "partner": "OPTUMINSIGHT, INC.",
+    "measure": 4,
+    "path": [
+     "Department of Health and Human Services",
+     "Centers for Medicare and Medicaid Services",
+     "OFC OF ACQUISITION AND GRANTS MGMT",
+     "75FCMC24F0195",
+     "GDIT-60692",
+     "OPTUMINSIGHT, INC."
+    ]
+   },
+   {
+    "answer": "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+    "partner": "STERLING COMPUTERS CORPORATION",
+    "measure": 3,
+    "path": [
+     "Department of Health and Human Services",
+     "Centers for Medicare and Medicaid Services",
+     "OFC OF ACQUISITION AND GRANTS MGMT",
+     "75FCMC23F0156",
+     "GDIT-59445",
+     "STERLING COMPUTERS CORPORATION"
+    ]
+   },
+   {
+    "answer": "LEIDOS, INC.",
+    "partner": "STERLING COMPUTERS CORPORATION",
+    "measure": 2,
+    "path": [
+     "Department of Health and Human Services",
+     "Centers for Medicare and Medicaid Services",
+     "OFC OF ACQUISITION AND GRANTS MGMT",
+     "75FCMC23F0076",
+     "P010320792-0",
+     "STERLING COMPUTERS CORPORATION"
+    ]
+   },
+   {
+    "answer": "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+    "partner": "OPTUM360 LLC",
+    "measure": 1,
+    "path": [
+     "Department of Health and Human Services",
+     "Centers for Medicare and Medicaid Services",
+     "OFC OF ACQUISITION AND GRANTS MGMT",
+     "75FCMC19F0002",
+     "GDIT-39699",
+     "OPTUM360 LLC"
+    ]
+   },
+   {
+    "answer": "SEMANTICBITS, LLC",
+    "partner": "TELLIGEN, INC",
+    "measure": 1,
+    "path": [
+     "Department of Health and Human Services",
+     "Centers for Medicare and Medicaid Services",
+     "OFC OF ACQUISITION AND GRANTS MGMT",
+     "75FCMC24F0179",
+     "149801",
+     "TELLIGEN, INC"
+    ]
+   }
+  ],
+  "answer": [
+   "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+   "LEIDOS, INC.",
+   "SEMANTICBITS, LLC"
+  ],
+  "kind": "set",
+  "title": "Primes that subcontract, and to whom",
+  "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient), (a)-[:AWARDED_TO]->(prime:Recipient) WHERE ($org_sub IS NULL OR EXISTS { (a)-[:AWARDED_BY]->(:Office)-[:PART_OF]->(:SubAgency {code:$org_sub}) }) AND ($org_ag IS NULL OR EXISTS { (a)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(:Agency {code:$org_ag}) }) AND ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) WITH prime, sub, count(DISTINCT s) AS n, collect(p)[0] AS p RETURN prime.name AS answer, sub.name AS partner, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC, answer",
+  "params": {
+   "naics": [
+    "541511",
+    "541512",
+    "541519"
+   ],
+   "prime_pop": [
+    "SD",
+    "MN",
+    "IA",
+    "NE",
+    "ND"
+   ],
+   "sub_pop": [
+    "SD",
+    "MN",
+    "IA",
+    "NE",
+    "ND"
+   ],
+   "home": null,
+   "org_sub": "7530",
+   "org_ag": null,
+   "firm": null,
+   "set_aside": null,
+   "s1": "SD",
+   "s2": "MN"
+  },
+  "pairs": [
+   [
+    "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+    "OPTUMINSIGHT, INC."
+   ],
+   [
+    "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+    "STERLING COMPUTERS CORPORATION"
+   ],
+   [
+    "LEIDOS, INC.",
+    "STERLING COMPUTERS CORPORATION"
+   ],
+   [
+    "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+    "OPTUM360 LLC"
+   ],
+   [
+    "SEMANTICBITS, LLC",
+    "TELLIGEN, INC"
+   ]
+  ]
+ },
+ "Q13": {
+  "question": "Sterling Computers Corporation is a subcontractor on Air Force IT awards. Under which primes?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 51.58258400000015,
+  "intent": "primes_for_sub_firm",
+  "rows": [
+   {
+    "answer": "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+    "measure": 17,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA8621 AFLCMC WNSK SIMS",
+     "FA862123F0016",
+     "5000488091",
+     "STERLING COMPUTERS CORPORATION"
+    ]
+   },
+   {
+    "answer": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "measure": 14,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0048",
+     "PO-0067644",
+     "STERLING COMPUTERS CORPORATION"
+    ]
+   },
+   {
+    "answer": "SCIENCE APPLICATIONS INTERNATIONAL CORPORATION",
+    "measure": 12,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA8730  KESSEL RUN AFLCMC/HBBK",
+     "FA873022F0071",
+     "P010280868",
+     "STERLING COMPUTERS CORPORATION"
+    ]
+   },
+   {
+    "answer": "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+    "measure": 9,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA8621 AFLCMC WNSK SIMS",
+     "FA862124FB019",
+     "5300115386",
+     "STERLING COMPUTERS CORPORATION"
+    ]
+   },
+   {
+    "answer": "SCIENCE APPLICATIONS INTERNATIONAL CORPORATION",
+    "measure": 6,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460020F0051",
+     "P010284554",
+     "STERLING COMPUTERS CORPORATION"
+    ]
+   },
+   {
+    "answer": "ASRC FEDERAL TECHNOLOGY SOLUTIONS, LLC",
+    "measure": 2,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4890  HQ ACC AMIC",
+     "FA489025F0007",
+     "AS24-2151 0",
+     "STERLING COMPUTERS CORPORATION"
+    ]
+   },
+   {
+    "answer": "BROADLEAF, INC",
+    "measure": 1,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4890  HQ ACC AMIC",
+     "FA489020C0014",
+     "AS23-01836",
+     "STERLING COMPUTERS CORPORATION"
+    ]
+   }
+  ],
+  "answer": [
+   "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+   "PERATON ENTERPRISE SOLUTIONS LLC",
+   "SCIENCE APPLICATIONS INTERNATIONAL CORPORATION",
+   "ASRC FEDERAL TECHNOLOGY SOLUTIONS, LLC",
+   "BROADLEAF, INC"
+  ],
+  "kind": "set",
+  "title": "Primes this firm subcontracts under",
+  "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient), (a)-[:AWARDED_TO]->(prime:Recipient) WHERE ($org_sub IS NULL OR EXISTS { (a)-[:AWARDED_BY]->(:Office)-[:PART_OF]->(:SubAgency {code:$org_sub}) }) AND ($org_ag IS NULL OR EXISTS { (a)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(:Agency {code:$org_ag}) }) AND sub.key IN $firm AND ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) WITH prime, count(DISTINCT s) AS n, collect(p)[0] AS p RETURN prime.name AS answer, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC",
+  "params": {
+   "naics": [
+    "541511",
+    "541512",
+    "541519"
+   ],
+   "prime_pop": [
+    "SD",
+    "MN",
+    "IA",
+    "NE",
+    "ND"
+   ],
+   "sub_pop": [
+    "SD",
+    "MN",
+    "IA",
+    "NE",
+    "ND"
+   ],
+   "home": null,
+   "org_sub": "5700",
+   "org_ag": null,
+   "firm": [
+    "YZTLALWM4UC7"
+   ],
+   "set_aside": null,
+   "s1": null,
+   "s2": null
+  }
+ },
+ "Q14": {
+  "question": "Which firms subcontracted under General Dynamics Information Technology on IT awards, with the subaward performed in the five states, and for which sub-agencies?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 124.41145900000006,
+  "intent": "subs_of_prime_firm",
+  "rows": [
+   {
+    "answer": "STERLING COMPUTERS CORPORATION",
+    "detail": [
+     "Departmental Offices",
+     "Federal Acquisition Service",
+     "Office of Procurement Operations",
+     "Centers for Medicare and Medicaid Services",
+     "Defense Information Systems Agency",
+     "Defense Threat Reduction Agency"
+    ],
+    "measure": 17,
+    "path": [
+     "Department of the Interior",
+     "Departmental Offices",
+     "IBC ACQ SVCS DIRECTORATE (00004)",
+     "140D0419F0080",
+     "GDIT-47612",
+     "STERLING COMPUTERS CORPORATION"
+    ]
+   },
+   {
+    "answer": "OPTUMINSIGHT, INC.",
+    "detail": [
+     "Centers for Medicare and Medicaid Services"
+    ],
+    "measure": 4,
+    "path": [
+     "Department of Health and Human Services",
+     "Centers for Medicare and Medicaid Services",
+     "OFC OF ACQUISITION AND GRANTS MGMT",
+     "75FCMC24F0195",
+     "GDIT-60692",
+     "OPTUMINSIGHT, INC."
+    ]
+   },
+   {
+    "answer": "MG FACILITY SERVICES, LLC",
+    "detail": [
+     "Department of the Army"
+    ],
+    "measure": 2,
+    "path": [
+     "Department of Defense",
+     "Department of the Army",
+     "W6QK ACC-APG CONT CT SW SECTOR",
+     "W91RUS19F0174",
+     "GDIT-27606",
+     "MG FACILITY SERVICES, LLC"
+    ]
+   },
+   {
+    "answer": "FORTRA LLC",
+    "detail": [
+     "Federal Acquisition Service"
+    ],
+    "measure": 1,
+    "path": [
+     "General Services Administration",
+     "Federal Acquisition Service",
+     "GSA FAS AAS FEDSIM",
+     "47QFCA22F0018",
+     "GDIT-45000",
+     "FORTRA LLC"
+    ]
+   },
+   {
+    "answer": "ITG REVENUE MANAGEMENT SOLUTIONS, LLC",
+    "detail": [
+     "Federal Acquisition Service"
+    ],
+    "measure": 1,
+    "path": [
+     "General Services Administration",
+     "Federal Acquisition Service",
+     "GSA FAS AAS FEDSIM",
+     "47QFCA20F0049",
+     "GDIT-57392",
+     "ITG REVENUE MANAGEMENT SOLUTIONS, LLC"
+    ]
+   },
+   {
+    "answer": "OPTUM360 LLC",
+    "detail": [
+     "Centers for Medicare and Medicaid Services"
+    ],
+    "measure": 1,
+    "path": [
+     "Department of Health and Human Services",
+     "Centers for Medicare and Medicaid Services",
+     "OFC OF ACQUISITION AND GRANTS MGMT",
+     "75FCMC19F0002",
+     "GDIT-39699",
+     "OPTUM360 LLC"
+    ]
+   }
+  ],
+  "answer": [
+   "STERLING COMPUTERS CORPORATION",
+   "OPTUMINSIGHT, INC.",
+   "MG FACILITY SERVICES, LLC",
+   "FORTRA LLC",
+   "ITG REVENUE MANAGEMENT SOLUTIONS, LLC",
+   "OPTUM360 LLC"
+  ],
+  "kind": "set",
+  "title": "Subcontractors under this prime",
+  "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient), (a)-[:AWARDED_TO]->(prime:Recipient) WHERE ($org_sub IS NULL OR EXISTS { (a)-[:AWARDED_BY]->(:Office)-[:PART_OF]->(:SubAgency {code:$org_sub}) }) AND ($org_ag IS NULL OR EXISTS { (a)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(:Agency {code:$org_ag}) }) AND prime.key IN $firm AND ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) WITH sub, collect(DISTINCT sa.name) AS buyers, count(DISTINCT s) AS n, collect(p)[0] AS p RETURN sub.name AS answer, buyers AS detail, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC",
+  "params": {
+   "naics": [
+    "541511",
+    "541512",
+    "541519"
+   ],
+   "prime_pop": [
+    "SD",
+    "MN",
+    "IA",
+    "NE",
+    "ND"
+   ],
+   "sub_pop": [
+    "SD",
+    "MN",
+    "IA",
+    "NE",
+    "ND"
+   ],
+   "home": null,
+   "org_sub": null,
+   "org_ag": null,
+   "firm": [
+    "SMNWM6HN79X5"
+   ],
+   "set_aside": null,
+   "s1": "SD",
+   "s2": "MN"
+  }
+ },
+ "Q15": {
+  "question": "Which primes with Army IT awards subcontracted to a Minnesota-based firm, and who was the sub?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 39.57262499999992,
+  "intent": "primes_subbing_to_based",
+  "rows": [
+   {
+    "answer": "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+    "partner": "MG FACILITY SERVICES, LLC",
+    "detail": [
+     "MN"
+    ],
+    "measure": 2,
+    "path": [
+     "Department of Defense",
+     "Department of the Army",
+     "W6QK ACC-APG CONT CT SW SECTOR",
+     "W91RUS19F0174",
+     "GDIT-27606",
+     "MG FACILITY SERVICES, LLC"
+    ]
+   }
+  ],
+  "answer": [
+   "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC."
+  ],
+  "kind": "set",
+  "title": "Primes subcontracting to firms based in the state",
+  "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient), (a)-[:AWARDED_TO]->(prime:Recipient) WHERE ($org_sub IS NULL OR EXISTS { (a)-[:AWARDED_BY]->(:Office)-[:PART_OF]->(:SubAgency {code:$org_sub}) }) AND ($org_ag IS NULL OR EXISTS { (a)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(:Agency {code:$org_ag}) }) AND EXISTS { (sub)-[:LOCATED_IN]->(:Place)-[:PART_OF*0..1]->(hp:Place) WHERE hp.key IN $home } AND ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) MATCH (sub)-[:LOCATED_IN]->(home:Place) WITH prime, sub, collect(DISTINCT home.state) AS detail, count(DISTINCT s) AS n, collect(p)[0] AS p RETURN prime.name AS answer, sub.name AS partner, detail, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC, answer",
+  "params": {
+   "naics": [
+    "541511",
+    "541512",
+    "541519"
+   ],
+   "prime_pop": [
+    "SD",
+    "MN",
+    "IA",
+    "NE",
+    "ND"
+   ],
+   "sub_pop": [
+    "SD",
+    "MN",
+    "IA",
+    "NE",
+    "ND"
+   ],
+   "home": [
+    "MN"
+   ],
+   "org_sub": "2100",
+   "org_ag": null,
+   "firm": null,
+   "set_aside": null,
+   "s1": null,
+   "s2": null
+  },
+  "pairs": [
+   [
+    "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+    "MG FACILITY SERVICES, LLC"
+   ]
+  ]
+ },
+ "Q16": {
+  "question": "Which primes on GSA Federal Acquisition Service IT awards subcontracted to Nebraska-based firms?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 45.15833300000027,
+  "intent": "primes_subbing_to_based",
+  "rows": [
+   {
+    "answer": "DELOITTE CONSULTING LLP",
+    "partner": "AVITURE INC",
+    "detail": [
+     "NE"
+    ],
+    "measure": 4,
+    "path": [
+     "General Services Administration",
+     "Federal Acquisition Service",
+     "GSA FAS AAS REGION 3",
+     "47QFMA23F0018",
+     "114216-1",
+     "AVITURE INC"
+    ]
+   },
+   {
+    "answer": "BOOZ ALLEN HAMILTON INC.",
+    "partner": "DATA SECURITY, INC",
+    "detail": [
+     "NE"
+    ],
+    "measure": 1,
+    "path": [
+     "General Services Administration",
+     "Federal Acquisition Service",
+     "GSA FAS AAS REGION 10",
+     "47QFAA20F0023",
+     "P149559",
+     "DATA SECURITY, INC"
+    ]
+   },
+   {
+    "answer": "CACI, INC. - FEDERAL",
+    "partner": "LOGISTICS365 INC",
+    "detail": [
+     "NE"
+    ],
+    "measure": 1,
+    "path": [
+     "General Services Administration",
+     "Federal Acquisition Service",
+     "GSA FAS AAS REGION 8",
+     "47QFRA24F0005",
+     "P000193129",
+     "LOGISTICS365 INC"
+    ]
+   },
+   {
+    "answer": "CACI, INC. - FEDERAL",
+    "partner": "DATA SECURITY, INC",
+    "detail": [
+     "NE"
+    ],
+    "measure": 1,
+    "path": [
+     "General Services Administration",
+     "Federal Acquisition Service",
+     "GSA FAS AAS REGION 3",
+     "47QFMA24F0014",
+     "P000196490",
+     "DATA SECURITY, INC"
+    ]
+   },
+   {
+    "answer": "KBR WYLE SERVICES, LLC",
+    "partner": "CALVERT SYSTEMS ENGINEERING, INC",
+    "detail": [
+     "NE"
+    ],
+    "measure": 1,
+    "path": [
+     "General Services Administration",
+     "Federal Acquisition Service",
+     "GSA FAS AAS REGION 10",
+     "47QFAA20F0001",
+     "P000088216",
+     "CALVERT SYSTEMS ENGINEERING, INC"
+    ]
+   }
+  ],
+  "answer": [
+   "DELOITTE CONSULTING LLP",
+   "BOOZ ALLEN HAMILTON INC.",
+   "CACI, INC. - FEDERAL",
+   "KBR WYLE SERVICES, LLC"
+  ],
+  "kind": "set",
+  "title": "Primes subcontracting to firms based in the state",
+  "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient), (a)-[:AWARDED_TO]->(prime:Recipient) WHERE ($org_sub IS NULL OR EXISTS { (a)-[:AWARDED_BY]->(:Office)-[:PART_OF]->(:SubAgency {code:$org_sub}) }) AND ($org_ag IS NULL OR EXISTS { (a)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(:Agency {code:$org_ag}) }) AND EXISTS { (sub)-[:LOCATED_IN]->(:Place)-[:PART_OF*0..1]->(hp:Place) WHERE hp.key IN $home } AND ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) MATCH (sub)-[:LOCATED_IN]->(home:Place) WITH prime, sub, collect(DISTINCT home.state) AS detail, count(DISTINCT s) AS n, collect(p)[0] AS p RETURN prime.name AS answer, sub.name AS partner, detail, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC, answer",
+  "params": {
+   "naics": [
+    "541511",
+    "541512",
+    "541519"
+   ],
+   "prime_pop": [
+    "SD",
+    "MN",
+    "IA",
+    "NE",
+    "ND"
+   ],
+   "sub_pop": [
+    "SD",
+    "MN",
+    "IA",
+    "NE",
+    "ND"
+   ],
+   "home": [
+    "NE"
+   ],
+   "org_sub": "4732",
+   "org_ag": null,
+   "firm": null,
+   "set_aside": null,
+   "s1": null,
+   "s2": null
+  },
+  "pairs": [
+   [
+    "DELOITTE CONSULTING LLP",
+    "AVITURE INC"
+   ],
+   [
+    "BOOZ ALLEN HAMILTON INC.",
+    "DATA SECURITY, INC"
+   ],
+   [
+    "CACI, INC. - FEDERAL",
+    "LOGISTICS365 INC"
+   ],
+   [
+    "CACI, INC. - FEDERAL",
+    "DATA SECURITY, INC"
+   ],
+   [
+    "KBR WYLE SERVICES, LLC",
+    "CALVERT SYSTEMS ENGINEERING, INC"
+   ]
+  ]
+ },
+ "Q17": {
+  "question": "Peraton Enterprise Solutions subcontracts Air Force IT work performed in Nebraska. In which states are its subcontractors based?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 59.57929100000037,
+  "intent": "sub_home_states",
+  "rows": [
+   {
+    "answer": "VA",
+    "measure": 6,
+    "detail": [
+     "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+     "MYTHICS, LLC",
+     "CARAHSOFT TECHNOLOGY CORP"
+    ],
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "PO-0061419",
+     "NORTHROP GRUMMAN SYSTEMS CORPORATION"
+    ]
+   },
+   {
+    "answer": "FL",
+    "measure": 4,
+    "detail": [
+     "NORTHERN TECHNOLOGIES GROUP INC",
+     "ALL POINTS LOGISTICS, LLC",
+     "SD3IT, LLC"
+    ],
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0048",
+     "PO-0067126",
+     "NORTHERN TECHNOLOGIES GROUP INC"
+    ]
+   },
+   {
+    "answer": "CA",
+    "measure": 4,
+    "detail": [
+     "KAMBRIAN CORPORATION",
+     "QUINTRON SYSTEMS, LLC",
+     "INGRAM MICRO INC"
+    ],
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0048",
+     "PO-0067353",
+     "KAMBRIAN CORPORATION"
+    ]
+   },
+   {
+    "answer": "TX",
+    "measure": 4,
+    "detail": [
+     "M2 TECHNOLOGY, INC.",
+     "HEWLETT PACKARD ENTERPRISE CO",
+     "DELL MARKETING L.P."
+    ],
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "PO-0062165",
+     "M2 TECHNOLOGY, INC."
+    ]
+   },
+   {
+    "answer": "MD",
+    "measure": 3,
+    "detail": [
+     "TEKSYSTEMS, INC.",
+     "BLACKWOOD ASSOCIATES, INC.",
+     "NORSEMAN DEFENSE SERVICES INC"
+    ],
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "46908",
+     "TEKSYSTEMS, INC."
+    ]
+   },
+   {
+    "answer": "GA",
+    "measure": 2,
+    "detail": [
+     "INSIGHT GLOBAL, LLC",
+     "C2 DEFENSE INC."
+    ],
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "44756",
+     "INSIGHT GLOBAL, LLC"
+    ]
+   },
+   {
+    "answer": "NM",
+    "measure": 1,
+    "detail": [
+     "WESTWIND COMPUTER PRODUCTS, INC."
+    ],
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0048",
+     "PO-0067695",
+     "WESTWIND COMPUTER PRODUCTS, INC."
+    ]
+   },
+   {
+    "answer": "SD",
+    "measure": 1,
+    "detail": [
+     "STERLING COMPUTERS CORPORATION"
+    ],
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0048",
+     "PO-0067644",
+     "STERLING COMPUTERS CORPORATION"
+    ]
+   },
+   {
+    "answer": "NE",
+    "measure": 1,
+    "detail": [
+     "LOGISTICS365 INC"
+    ],
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0048",
+     "PO-0067005",
+     "LOGISTICS365 INC"
+    ]
+   },
+   {
+    "answer": "SC",
+    "measure": 1,
+    "detail": [
+     "TD SYNNEX CORPORATION"
+    ],
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "PO-0064595",
+     "TD SYNNEX CORPORATION"
+    ]
+   },
+   {
+    "answer": "MA",
+    "measure": 1,
+    "detail": [
+     "BEACON HILL SOLUTIONS GROUP, LLC"
+    ],
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "44266",
+     "BEACON HILL SOLUTIONS GROUP, LLC"
+    ]
+   },
+   {
+    "answer": "PA",
+    "measure": 1,
+    "detail": [
+     "ANSYS GOVERNMENT INITIATIVES, LLC"
+    ],
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4600  55 CONS  PKP",
+     "FA460024F0006",
+     "PO-0060455",
+     "ANSYS GOVERNMENT INITIATIVES, LLC"
+    ]
+   }
+  ],
+  "answer": [
+   "VA",
+   "FL",
+   "CA",
+   "TX",
+   "MD",
+   "GA",
+   "NM",
+   "SD",
+   "NE",
+   "SC",
+   "MA",
+   "PA"
+  ],
+  "kind": "set",
+  "title": "Home states of this prime's subcontractors",
+  "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient), (a)-[:AWARDED_TO]->(prime:Recipient) WHERE ($org_sub IS NULL OR EXISTS { (a)-[:AWARDED_BY]->(:Office)-[:PART_OF]->(:SubAgency {code:$org_sub}) }) AND ($org_ag IS NULL OR EXISTS { (a)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(:Agency {code:$org_ag}) }) AND prime.key IN $firm AND ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) MATCH (sub)-[:LOCATED_IN]->(home:Place) WITH home.state AS st, count(DISTINCT sub) AS n, collect(DISTINCT sub.name)[0..3] AS detail, collect(p)[0] AS p RETURN st AS answer, n AS measure, detail, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC",
+  "params": {
+   "naics": [
+    "541511",
+    "541512",
+    "541519"
+   ],
+   "prime_pop": [
+    "NE"
+   ],
+   "sub_pop": [
+    "NE"
+   ],
+   "home": null,
+   "org_sub": "5700",
+   "org_ag": null,
+   "firm": [
+    "MBSRAWAQ9559"
+   ],
+   "set_aside": null,
+   "s1": null,
+   "s2": null
+  }
+ },
+ "Q18": {
+  "question": "Regency Consulting, the top IT prime in Iowa, also works as a subcontractor. Under which prime, and for which sub-agency?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 55.1064160000001,
+  "intent": "prime_and_buyer_for_sub",
+  "rows": [
+   {
+    "answer": "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+    "partner": "Missile Defense Agency",
+    "measure": 1,
+    "path": [
+     "Department of Defense",
+     "Missile Defense Agency",
+     "MISSILE DEFENSE AGENCY (MDA)",
+     "HQ085421F0029",
+     "5300105952",
+     "REGENCY CONSULTING INC"
+    ]
+   }
+  ],
+  "answer": [
+   "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+   "Missile Defense Agency"
+  ],
+  "kind": "pair",
+  "title": "Prime and sub-agency this firm subcontracts for",
+  "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient), (a)-[:AWARDED_TO]->(prime:Recipient) WHERE sub.key IN $firm AND ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) WITH prime, sa, count(DISTINCT s) AS n, collect(p)[0] AS p RETURN prime.name AS answer, sa.name AS partner, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC",
+  "params": {
+   "naics": [
+    "541511",
+    "541512",
+    "541519"
+   ],
+   "prime_pop": [
+    "IA"
+   ],
+   "sub_pop": [
+    "IA"
+   ],
+   "home": null,
+   "org_sub": null,
+   "org_ag": null,
+   "firm": [
+    "SC8LMLWA6H51"
+   ],
+   "set_aside": null,
+   "s1": null,
+   "s2": null
+  },
+  "pairs": [
+   [
+    "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+    "Missile Defense Agency"
+   ]
+  ]
+ },
+ "Q19": {
+  "question": "Which sub-agencies does Sterling Computers Corporation reach only as a subcontractor, never as a direct prime, within this scope?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 303.65350000000024,
+  "intent": "sub_only_buyers",
+  "rows": [
+   {
+    "answer": "Federal Acquisition Service",
+    "measure": 49,
+    "path": [
+     "General Services Administration",
+     "Federal Acquisition Service",
+     "GSA FAS AAS REGION 7",
+     "47QFWA23F0040",
+     "228616",
+     "STERLING COMPUTERS CORPORATION"
+    ]
+   },
+   {
+    "answer": "Missile Defense Agency",
+    "measure": 6,
+    "path": [
+     "Department of Defense",
+     "Missile Defense Agency",
+     "MISSILE DEFENSE AGENCY (MDA)",
+     "HQ085421F0029",
+     "5000521233",
+     "STERLING COMPUTERS CORPORATION"
+    ]
+   },
+   {
+    "answer": "Centers for Medicare and Medicaid Services",
+    "measure": 5,
+    "path": [
+     "Department of Health and Human Services",
+     "Centers for Medicare and Medicaid Services",
+     "OFC OF ACQUISITION AND GRANTS MGMT",
+     "75FCMC23F0156",
+     "GDIT-59445",
+     "STERLING COMPUTERS CORPORATION"
+    ]
+   },
+   {
+    "answer": "Office of the Assistant Secretary for Administration and Management",
+    "measure": 3,
+    "path": [
+     "Department of Labor",
+     "Office of the Assistant Secretary for Administration and Management",
+     "DOL-ITAS DIVISION B PROCUREMENT",
+     "1605DC19F00268",
+     "P164694",
+     "STERLING COMPUTERS CORPORATION"
+    ]
+   },
+   {
+    "answer": "Defense Threat Reduction Agency",
+    "measure": 2,
+    "path": [
+     "Department of Defense",
+     "Defense Threat Reduction Agency",
+     "DEFENSE THREAT REDUCTION AGENCY",
+     "HDTRA121F0072",
+     "GDIT-48274",
+     "STERLING COMPUTERS CORPORATION"
+    ]
+   },
+   {
+    "answer": "Defense Human Resources Activity",
+    "measure": 1,
+    "path": [
+     "Department of Defense",
+     "Defense Human Resources Activity",
+     "DEFENSE HUMAN RESOURCES ACTIVITY",
+     "H9821020F0240",
+     "P000189926",
+     "STERLING COMPUTERS CORPORATION"
+    ]
+   },
+   {
+    "answer": "Department of Housing and Urban Development",
+    "measure": 1,
+    "path": [
+     "Department of Housing and Urban Development",
+     "Department of Housing and Urban Development",
+     "CPO : IT OPERATIONS SUPPORT DIVISION; NOF",
+     "86615424C00001",
+     "P010326956-0",
+     "STERLING COMPUTERS CORPORATION"
+    ]
+   }
+  ],
+  "answer": [
+   "Federal Acquisition Service",
+   "Missile Defense Agency",
+   "Centers for Medicare and Medicaid Services",
+   "Office of the Assistant Secretary for Administration and Management",
+   "Defense Threat Reduction Agency",
+   "Defense Human Resources Activity",
+   "Department of Housing and Urban Development"
+  ],
+  "kind": "set",
+  "title": "Sub-agencies reached only as a subcontractor",
+  "cypher": "MATCH p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient) WHERE sub.key IN $firm AND ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) AND NOT EXISTS { (sa)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(b:Award {stub:false})-[:AWARDED_TO]->(r2:Recipient) WHERE r2.key IN $firm AND ($naics IS NULL OR EXISTS { (b)-[:CLASSIFIED_AS]->(nb:NAICS) WHERE nb.code IN $naics }) } WITH sa, count(DISTINCT s) AS n, collect(p)[0] AS p RETURN sa.name AS answer, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY measure DESC",
+  "params": {
+   "naics": [
+    "541511",
+    "541512",
+    "541519"
+   ],
+   "prime_pop": [
+    "SD",
+    "MN",
+    "IA",
+    "NE",
+    "ND"
+   ],
+   "sub_pop": [
+    "SD",
+    "MN",
+    "IA",
+    "NE",
+    "ND"
+   ],
+   "home": null,
+   "org_sub": null,
+   "org_ag": null,
+   "firm": [
+    "YZTLALWM4UC7"
+   ],
+   "set_aside": null,
+   "s1": null,
+   "s2": null
+  }
+ },
+ "Q20": {
+  "question": "Which Nebraska-based subcontractors also won IT prime awards of their own in the five states, and from which departments?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 17.638458000000412,
+  "intent": "based_subs_with_primes",
+  "rows": [
+   {
+    "answer": "DATA SECURITY, INC",
+    "partner": "Department of Defense",
+    "measure": 1,
+    "path": [
+     "Department of Defense",
+     "Department of the Navy",
+     "PORTSMOUTH NAVAL SHIPYARD GF",
+     "N3904024P0211",
+     "DATA SECURITY, INC"
+    ]
+   },
+   {
+    "answer": "LOGISTICS365 INC",
+    "partner": "Department of Defense",
+    "measure": 1,
+    "path": [
+     "Department of Defense",
+     "Department of the Air Force",
+     "FA4800  633 CONS PKP",
+     "FA480024P0063",
+     "LOGISTICS365 INC"
+    ]
+   },
+   {
+    "answer": "LOGISTICS365 INC",
+    "partner": "General Services Administration",
+    "measure": 8,
+    "path": [
+     "General Services Administration",
+     "Federal Acquisition Service",
+     "GSA/FAS SCIENTFC,TEMP SVCS,ADINT",
+     "47QSWA26P0MUP",
+     "LOGISTICS365 INC"
+    ]
+   }
+  ],
+  "answer": [
+   "DATA SECURITY, INC",
+   "LOGISTICS365 INC"
+  ],
+  "kind": "set",
+  "title": "Local subcontractors that also win prime awards, and from whom",
+  "cypher": "MATCH (sub:Recipient) WHERE EXISTS { (sub)-[:LOCATED_IN]->(:Place)-[:PART_OF*0..1]->(hp:Place) WHERE hp.key IN $home } AND EXISTS { (sub)<-[:SUBAWARDED_TO]-(s:Subaward)<-[:HAS_SUBAWARD]-(a:Award) WHERE ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($sub_pop IS NULL OR EXISTS { (s)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $sub_pop }) } MATCH p = (ag:Agency)<-[:PART_OF]-(:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award {stub:false})-[:AWARDED_TO]->(sub) WHERE ($naics IS NULL OR EXISTS { (a)-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }) AND ($prime_pop IS NULL OR EXISTS { (a)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN $prime_pop }) WITH sub, ag, count(DISTINCT a) AS n, collect(p)[0] AS p RETURN sub.name AS answer, ag.name AS partner, n AS measure, [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path ORDER BY answer",
+  "params": {
+   "naics": [
+    "541511",
+    "541512",
+    "541519"
+   ],
+   "prime_pop": [
+    "SD",
+    "MN",
+    "IA",
+    "NE",
+    "ND"
+   ],
+   "sub_pop": [
+    "SD",
+    "MN",
+    "IA",
+    "NE",
+    "ND"
+   ],
+   "home": [
+    "NE"
+   ],
+   "org_sub": null,
+   "org_ag": null,
+   "firm": null,
+   "set_aside": null,
+   "s1": "SD",
+   "s2": "MN"
+  },
+  "pairs": [
+   [
+    "DATA SECURITY, INC",
+    "Department of Defense"
+   ],
+   [
+    "LOGISTICS365 INC",
+    "Department of Defense"
+   ],
+   [
+    "LOGISTICS365 INC",
+    "General Services Administration"
+   ]
+  ]
+ }
+}

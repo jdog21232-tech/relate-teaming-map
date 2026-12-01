@@ -71,16 +71,27 @@ Prerequisites: macOS or Linux, Python <PYTHON_VERSION>+, Git. No API key and no 
    ```
 
    ```bash
-   cd relate-teaming-map && python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+   cd relate-teaming-map && python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt && pip install .
    ```
 
-3. Ask a first question (uses the committed `store/teaming.rl`; VERIFY final command and flags):
+   `pip install .` adds the `teaming` command. Without it, `python -m teaming ask "..."` works from the repo folder.
+
+3. Ask a first question (uses the committed `store/teaming.rl`, read-only):
 
    ```bash
-   teaming ask "<EXAMPLE_QUESTION_1>"
+   teaming ask "Which primes on Army awards subcontracted to Minnesota-based firms, and who was the sub?"
    ```
 
-   Expected output: the answer plus the contract path, for example `<EXAMPLE_PATH_OUTPUT>`.
+   Expected output: the answer, then each prime -> sub pair with the contract path that proves it:
+
+   ```text
+   A (Primes subcontracting to firms based in the state): WESTON SOLUTIONS, INC., LOCKHEED MARTIN CORPORATION, ... (+36 more)
+     - LOCKHEED MARTIN CORPORATION -> SUPERIOR ACCESS SOLUTIONS INC [63] ['MN']
+         path: Department of Defense -> Department of the Army -> W6QK ACC-ORLANDO -> W900KK24F0705 -> 4104289137 -> SUPERIOR ACCESS SOLUTIONS INC
+   ```
+
+   `teaming ask --list` shows the 17 question shapes it understands; `--explain` prints the Cypher it ran.
+   Another one: `teaming ask "Regency Consulting also works as a subcontractor. Under which prime, and for which sub-agency?"`
 
 4. Run any Cypher directly against the store:
 
@@ -88,13 +99,15 @@ Prerequisites: macOS or Linux, Python <PYTHON_VERSION>+, Git. No API key and no 
    relate query --database store/teaming.rl --read-only --mode envelope "MATCH (a:Agency) RETURN a.name LIMIT 5"
    ```
 
-5. Use it from Claude Code over MCP (read-only):
+5. Use it from Claude Code over MCP (read-only). The repo ships a project-level [`.mcp.json`](.mcp.json) that runs:
 
    ```bash
    relate serve --mcp stdio --database store/teaming.rl --read-only
    ```
 
-   MCP config for Claude Code: <MCP_CONFIG_SNIPPET or path to file>.
+   Open Claude Code in the repo folder and approve the `teaming-map` server when asked (check with `claude mcp get teaming-map`).
+   It exposes `read_cypher` (read-only; writes are refused) and `get_schema`. Try: "Using the teaming-map tools, which primes
+   subcontract to Iowa-based firms? Show the contract path." The templates in `queries/` are good starting Cypher.
 
 6. Rebuild the graph from public data (optional, about <REBUILD_MINUTES> minutes):
 

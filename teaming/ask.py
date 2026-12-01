@@ -1,0 +1,354 @@
+"""`teaming ask`: answer a plain-English federal-contracting question from store/teaming.rl, with the path.
+
+No LLM and no key. Three steps, all visible with --explain:
+1. Entities are looked up in the graph itself: states, NAICS codes, set-asides, agencies / sub-agencies
+   (by name), and firms (by normalized name, so every UEI of a firm is included).
+2. A small rule router picks one of the question shapes in INTENTS from the question's wording.
+3. That shape's Cypher runs read-only. The answer and one proof path per answer row are printed.
+
+Scope: `--scope all` (default) uses the whole graph. `--scope eval` applies the eval's scope (IT prime NAICS,
+place of performance in the 5 states) whenever the question does not name its own, as eval/questions.yaml says.
+"""
+import json
+import re
+import time
+from pathlib import Path
+
+import relate
+
+def default_store():
+    """$TEAMING_STORE, else ./store/teaming.rl (run from the repo), else the copy next to this package."""
+    import os
+    for c in (os.environ.get("TEAMING_STORE"), Path.cwd() / "store" / "teaming.rl",
+              Path(__file__).resolve().parent.parent / "store" / "teaming.rl"):
+        if c and Path(c).exists():
+            return Path(c)
+    raise SystemExit("store/teaming.rl not found: run from the repo folder or set TEAMING_STORE")
+FIVE = ["SD", "MN", "IA", "NE", "ND"]
+IT_NAICS = ["541511", "541512", "541519"]
+STATE_NAMES = {"south dakota": "SD", "north dakota": "ND", "minnesota": "MN", "iowa": "IA", "nebraska": "NE"}
+SUFFIXES = {"INC", "INCORPORATED", "LLC", "LLP", "LP", "LTD", "CO", "CORP", "CORPORATION", "COMPANY", "THE"}
+MILITARY = {"army", "navy"}
+
+
+def norm_name(s):
+    s = re.sub(r"\([^)]*\)", " ", s.upper())
+    s = re.sub(r"[^A-Z0-9 ]", " ", s.replace("L.L.C.", "LLC").replace("&", " AND "))
+    words = s.split()
+    while len(words) > 1 and words[-1] in SUFFIXES:
+        words.pop()
+    return " ".join(words)
+
+
+class Vocab:
+    """Names the router can recognize, read once from the store."""
+
+    def __init__(self, db):
+        self.orgs = []  # (alias, label, code, name)
+        for label in ("SubAgency", "Agency"):
+            for r in db.execute(f"MATCH (n:{label}) RETURN n.code AS code, n.name AS name").data():
+                name = r["name"] or ""
+                low = name.lower()
+                aliases = {low}
+                short = re.sub(r"^(u\.s\. )?department of (the )?", "", low)
+                if short != low and (len(short.split()) >= 2 or short in MILITARY):
+                    aliases.add(short)
+                for a in aliases:
+                    self.orgs.append((a, label, r["code"], name))
+        self.firms = {}  # normalized name -> list of recipient keys
+        for r in db.execute("MATCH (r:Recipient) RETURN r.key AS key, r.name AS name").data():
+            n = norm_name(r["name"] or "")
+            if len(n.split()) >= 2 and len(n) >= 8:
+                self.firms.setdefault(n, []).append(r["key"])
+        self.set_asides = db.execute("MATCH (s:SetAside) RETURN s.code AS code, s.name AS name").data()
+
+
+def entities(q, vocab):
+    e = {"pop": [], "home": [], "naics": re.findall(r"\b\d{6}\b", q), "org": None, "firm": None, "set_aside": []}
+    low = q.lower()
+    # States: names, or 2-letter codes in capitals. "based in X" / "X-based" means the firm's home state.
+    mentions = [(m.start(), code) for name, code in STATE_NAMES.items() for m in re.finditer(name, low)]
+    mentions += [(m.start(), m.group(0)) for m in re.finditer(r"\b(SD|MN|IA|NE|ND)\b", q)]
+    for pos, code in sorted(mentions):
+        tail = low[pos:pos + 25]
+        head = low[max(0, pos - 15):pos]
+        kind = "home" if re.match(r"[a-z ]*-based", tail) or "based in" in head else "pop"
+        if code not in e[kind]:
+            e[kind].append(code)
+    if "five states" in low or "5 states" in low:
+        e["pop"] = e["pop"] or list(FIVE)
+    # Agency / sub-agency: longest name found as whole words; a sub-agency wins a tie.
+    best = None
+    for alias, label, code, name in vocab.orgs:
+        if re.search(r"\b" + re.escape(alias) + r"\b", low):
+            key = (len(alias), label == "SubAgency")
+            if best is None or key > best[0]:
+                best = (key, label, code, name)
+    if best:
+        e["org"] = {"label": best[1], "code": best[2], "name": best[3]}
+    # Firm: longest normalized firm name found in the normalized question.
+    nq = " " + norm_name(q) + " "
+    hits = [n for n in vocab.firms if " " + n + " " in nq]
+    if hits:
+        n = max(hits, key=len)
+        e["firm"] = {"name": n, "keys": vocab.firms[n]}
+    # Set-aside: a code in brackets, or a set-aside name word (HUBZone, 8(a), woman-owned, veteran).
+    for s in vocab.set_asides:
+        if f"({s['code']})".lower() in low:
+            e["set_aside"].append(s["code"])
+    if not e["set_aside"]:
+        for word in ("hubzone", "8(a)", "women-owned", "woman-owned", "veteran"):
+            if word in low and "set-aside" in low:
+                e["set_aside"] += [s["code"] for s in vocab.set_asides
+                                   if word.replace("(", "").replace(")", "").replace("-owned", "") in (s["name"] or "").lower()
+                                   .replace("(", "").replace(")", "")]
+    return e
+
+
+# ---------------------------------------------------------------- Cypher building blocks
+
+def org_where(award="a"):
+    """Filter the award to the named buyer. A WHERE clause, not a pattern: the chain already uses the award's
+    AWARDED_BY relationship, and one MATCH may not use the same relationship twice."""
+    return (f"($org_sub IS NULL OR EXISTS {{ ({award})-[:AWARDED_BY]->(:Office)-[:PART_OF]->(:SubAgency {{code:$org_sub}}) }}) "
+            f"AND ($org_ag IS NULL OR EXISTS {{ ({award})-[:AWARDED_BY]->()-[:PART_OF*1..2]->(:Agency {{code:$org_ag}}) }})")
+
+
+def naics_where(var="a"):
+    return f"($naics IS NULL OR EXISTS {{ ({var})-[:CLASSIFIED_AS]->(nc:NAICS) WHERE nc.code IN $naics }})"
+
+
+def pop_where(var, param):
+    return f"(${param} IS NULL OR EXISTS {{ ({var})-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(pl:Place) WHERE pl.key IN ${param} }})"
+
+
+def home_where(var, param="home"):
+    return f"EXISTS {{ ({var})-[:LOCATED_IN]->(:Place)-[:PART_OF*0..1]->(hp:Place) WHERE hp.key IN ${param} }}"
+
+
+PRIME = "(a:Award {stub:false})"
+PATH = "[x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path"
+CHAIN = ("p = (:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)"
+         "-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient)")
+PRIME_PATH = "p = (:Agency)<-[:PART_OF]-(:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award {stub:false})-[:AWARDED_TO]->(r:Recipient)"
+
+
+def top_prime(e, by_dollars):
+    agg = "sum(a.obligated)" if by_dollars else "count(DISTINCT a)"
+    return (f"MATCH {PRIME_PATH} WHERE {naics_where()} AND {pop_where('a', 'prime_pop')} "
+            f"WITH r, {agg} AS n, collect(p)[0] AS p RETURN r.name AS answer, n AS measure, {PATH} "
+            "ORDER BY measure DESC LIMIT 1")
+
+
+INTENTS = {
+    # --- one hop
+    "top_prime_by_count": ("single", "Firm with the most prime awards", lambda e: top_prime(e, False)),
+    "top_prime_by_dollars": ("single", "Firm with the most dollars obligated", lambda e: top_prime(e, True)),
+    "top_buyer_subagency": ("single", "Sub-agency with the most prime awards", lambda e: (
+        "MATCH p = (sa:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award {stub:false})-[:AWARDED_TO]->(:Recipient) "
+        f"WHERE {naics_where()} AND {pop_where('a', 'prime_pop')} "
+        f"WITH sa, count(DISTINCT a) AS n, collect(p)[0] AS p RETURN sa.name AS answer, n AS measure, {PATH} "
+        "ORDER BY measure DESC LIMIT 1")),
+    "set_aside_winners": ("set", "Winners of set-aside awards", lambda e: (
+        f"MATCH {PRIME_PATH}, (a)-[:SET_ASIDE_FOR]->(sa:SetAside) WHERE sa.code IN $set_aside AND {naics_where()} "
+        f"AND {pop_where('a', 'prime_pop')} WITH r, count(DISTINCT a) AS n, collect(p)[0] AS p "
+        f"RETURN r.name AS answer, n AS measure, {PATH} ORDER BY measure DESC")),
+    "buying_departments": ("set", "Departments that bought it", lambda e: (
+        f"MATCH {PRIME_PATH} WHERE {naics_where()} AND {pop_where('a', 'prime_pop')} "
+        f"WITH ag, count(DISTINCT a) AS n, collect(p)[0] AS p RETURN ag.name AS answer, n AS measure, {PATH} "
+        "ORDER BY measure DESC").replace("p = (:Agency)", "p = (ag:Agency)")),
+    "top_sub_by_count": ("single", "Firm with the most subawards", lambda e: (
+        f"MATCH {CHAIN} WHERE {naics_where()} AND {pop_where('s', 'sub_pop')} "
+        f"WITH sub, count(DISTINCT s) AS n, collect(p)[0] AS p RETURN sub.name AS answer, n AS measure, {PATH} "
+        "ORDER BY measure DESC LIMIT 1")),
+    # --- two hops
+    "primes_subbing": ("set", "Primes that subcontract, and to whom", lambda e: (
+        f"MATCH {CHAIN}, (a)-[:AWARDED_TO]->(prime:Recipient) "
+        f"WHERE {org_where()} AND {naics_where()} AND {pop_where('s', 'sub_pop')} "
+        f"WITH prime, sub, count(DISTINCT s) AS n, collect(p)[0] AS p "
+        f"RETURN prime.name AS answer, sub.name AS partner, n AS measure, {PATH} ORDER BY measure DESC, answer")),
+    "subs_on_buyer": ("set", "Subcontractors on this buyer's awards", lambda e: (
+        f"MATCH {CHAIN}, (a)-[:AWARDED_TO]->(prime:Recipient) "
+        f"WHERE {org_where()} AND {naics_where()} AND {pop_where('s', 'sub_pop')} "
+        f"WITH prime, sub, count(DISTINCT s) AS n, collect(p)[0] AS p "
+        f"RETURN sub.name AS answer, prime.name AS partner, n AS measure, {PATH} ORDER BY measure DESC, answer")),
+    "primes_in_both_states": ("set", "Firms with prime awards in both states", lambda e: (
+        "MATCH (r:Recipient) "
+        "WHERE EXISTS { (r)<-[:AWARDED_TO]-(a:Award {stub:false})-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(:Place {key:$s1}) "
+        f"WHERE {naics_where()} }} "
+        "AND EXISTS { (r)<-[:AWARDED_TO]-(a:Award {stub:false})-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(:Place {key:$s2}) "
+        f"WHERE {naics_where()} }} "
+        "CALL { WITH r MATCH p = (st:Place)<-[:PART_OF*0..1]-(:Place)<-[:PERFORMED_IN]-(:Award {stub:false})-[:AWARDED_TO]->(r) "
+        "WHERE st.key IN [$s1, $s2] RETURN p LIMIT 1 } "
+        f"RETURN r.name AS answer, {PATH} ORDER BY answer")),
+    "prime_and_sub_firms": ("set", "Firms that are both prime and subcontractor", lambda e: (
+        f"MATCH (r:Recipient) WHERE EXISTS {{ (r)<-[:AWARDED_TO]-(a:Award {{stub:false}}) WHERE {naics_where()} AND {pop_where('a', 'prime_pop')} }} "
+        f"AND EXISTS {{ (r)<-[:SUBAWARDED_TO]-(s:Subaward)<-[:HAS_SUBAWARD]-(a:Award) WHERE {naics_where()} AND {pop_where('s', 'sub_pop')} }} "
+        "CALL { WITH r MATCH p = (:Award {stub:false})-[:AWARDED_TO]->(r)<-[:SUBAWARDED_TO]-(:Subaward)<-[:HAS_SUBAWARD]-(:Award) "
+        "RETURN p LIMIT 1 } "
+        f"RETURN r.name AS answer, {PATH} ORDER BY answer")),
+    "primes_for_sub_firm": ("set", "Primes this firm subcontracts under", lambda e: (
+        f"MATCH {CHAIN}, (a)-[:AWARDED_TO]->(prime:Recipient) WHERE {org_where()} AND sub.key IN $firm "
+        f"AND {naics_where()} AND {pop_where('s', 'sub_pop')} "
+        f"WITH prime, count(DISTINCT s) AS n, collect(p)[0] AS p RETURN prime.name AS answer, n AS measure, {PATH} "
+        "ORDER BY measure DESC")),
+    "subs_of_prime_firm": ("set", "Subcontractors under this prime", lambda e: (
+        f"MATCH {CHAIN}, (a)-[:AWARDED_TO]->(prime:Recipient) WHERE {org_where()} AND prime.key IN $firm "
+        f"AND {naics_where()} AND {pop_where('s', 'sub_pop')} "
+        f"WITH sub, collect(DISTINCT sa.name) AS buyers, count(DISTINCT s) AS n, collect(p)[0] AS p "
+        f"RETURN sub.name AS answer, buyers AS detail, n AS measure, {PATH} ORDER BY measure DESC")),
+    # --- three hops and more
+    "primes_subbing_to_based": ("set", "Primes subcontracting to firms based in the state", lambda e: (
+        f"MATCH {CHAIN}, (a)-[:AWARDED_TO]->(prime:Recipient) "
+        f"WHERE {org_where()} AND {home_where('sub')} AND {naics_where()} AND {pop_where('s', 'sub_pop')} "
+        "MATCH (sub)-[:LOCATED_IN]->(home:Place) "
+        f"WITH prime, sub, collect(DISTINCT home.state) AS detail, count(DISTINCT s) AS n, collect(p)[0] AS p "
+        f"RETURN prime.name AS answer, sub.name AS partner, detail, n AS measure, {PATH} ORDER BY measure DESC, answer")),
+    "sub_home_states": ("set", "Home states of this prime's subcontractors", lambda e: (
+        f"MATCH {CHAIN}, (a)-[:AWARDED_TO]->(prime:Recipient) WHERE {org_where()} AND prime.key IN $firm "
+        f"AND {naics_where()} AND {pop_where('s', 'sub_pop')} "
+        "MATCH (sub)-[:LOCATED_IN]->(home:Place) "
+        f"WITH home.state AS st, count(DISTINCT sub) AS n, collect(DISTINCT sub.name)[0..3] AS detail, collect(p)[0] AS p "
+        f"RETURN st AS answer, n AS measure, detail, {PATH} ORDER BY measure DESC")),
+    "prime_and_buyer_for_sub": ("pair", "Prime and sub-agency this firm subcontracts for", lambda e: (
+        f"MATCH {CHAIN}, (a)-[:AWARDED_TO]->(prime:Recipient) "
+        f"WHERE sub.key IN $firm AND {naics_where()} AND {pop_where('s', 'sub_pop')} "
+        f"WITH prime, sa, count(DISTINCT s) AS n, collect(p)[0] AS p "
+        f"RETURN prime.name AS answer, sa.name AS partner, n AS measure, {PATH} ORDER BY measure DESC")),
+    "sub_only_buyers": ("set", "Sub-agencies reached only as a subcontractor", lambda e: (
+        f"MATCH {CHAIN} "
+        f"WHERE sub.key IN $firm AND {naics_where()} AND {pop_where('s', 'sub_pop')} "
+        "AND NOT EXISTS { (sa)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(b:Award {stub:false})-[:AWARDED_TO]->(r2:Recipient) "
+        "WHERE r2.key IN $firm AND ($naics IS NULL OR EXISTS { (b)-[:CLASSIFIED_AS]->(nb:NAICS) WHERE nb.code IN $naics }) } "
+        f"WITH sa, count(DISTINCT s) AS n, collect(p)[0] AS p RETURN sa.name AS answer, n AS measure, {PATH} "
+        "ORDER BY measure DESC")),
+    "based_subs_with_primes": ("set", "Local subcontractors that also win prime awards, and from whom", lambda e: (
+        f"MATCH (sub:Recipient) WHERE {home_where('sub')} "
+        f"AND EXISTS {{ (sub)<-[:SUBAWARDED_TO]-(s:Subaward)<-[:HAS_SUBAWARD]-(a:Award) WHERE {naics_where()} AND {pop_where('s', 'sub_pop')} }} "
+        "MATCH p = (ag:Agency)<-[:PART_OF]-(:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award {stub:false})-[:AWARDED_TO]->(sub) "
+        f"WHERE {naics_where()} AND {pop_where('a', 'prime_pop')} "
+        f"WITH sub, ag, count(DISTINCT a) AS n, collect(p)[0] AS p "
+        f"RETURN sub.name AS answer, ag.name AS partner, n AS measure, {PATH} ORDER BY answer")),
+}
+
+
+def route(q, e):
+    """Pick a question shape from the wording and the entities found. Returns an INTENTS key or None."""
+    low = q.lower()
+    sub_word = re.search(r"subcontract|subaward|\bsubs?\b", low)
+    if e["firm"]:
+        if "only as a subcontractor" in low or "never as a direct prime" in low:
+            return "sub_only_buyers"
+        if "which states" in low and "based" in low:
+            return "sub_home_states"
+        if "as a subcontractor" in low and "which prime" in low:
+            return "prime_and_buyer_for_sub"
+        if re.search(r"(under|for|with) " + re.escape(e["firm"]["name"].split()[0].lower()), low) and sub_word:
+            return "subs_of_prime_firm"
+        if "under which prime" in low or ("is a subcontractor" in low):
+            return "primes_for_sub_firm"
+    if e["home"] and "also won" in low:
+        return "based_subs_with_primes"
+    if e["home"] and sub_word:
+        return "primes_subbing_to_based"
+    if "both as a prime" in low or ("as a prime" in low and "as a subcontractor" in low):
+        return "prime_and_sub_firms"
+    if " both " in low and len(e["pop"]) == 2:
+        return "primes_in_both_states"
+    if e["org"] and sub_word:
+        if re.search(r"which (firms|companies) were subcontractors|which subcontractors", low):
+            return "subs_on_buyer"
+        if "prime" in low:
+            return "primes_subbing"
+    if "most subawards" in low:
+        return "top_sub_by_count"
+    if e["set_aside"]:
+        return "set_aside_winners"
+    if "departments" in low or "agencies" in low and "which" in low:
+        return "buying_departments"
+    if "sub-agency" in low and "most" in low:
+        return "top_buyer_subagency"
+    if "most dollars" in low:
+        return "top_prime_by_dollars"
+    if "most prime awards" in low or ("won the most" in low):
+        return "top_prime_by_count"
+    return None
+
+
+def params(e, scope):
+    eval_scope = scope == "eval"
+    return {
+        "naics": e["naics"] or (IT_NAICS if eval_scope else None),
+        "prime_pop": e["pop"] or (FIVE if eval_scope else None),
+        "sub_pop": e["pop"] or (FIVE if eval_scope else None),
+        "home": e["home"] or None,
+        "org_sub": e["org"]["code"] if e["org"] and e["org"]["label"] == "SubAgency" else None,
+        "org_ag": e["org"]["code"] if e["org"] and e["org"]["label"] == "Agency" else None,
+        "firm": e["firm"]["keys"] if e["firm"] else None,
+        "set_aside": e["set_aside"] or None,
+        "s1": e["pop"][0] if len(e["pop"]) > 1 else None,
+        "s2": e["pop"][1] if len(e["pop"]) > 1 else None,
+    }
+
+
+class Asker:
+    def __init__(self, store=None):
+        self.db = relate.connect(str(store or default_store()), read_only=True)
+        self.vocab = Vocab(self.db)
+
+    def ask(self, q, scope="all"):
+        t0 = time.perf_counter()
+        e = entities(q, self.vocab)
+        intent = route(q, e)
+        out = {"question": q, "intent": intent, "entities": e, "rows": [], "answer": None}
+        if intent is None:
+            out["error"] = "No question shape matched. Try `teaming ask --list` for the kinds of questions it answers."
+            out["ms"] = (time.perf_counter() - t0) * 1000
+            return out
+        kind, title, build = INTENTS[intent]
+        cypher = build(e)
+        p = params(e, scope)
+        rows = self.db.execute(cypher, p).data()
+        out.update(kind=kind, title=title, cypher=cypher, params=p, rows=rows)
+        names = list(dict.fromkeys(r["answer"] for r in rows))
+        if kind == "single":
+            out["answer"] = names[0] if names else None
+        elif kind == "pair":
+            out["answer"] = [rows[0]["answer"], rows[0]["partner"]] if rows else None
+        else:
+            out["answer"] = names
+        if rows and "partner" in rows[0]:  # pairs are always (prime, sub) or (firm, buyer)
+            flip = intent == "subs_on_buyer"
+            out["pairs"] = [[r["partner"], r["answer"]] if flip else [r["answer"], r["partner"]] for r in rows]
+        out["ms"] = (time.perf_counter() - t0) * 1000
+        return out
+
+
+def render(out, explain=False, max_rows=10):
+    lines = [f"Q: {out['question']}"]
+    if out.get("error"):
+        return "\n".join(lines + [out["error"]])
+    ans = out["answer"]
+    if isinstance(ans, list) and out.get("kind") != "pair":
+        shown = ", ".join(ans[:10]) + (f" (+{len(ans) - 10} more)" if len(ans) > 10 else "")
+    else:
+        shown = " / ".join(ans) if isinstance(ans, list) else str(ans)
+    lines.append(f"A ({out['title']}): {shown}")
+    for r in out["rows"][:max_rows]:
+        extra = []
+        if "partner" in r:
+            extra.append(f"-> {r['partner']}")
+        if r.get("measure") is not None:
+            m = r["measure"]
+            extra.append(f"[{m:,.0f}]" if isinstance(m, (int, float)) else f"[{m}]")
+        if r.get("detail"):
+            extra.append(f"{r['detail']}")
+        lines.append(f"  - {r['answer']} {' '.join(extra)}")
+        lines.append(f"      path: {' -> '.join(str(x) for x in r['path'])}")
+    if len(out["rows"]) > max_rows:
+        lines.append(f"  ... {len(out['rows']) - max_rows} more rows (--all to show)")
+    lines.append(f"({len(out['rows'])} rows, {out['ms']:.0f} ms, shape: {out['intent']})")
+    if explain:
+        shown = {k: v for k, v in out["entities"].items() if v}
+        lines += ["entities: " + json.dumps(shown), "params: " + json.dumps(out["params"]), "cypher: " + out["cypher"]]
+    return "\n".join(lines)

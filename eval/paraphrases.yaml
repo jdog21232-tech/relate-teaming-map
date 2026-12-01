@@ -1,0 +1,27 @@
+# Paraphrase set: the same 20 questions, reworded. Written on 2026-12-01 BEFORE either system was run on
+# them, so neither the `teaming ask` router nor the flat baseline was tuned on this wording.
+# Expected answers are the same as in questions.yaml (same id). Purpose: the router's rules were written
+# from the questions.yaml wording, so this set shows how much of the graph score survives new wording.
+version: 1
+written_on: "2026-12-01"
+questions:
+  Q01: "In South Dakota, which company has won the largest number of IT prime contracts since FY2024?"
+  Q02: "Which sub-agency awarded the most IT prime contracts for work in Minnesota?"
+  Q03: "Who received the most dollars obligated on IT contracts performed in Iowa?"
+  Q04: "Which companies won Iowa IT prime contracts under a HUBZone set-aside (HZC)?"
+  Q05: "Which departments bought NAICS 541512 work performed in North Dakota?"
+  Q06: "Who got the most subawards for work performed in Nebraska?"
+  Q07: "Under GSA's Federal Acquisition Service, which primes sent subcontract work performed in Iowa, and to whom?"
+  Q08: "Which primes on Air Force IT contracts have subawards performed in Nebraska?"
+  Q09: "Which companies were subcontractors on Department of the Navy IT contracts in the five states?"
+  Q10: "Which firms won IT prime contracts in both North Dakota and Minnesota?"
+  Q11: "Which firms show up both as a prime and as a subcontractor in the five states?"
+  Q12: "Which primes on Centers for Medicare and Medicaid Services contracts subcontracted work in the five states, and to whom?"
+  Q13: "Sterling Computers works as a subcontractor on Air Force contracts. Under which primes?"
+  Q14: "Which subcontractors work under General Dynamics Information Technology in the five states?"
+  Q15: "On Army IT contracts, which primes used a Minnesota-based subcontractor, and who was the sub?"
+  Q16: "Which primes on Federal Acquisition Service contracts subcontract to Nebraska-based firms?"
+  Q17: "Peraton Enterprise Solutions subcontracts Air Force work performed in Nebraska. In which states are its subcontractors based?"
+  Q18: "Regency Consulting also works as a subcontractor. Under which prime, and for which sub-agency?"
+  Q19: "Which sub-agencies does Sterling Computers reach only as a subcontractor, never as a direct prime?"
+  Q20: "Which Nebraska-based subcontractors also won IT prime contracts themselves, and from which departments?"

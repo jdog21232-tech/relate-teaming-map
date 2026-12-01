@@ -9,6 +9,10 @@ keyword search. The result is reported as "graph X/20 vs flat Y/20" (exact match
 | `questions.yaml` | The 20 questions, expected answers, the API query that checks each one, date checked |
 | `verify.py` | Re-checks every expected answer against the live USAspending API (no key, no account) |
 | `score.py` | Scores a system's answers file: exact match and partial |
+| `run_eval.py` | **The scored run**: graph (`teaming ask --scope eval`) vs flat keyword search, on the original and the paraphrase wording. Writes `results.md` and `runs/` |
+| `flat.py` | The flat keyword-search baseline (BM25 over the raw CSV rows, no graph) |
+| `paraphrases.yaml` | The same 20 questions reworded, written before either system ran on them |
+| `results.md` | The latest scored run: headline numbers, per question, how to read them |
 | `graph_check.py` | Answers all 20 with Cypher against `store/teaming.rl` and checks them with the exact-match rule. A data check that the shipped graph holds the expected answers, **not** the scored run (its queries were written knowing the questions) |
 
 ## Scope

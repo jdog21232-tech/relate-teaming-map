@@ -1,0 +1,1101 @@
+{
+ "Q01": {
+  "question": "Which firm won the most prime awards for IT services (NAICS 541511/541512/541519) performed in South Dakota, FY2024-FY2026?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 2.4,
+  "column": "firm",
+  "hits": 20,
+  "answer": "STERLING COMPUTERS CORPORATION",
+  "evidence": [
+   {
+    "kind": "prime",
+    "firm": "PERATON INC.",
+    "prime": "PERATON INC.",
+    "sub_agency": "Department of Veterans Affairs",
+    "state": "VA"
+   },
+   {
+    "kind": "prime",
+    "firm": "VENTRAQ CORP",
+    "prime": "VENTRAQ CORP",
+    "sub_agency": "Department of the Navy",
+    "state": "MD"
+   },
+   {
+    "kind": "sub",
+    "firm": "STERLING COMPUTERS CORPORATION",
+    "prime": "BOOZ ALLEN HAMILTON INC.",
+    "sub_agency": "FEDERAL ACQUISITION SERVICE",
+    "state": "SD"
+   },
+   {
+    "kind": "sub",
+    "firm": "STERLING COMPUTERS CORPORATION",
+    "prime": "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+    "sub_agency": "DEPT OF THE AIR FORCE",
+    "state": "SD"
+   },
+   {
+    "kind": "sub",
+    "firm": "STERLING COMPUTERS CORPORATION",
+    "prime": "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+    "sub_agency": "DEPT OF THE AIR FORCE",
+    "state": "SD"
+   }
+  ]
+ },
+ "Q02": {
+  "question": "Which sub-agency made the most IT prime awards performed in Minnesota, FY2024-FY2026?",
+  "exact": 0,
+  "partial": 0.0,
+  "ms": 1.2,
+  "column": "sub_agency",
+  "hits": 20,
+  "answer": "MISSILE DEFENSE AGENCY (MDA)",
+  "evidence": [
+   {
+    "kind": "prime",
+    "firm": "CANON MEDICAL INFORMATICS INC",
+    "prime": "CANON MEDICAL INFORMATICS INC",
+    "sub_agency": "Defense Health Agency",
+    "state": "MN"
+   },
+   {
+    "kind": "prime",
+    "firm": "CHANGE HEALTHCARE TECHNOLOGIES LLC",
+    "prime": "CHANGE HEALTHCARE TECHNOLOGIES LLC",
+    "sub_agency": "Defense Health Agency",
+    "state": "MN"
+   },
+   {
+    "kind": "prime",
+    "firm": "HARVARD BIOSCIENCE INC",
+    "prime": "HARVARD BIOSCIENCE INC",
+    "sub_agency": "Defense Health Agency",
+    "state": "MN"
+   },
+   {
+    "kind": "prime",
+    "firm": "KLDISCOVERY ONTRACK, LLC",
+    "prime": "KLDISCOVERY ONTRACK, LLC",
+    "sub_agency": "Defense Logistics Agency",
+    "state": "MN"
+   },
+   {
+    "kind": "prime",
+    "firm": "MCI COMMUNICATIONS SERVICES LLC",
+    "prime": "MCI COMMUNICATIONS SERVICES LLC",
+    "sub_agency": "Defense Information Systems Agency",
+    "state": "VA"
+   }
+  ]
+ },
+ "Q03": {
+  "question": "Which firm has the most dollars obligated on IT prime awards performed in Iowa, FY2024-FY2026?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 1.2,
+  "column": "firm",
+  "hits": 20,
+  "answer": "REGENCY CONSULTING INC",
+  "evidence": [
+   {
+    "kind": "prime",
+    "firm": "STERLING COMPUTERS CORPORATION",
+    "prime": "STERLING COMPUTERS CORPORATION",
+    "sub_agency": "National Institutes of Health",
+    "state": "SD"
+   },
+   {
+    "kind": "prime",
+    "firm": "REGENCY CONSULTING INC",
+    "prime": "REGENCY CONSULTING INC",
+    "sub_agency": "Department of State",
+    "state": "IA"
+   },
+   {
+    "kind": "prime",
+    "firm": "REGENCY CONSULTING INC",
+    "prime": "REGENCY CONSULTING INC",
+    "sub_agency": "Department of the Navy",
+    "state": "IA"
+   },
+   {
+    "kind": "prime",
+    "firm": "REGENCY CONSULTING INC",
+    "prime": "REGENCY CONSULTING INC",
+    "sub_agency": "Department of the Navy",
+    "state": "IA"
+   },
+   {
+    "kind": "prime",
+    "firm": "REGENCY CONSULTING INC",
+    "prime": "REGENCY CONSULTING INC",
+    "sub_agency": "Department of the Navy",
+    "state": "IA"
+   }
+  ]
+ },
+ "Q04": {
+  "question": "Who won HUBZone set-aside (HZC) IT prime awards performed in Iowa, FY2024-FY2026?",
+  "exact": 0,
+  "partial": 0.4,
+  "ms": 1.4,
+  "column": "firm",
+  "hits": 20,
+  "answer": [
+   "DICE CAREER SOLUTIONS, INC.",
+   "GOVSMART, INC.",
+   "HOBU, INC.",
+   "REGENCY CONSULTING INC"
+  ],
+  "evidence": [
+   {
+    "kind": "prime",
+    "firm": "REGENCY CONSULTING INC",
+    "prime": "REGENCY CONSULTING INC",
+    "sub_agency": "Department of the Navy",
+    "state": "IA"
+   },
+   {
+    "kind": "prime",
+    "firm": "REGENCY CONSULTING INC",
+    "prime": "REGENCY CONSULTING INC",
+    "sub_agency": "Federal Mediation and Conciliation Service",
+    "state": "IA"
+   },
+   {
+    "kind": "prime",
+    "firm": "REGENCY CONSULTING INC",
+    "prime": "REGENCY CONSULTING INC",
+    "sub_agency": "National Oceanic and Atmospheric Administration",
+    "state": "IA"
+   },
+   {
+    "kind": "prime",
+    "firm": "REGENCY CONSULTING INC",
+    "prime": "REGENCY CONSULTING INC",
+    "sub_agency": "Defense Information Systems Agency",
+    "state": "IA"
+   },
+   {
+    "kind": "prime",
+    "firm": "REGENCY CONSULTING INC",
+    "prime": "REGENCY CONSULTING INC",
+    "sub_agency": "Defense Threat Reduction Agency",
+    "state": "IA"
+   }
+  ]
+ },
+ "Q05": {
+  "question": "Which federal departments bought computer systems design (NAICS 541512) performed in North Dakota, FY2024-FY2026?",
+  "exact": 0,
+  "partial": 0.75,
+  "ms": 1.8,
+  "column": "department",
+  "hits": 20,
+  "answer": [
+   "Department of Defense",
+   "Department of Health and Human Services",
+   "Department of Veterans Affairs",
+   "General Services Administration (GSA)"
+  ],
+  "evidence": [
+   {
+    "kind": "sub",
+    "firm": "STERLING COMPUTERS CORPORATION",
+    "prime": "EMPOWER AI, INC.",
+    "sub_agency": "FEDERAL ACQUISITION SERVICE",
+    "state": "SD"
+   },
+   {
+    "kind": "prime",
+    "firm": "NORIDIAN HEALTHCARE SOLUTIONS, LLC",
+    "prime": "NORIDIAN HEALTHCARE SOLUTIONS, LLC",
+    "sub_agency": "Centers for Disease Control and Prevention",
+    "state": "ND"
+   },
+   {
+    "kind": "prime",
+    "firm": "AVI SYSTEMS INC",
+    "prime": "AVI SYSTEMS INC",
+    "sub_agency": "Department of the Air Force",
+    "state": "MN"
+   },
+   {
+    "kind": "prime",
+    "firm": "AEG GROUP INC",
+    "prime": "AEG GROUP INC",
+    "sub_agency": "Department of the Air Force",
+    "state": "IL"
+   },
+   {
+    "kind": "prime",
+    "firm": "AEG GROUP INC",
+    "prime": "AEG GROUP INC",
+    "sub_agency": "Department of the Air Force",
+    "state": "IL"
+   }
+  ]
+ },
+ "Q06": {
+  "question": "Which firm received the most subawards performed in Nebraska under IT prime contracts, FY2024-FY2026?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 1.3,
+  "column": "sub",
+  "hits": 20,
+  "answer": "LOGISTICS365 INC",
+  "evidence": [
+   {
+    "kind": "prime",
+    "firm": "KLDISCOVERY ONTRACK, LLC",
+    "prime": "KLDISCOVERY ONTRACK, LLC",
+    "sub_agency": "Offices, Boards and Divisions",
+    "state": "MN"
+   },
+   {
+    "kind": "sub",
+    "firm": "DATA SECURITY, INC",
+    "prime": "CACI, INC. - FEDERAL",
+    "sub_agency": "FEDERAL ACQUISITION SERVICE",
+    "state": "NE"
+   },
+   {
+    "kind": "sub",
+    "firm": "LOGISTICS365 INC",
+    "prime": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "sub_agency": "DEPT OF THE AIR FORCE",
+    "state": "NE"
+   },
+   {
+    "kind": "sub",
+    "firm": "LOGISTICS365 INC",
+    "prime": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "sub_agency": "DEPT OF THE AIR FORCE",
+    "state": "NE"
+   },
+   {
+    "kind": "sub",
+    "firm": "LOGISTICS365 INC",
+    "prime": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "sub_agency": "DEPT OF THE AIR FORCE",
+    "state": "NE"
+   }
+  ]
+ },
+ "Q07": {
+  "question": "Which primes on GSA Federal Acquisition Service awards subcontracted work performed in Iowa, and to whom?",
+  "exact": 0,
+  "partial": 0.606,
+  "ms": 1.7,
+  "column": "prime",
+  "hits": 20,
+  "answer": [
+   "BOOZ ALLEN HAMILTON INC.",
+   "CACI, INC. - FEDERAL",
+   "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+   "SALIENT CRGT, INC."
+  ],
+  "pairs": [
+   [
+    "BOOZ ALLEN HAMILTON INC.",
+    "ROBOFLOW, INC"
+   ],
+   [
+    "BOOZ ALLEN HAMILTON INC.",
+    "ROCKWELL COLLINS, INC."
+   ],
+   [
+    "CACI, INC. - FEDERAL",
+    "DATA SECURITY, INC"
+   ],
+   [
+    "CACI, INC. - FEDERAL",
+    "LOGISTICS365 INC"
+   ],
+   [
+    "CACI, INC. - FEDERAL",
+    "STERLING COMPUTERS CORPORATION"
+   ],
+   [
+    "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+    "FORTRA LLC"
+   ],
+   [
+    "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+    "ITG REVENUE MANAGEMENT SOLUTIONS, LLC"
+   ],
+   [
+    "SALIENT CRGT, INC.",
+    "STERLING COMPUTERS CORPORATION"
+   ]
+  ],
+  "evidence": [
+   {
+    "kind": "sub",
+    "firm": "ROCKWELL COLLINS, INC.",
+    "prime": "BOOZ ALLEN HAMILTON INC.",
+    "sub_agency": "FEDERAL ACQUISITION SERVICE",
+    "state": "IA"
+   },
+   {
+    "kind": "sub",
+    "firm": "ROCKWELL COLLINS, INC.",
+    "prime": "BOOZ ALLEN HAMILTON INC.",
+    "sub_agency": "FEDERAL ACQUISITION SERVICE",
+    "state": "IA"
+   },
+   {
+    "kind": "sub",
+    "firm": "ROCKWELL COLLINS, INC.",
+    "prime": "BOOZ ALLEN HAMILTON INC.",
+    "sub_agency": "FEDERAL ACQUISITION SERVICE",
+    "state": "IA"
+   },
+   {
+    "kind": "sub",
+    "firm": "ROBOFLOW, INC",
+    "prime": "BOOZ ALLEN HAMILTON INC.",
+    "sub_agency": "FEDERAL ACQUISITION SERVICE",
+    "state": "IA"
+   },
+   {
+    "kind": "sub",
+    "firm": "DATA SECURITY, INC",
+    "prime": "CACI, INC. - FEDERAL",
+    "sub_agency": "FEDERAL ACQUISITION SERVICE",
+    "state": "NE"
+   }
+  ]
+ },
+ "Q08": {
+  "question": "Which primes holding Air Force IT awards reported subawards performed in Nebraska?",
+  "exact": 0,
+  "partial": 0.667,
+  "ms": 1.5,
+  "column": "prime",
+  "hits": 20,
+  "answer": [
+   "PERATON ENTERPRISE SOLUTIONS LLC",
+   "SCIENCE APPLICATIONS INTERNATIONAL CORPORATION"
+  ],
+  "evidence": [
+   {
+    "kind": "sub",
+    "firm": "AVITURE INC",
+    "prime": "SCIENCE APPLICATIONS INTERNATIONAL CORPORATION",
+    "sub_agency": "DEPT OF THE AIR FORCE",
+    "state": "NE"
+   },
+   {
+    "kind": "sub",
+    "firm": "LOGISTICS365 INC",
+    "prime": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "sub_agency": "DEPT OF THE AIR FORCE",
+    "state": "NE"
+   },
+   {
+    "kind": "sub",
+    "firm": "LOGISTICS365 INC",
+    "prime": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "sub_agency": "DEPT OF THE AIR FORCE",
+    "state": "NE"
+   },
+   {
+    "kind": "sub",
+    "firm": "LOGISTICS365 INC",
+    "prime": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "sub_agency": "DEPT OF THE AIR FORCE",
+    "state": "NE"
+   },
+   {
+    "kind": "sub",
+    "firm": "LOGISTICS365 INC",
+    "prime": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "sub_agency": "DEPT OF THE AIR FORCE",
+    "state": "NE"
+   }
+  ]
+ },
+ "Q09": {
+  "question": "Which firms were subcontractors on Department of the Navy IT prime awards, with the subaward performed in SD, MN, IA, NE or ND?",
+  "exact": 0,
+  "partial": 0.333,
+  "ms": 2.5,
+  "column": "sub",
+  "hits": 20,
+  "answer": [
+   "ARCAS TECHNOLOGY INCORPORATED",
+   "BENEKIVA, LLC",
+   "CARL ZEISS INDUSTRIAL QUALITY SOLUTIONS LLC",
+   "CRYSTAL GROUP, INC",
+   "OPTUM360 LLC",
+   "OPTUMINSIGHT, INC.",
+   "RACKMASTER SYSTEMS, INC",
+   "STERLING COMPUTERS CORPORATION"
+  ],
+  "evidence": [
+   {
+    "kind": "sub",
+    "firm": "RACKMASTER SYSTEMS, INC",
+    "prime": "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+    "sub_agency": "DEPT OF THE NAVY",
+    "state": "MN"
+   },
+   {
+    "kind": "sub",
+    "firm": "CRYSTAL GROUP, INC",
+    "prime": "CSRA LLC",
+    "sub_agency": "DEPT OF THE NAVY",
+    "state": "IA"
+   },
+   {
+    "kind": "sub",
+    "firm": "ARCAS TECHNOLOGY INCORPORATED",
+    "prime": "LEIDOS, INC.",
+    "sub_agency": "DEPT OF THE NAVY",
+    "state": "MN"
+   },
+   {
+    "kind": "sub",
+    "firm": "STERLING COMPUTERS CORPORATION",
+    "prime": "EMPOWER AI, INC.",
+    "sub_agency": "FEDERAL ACQUISITION SERVICE",
+    "state": "SD"
+   },
+   {
+    "kind": "sub",
+    "firm": "CARL ZEISS INDUSTRIAL QUALITY SOLUTIONS LLC",
+    "prime": "CACI, INC. - FEDERAL",
+    "sub_agency": "DEPT OF THE AIR FORCE",
+    "state": "MN"
+   }
+  ]
+ },
+ "Q10": {
+  "question": "Which firms won IT prime awards performed in both Minnesota and North Dakota, FY2024-FY2026?",
+  "exact": 0,
+  "partial": 0.0,
+  "ms": 1.4,
+  "column": "firm",
+  "hits": 20,
+  "answer": [
+   "AVI SYSTEMS INC",
+   "FRONTIER PRECISION, INC",
+   "GREENSTONE CONSTRUCTION, INC.",
+   "IMPRES TECHNOLOGY SOLUTIONS, INC",
+   "INA LED US, INC",
+   "JOHNSON CONTROLS, INC.",
+   "KORBER SUPPLY CHAIN LLC",
+   "LOGIC NEBRASKA, LLC",
+   "METGREEN SOLUTIONS INC",
+   "NAVIGATION NORTH CORP",
+   "NORIDIAN HEALTHCARE SOLUTIONS, LLC",
+   "NORTH DAKOTA STATE RADIO COMMUNICATIONS",
+   "NORTH STAR IMAGING INCORPORATED",
+   "PHILIPS NORTH AMERICA LLC"
+  ],
+  "evidence": [
+   {
+    "kind": "prime",
+    "firm": "NORTH STAR IMAGING INCORPORATED",
+    "prime": "NORTH STAR IMAGING INCORPORATED",
+    "sub_agency": "Department of State",
+    "state": "MN"
+   },
+   {
+    "kind": "prime",
+    "firm": "AVI SYSTEMS INC",
+    "prime": "AVI SYSTEMS INC",
+    "sub_agency": "Department of the Air Force",
+    "state": "MN"
+   },
+   {
+    "kind": "prime",
+    "firm": "INA LED US, INC",
+    "prime": "INA LED US, INC",
+    "sub_agency": "Department of the Army",
+    "state": "CA"
+   },
+   {
+    "kind": "prime",
+    "firm": "NAVIGATION NORTH CORP",
+    "prime": "NAVIGATION NORTH CORP",
+    "sub_agency": "Department of Education",
+    "state": "MN"
+   },
+   {
+    "kind": "prime",
+    "firm": "KORBER SUPPLY CHAIN LLC",
+    "prime": "KORBER SUPPLY CHAIN LLC",
+    "sub_agency": "Bureau of the Fiscal Service",
+    "state": "TX"
+   }
+  ]
+ },
+ "Q11": {
+  "question": "Which firms appear both as a prime (IT prime award performed in the five states) and as a subcontractor (subaward performed in the five states)?",
+  "exact": 0,
+  "partial": 0.273,
+  "ms": 1.4,
+  "column": "firm",
+  "hits": 20,
+  "answer": [
+   "ADVANCED COMPUTER CONCEPTS, INC.",
+   "ALLIANT SB CTA, LLC",
+   "CISCO SYSTEMS INC",
+   "COUNCIL NETWORK LLC",
+   "CTGOLD PROFESSIONAL SERVICES LLC",
+   "DATA SECURITY, INC",
+   "KLDISCOVERY ONTRACK, LLC",
+   "NEXTGEN CONSULTING INC",
+   "NORTH STAR IMAGING INCORPORATED",
+   "PEN-LINK, LTD",
+   "REGENCY CONSULTING INC",
+   "STERLING COMPUTERS CORPORATION",
+   "SUPERIOR ACCESS SOLUTIONS INC"
+  ],
+  "evidence": [
+   {
+    "kind": "sub",
+    "firm": "DATA SECURITY, INC",
+    "prime": "BOOZ ALLEN HAMILTON INC.",
+    "sub_agency": "FEDERAL ACQUISITION SERVICE",
+    "state": "NE"
+   },
+   {
+    "kind": "prime",
+    "firm": "REGENCY CONSULTING INC",
+    "prime": "REGENCY CONSULTING INC",
+    "sub_agency": "Department of State",
+    "state": "IA"
+   },
+   {
+    "kind": "prime",
+    "firm": "REGENCY CONSULTING INC",
+    "prime": "REGENCY CONSULTING INC",
+    "sub_agency": "Department of State",
+    "state": "IA"
+   },
+   {
+    "kind": "prime",
+    "firm": "REGENCY CONSULTING INC",
+    "prime": "REGENCY CONSULTING INC",
+    "sub_agency": "Department of State",
+    "state": "IA"
+   },
+   {
+    "kind": "prime",
+    "firm": "STERLING COMPUTERS CORPORATION",
+    "prime": "STERLING COMPUTERS CORPORATION",
+    "sub_agency": "Department of State",
+    "state": "SD"
+   }
+  ]
+ },
+ "Q12": {
+  "question": "On Centers for Medicare and Medicaid Services (CMS) IT awards, which primes subcontracted work performed in the five states, and to whom?",
+  "exact": 0,
+  "partial": 0.773,
+  "ms": 1.7,
+  "column": "prime",
+  "hits": 20,
+  "answer": [
+   "FEDPATH SOLUTIONS LLC",
+   "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+   "LEIDOS, INC.",
+   "NEXTGEN CONSULTING INC",
+   "NGUYEN INFORMATION CONSULTING, INC.",
+   "REGENCY CONSULTING INC",
+   "SEMANTICBITS, LLC",
+   "STERLING COMPUTERS CORPORATION"
+  ],
+  "pairs": [
+   [
+    "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+    "OPTUM360 LLC"
+   ],
+   [
+    "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+    "OPTUMINSIGHT, INC."
+   ],
+   [
+    "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+    "STERLING COMPUTERS CORPORATION"
+   ],
+   [
+    "LEIDOS, INC.",
+    "STERLING COMPUTERS CORPORATION"
+   ],
+   [
+    "SEMANTICBITS, LLC",
+    "TELLIGEN, INC"
+   ]
+  ],
+  "evidence": [
+   {
+    "kind": "prime",
+    "firm": "FEDPATH SOLUTIONS LLC",
+    "prime": "FEDPATH SOLUTIONS LLC",
+    "sub_agency": "Centers for Medicare and Medicaid Services",
+    "state": "IA"
+   },
+   {
+    "kind": "prime",
+    "firm": "FEDPATH SOLUTIONS LLC",
+    "prime": "FEDPATH SOLUTIONS LLC",
+    "sub_agency": "Centers for Medicare and Medicaid Services",
+    "state": "IA"
+   },
+   {
+    "kind": "prime",
+    "firm": "NGUYEN INFORMATION CONSULTING, INC.",
+    "prime": "NGUYEN INFORMATION CONSULTING, INC.",
+    "sub_agency": "Centers for Medicare and Medicaid Services",
+    "state": "IA"
+   },
+   {
+    "kind": "prime",
+    "firm": "NGUYEN INFORMATION CONSULTING, INC.",
+    "prime": "NGUYEN INFORMATION CONSULTING, INC.",
+    "sub_agency": "Centers for Medicare and Medicaid Services",
+    "state": "IA"
+   },
+   {
+    "kind": "sub",
+    "firm": "OPTUM360 LLC",
+    "prime": "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+    "sub_agency": "CENTERS FOR MEDICARE AND MEDICAID SERVICES",
+    "state": "MN"
+   }
+  ]
+ },
+ "Q13": {
+  "question": "Sterling Computers Corporation is a subcontractor on Air Force IT awards. Under which primes?",
+  "exact": 0,
+  "partial": 0.333,
+  "ms": 2.7,
+  "column": "prime",
+  "hits": 20,
+  "answer": [
+   "NORTHROP GRUMMAN SYSTEMS CORPORATION"
+  ],
+  "evidence": [
+   {
+    "kind": "sub",
+    "firm": "STERLING COMPUTERS CORPORATION",
+    "prime": "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+    "sub_agency": "DEPT OF THE AIR FORCE",
+    "state": "SD"
+   },
+   {
+    "kind": "sub",
+    "firm": "STERLING COMPUTERS CORPORATION",
+    "prime": "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+    "sub_agency": "DEPT OF THE AIR FORCE",
+    "state": "SD"
+   },
+   {
+    "kind": "sub",
+    "firm": "STERLING COMPUTERS CORPORATION",
+    "prime": "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+    "sub_agency": "DEPT OF THE AIR FORCE",
+    "state": "SD"
+   },
+   {
+    "kind": "sub",
+    "firm": "STERLING COMPUTERS CORPORATION",
+    "prime": "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+    "sub_agency": "DEPT OF THE AIR FORCE",
+    "state": "SD"
+   },
+   {
+    "kind": "sub",
+    "firm": "STERLING COMPUTERS CORPORATION",
+    "prime": "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+    "sub_agency": "DEPT OF THE AIR FORCE",
+    "state": "SD"
+   }
+  ]
+ },
+ "Q14": {
+  "question": "Which firms subcontracted under General Dynamics Information Technology on IT awards, with the subaward performed in the five states, and for which sub-agencies?",
+  "exact": 0,
+  "partial": 0.8,
+  "ms": 1.2,
+  "column": "sub",
+  "hits": 20,
+  "answer": [
+   "FORTRA LLC",
+   "OPTUM360 LLC",
+   "OPTUMINSIGHT, INC.",
+   "STERLING COMPUTERS CORPORATION"
+  ],
+  "evidence": [
+   {
+    "kind": "sub",
+    "firm": "FORTRA LLC",
+    "prime": "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+    "sub_agency": "FEDERAL ACQUISITION SERVICE",
+    "state": "MN"
+   },
+   {
+    "kind": "sub",
+    "firm": "STERLING COMPUTERS CORPORATION",
+    "prime": "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+    "sub_agency": "FEDERAL ACQUISITION SERVICE",
+    "state": "SD"
+   },
+   {
+    "kind": "sub",
+    "firm": "STERLING COMPUTERS CORPORATION",
+    "prime": "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+    "sub_agency": "FEDERAL ACQUISITION SERVICE",
+    "state": "SD"
+   },
+   {
+    "kind": "sub",
+    "firm": "STERLING COMPUTERS CORPORATION",
+    "prime": "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+    "sub_agency": "FEDERAL ACQUISITION SERVICE",
+    "state": "SD"
+   },
+   {
+    "kind": "sub",
+    "firm": "STERLING COMPUTERS CORPORATION",
+    "prime": "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+    "sub_agency": "FEDERAL ACQUISITION SERVICE",
+    "state": "SD"
+   }
+  ]
+ },
+ "Q15": {
+  "question": "Which primes with Army IT awards subcontracted to a Minnesota-based firm, and who was the sub?",
+  "exact": 0,
+  "partial": 0.321,
+  "ms": 1.3,
+  "column": "prime",
+  "hits": 20,
+  "answer": [
+   "ACUSTAF DEVELOPMENT CORP",
+   "CARACAL ENTERPRISES, LLC",
+   "COUNTERTRADE PRODUCTS, INC.",
+   "ERIC HANSON CONSULTING LLC",
+   "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+   "HIGH PRAIRIE SERVICES, LLC",
+   "IDEAL SYSTEM SOLUTIONS, INC.",
+   "INDYNE, INC.",
+   "PERATON ENTERPRISE SOLUTIONS LLC",
+   "SCIENTIFIC RESEARCH CORPORATION",
+   "SIERRA7, INC.",
+   "STRATASYS, INC",
+   "ZERDIC COMMUNICATIONS LLC"
+  ],
+  "pairs": [
+   [
+    "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+    "MG FACILITY SERVICES, LLC"
+   ],
+   [
+    "PERATON ENTERPRISE SOLUTIONS LLC",
+    "LOGISTICS365 INC"
+   ],
+   [
+    "SCIENTIFIC RESEARCH CORPORATION",
+    "STERLING COMPUTERS CORPORATION"
+   ]
+  ],
+  "evidence": [
+   {
+    "kind": "prime",
+    "firm": "ACUSTAF DEVELOPMENT CORP",
+    "prime": "ACUSTAF DEVELOPMENT CORP",
+    "sub_agency": "Department of Veterans Affairs",
+    "state": "MN"
+   },
+   {
+    "kind": "prime",
+    "firm": "IDEAL SYSTEM SOLUTIONS, INC.",
+    "prime": "IDEAL SYSTEM SOLUTIONS, INC.",
+    "sub_agency": "Office of the Assistant Secretary for Financial Resources",
+    "state": "MN"
+   },
+   {
+    "kind": "prime",
+    "firm": "ERIC HANSON CONSULTING LLC",
+    "prime": "ERIC HANSON CONSULTING LLC",
+    "sub_agency": "Department of the Air Force",
+    "state": "MN"
+   },
+   {
+    "kind": "sub",
+    "firm": "MG FACILITY SERVICES, LLC",
+    "prime": "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+    "sub_agency": "DEPT OF THE ARMY",
+    "state": "MN"
+   },
+   {
+    "kind": "sub",
+    "firm": "MG FACILITY SERVICES, LLC",
+    "prime": "GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC.",
+    "sub_agency": "DEPT OF THE ARMY",
+    "state": "MN"
+   }
+  ]
+ },
+ "Q16": {
+  "question": "Which primes on GSA Federal Acquisition Service IT awards subcontracted to Nebraska-based firms?",
+  "exact": 0,
+  "partial": 0.444,
+  "ms": 1.9,
+  "column": "prime",
+  "hits": 20,
+  "answer": [
+   "BOOZ ALLEN HAMILTON INC.",
+   "CACI, INC. - FEDERAL",
+   "DELOITTE CONSULTING LLP",
+   "KBR WYLE SERVICES, LLC",
+   "LOGISTICS365 INC"
+  ],
+  "evidence": [
+   {
+    "kind": "sub",
+    "firm": "DATA SECURITY, INC",
+    "prime": "CACI, INC. - FEDERAL",
+    "sub_agency": "FEDERAL ACQUISITION SERVICE",
+    "state": "NE"
+   },
+   {
+    "kind": "sub",
+    "firm": "LOGISTICS365 INC",
+    "prime": "CACI, INC. - FEDERAL",
+    "sub_agency": "FEDERAL ACQUISITION SERVICE",
+    "state": "NE"
+   },
+   {
+    "kind": "prime",
+    "firm": "LOGISTICS365 INC",
+    "prime": "LOGISTICS365 INC",
+    "sub_agency": "Federal Acquisition Service",
+    "state": "NE"
+   },
+   {
+    "kind": "prime",
+    "firm": "LOGISTICS365 INC",
+    "prime": "LOGISTICS365 INC",
+    "sub_agency": "Federal Acquisition Service",
+    "state": "NE"
+   },
+   {
+    "kind": "prime",
+    "firm": "LOGISTICS365 INC",
+    "prime": "LOGISTICS365 INC",
+    "sub_agency": "Federal Acquisition Service",
+    "state": "NE"
+   }
+  ]
+ },
+ "Q17": {
+  "question": "Peraton Enterprise Solutions subcontracts Air Force IT work performed in Nebraska. In which states are its subcontractors based?",
+  "exact": 0,
+  "partial": 0.5,
+  "ms": 1.1,
+  "column": "state",
+  "hits": 20,
+  "answer": [
+   "MA",
+   "MD",
+   "NE",
+   "VA"
+  ],
+  "evidence": [
+   {
+    "kind": "sub",
+    "firm": "LOGISTICS365 INC",
+    "prime": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "sub_agency": "DEPT OF THE AIR FORCE",
+    "state": "NE"
+   },
+   {
+    "kind": "prime",
+    "firm": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "prime": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "sub_agency": "Department of the Air Force",
+    "state": "VA"
+   },
+   {
+    "kind": "sub",
+    "firm": "TEKSYSTEMS, INC.",
+    "prime": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "sub_agency": "DEPT OF THE AIR FORCE",
+    "state": "MD"
+   },
+   {
+    "kind": "sub",
+    "firm": "TEKSYSTEMS, INC.",
+    "prime": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "sub_agency": "DEPT OF THE AIR FORCE",
+    "state": "MD"
+   },
+   {
+    "kind": "sub",
+    "firm": "LOGISTICS365 INC",
+    "prime": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "sub_agency": "DEPT OF THE AIR FORCE",
+    "state": "NE"
+   }
+  ]
+ },
+ "Q18": {
+  "question": "Regency Consulting, the top IT prime in Iowa, also works as a subcontractor. Under which prime, and for which sub-agency?",
+  "exact": 1,
+  "partial": 1.0,
+  "ms": 1.3,
+  "column": "sub_agency",
+  "hits": 20,
+  "answer": [
+   "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+   "MISSILE DEFENSE AGENCY (MDA)"
+  ],
+  "evidence": [
+   {
+    "kind": "sub",
+    "firm": "REGENCY CONSULTING INC",
+    "prime": "NORTHROP GRUMMAN SYSTEMS CORPORATION",
+    "sub_agency": "MISSILE DEFENSE AGENCY (MDA)",
+    "state": "IA"
+   },
+   {
+    "kind": "prime",
+    "firm": "REGENCY CONSULTING INC",
+    "prime": "REGENCY CONSULTING INC",
+    "sub_agency": "Defense Threat Reduction Agency",
+    "state": "IA"
+   },
+   {
+    "kind": "prime",
+    "firm": "REGENCY CONSULTING INC",
+    "prime": "REGENCY CONSULTING INC",
+    "sub_agency": "Defense Information Systems Agency",
+    "state": "IA"
+   },
+   {
+    "kind": "prime",
+    "firm": "REGENCY CONSULTING INC",
+    "prime": "REGENCY CONSULTING INC",
+    "sub_agency": "Defense Information Systems Agency",
+    "state": "IA"
+   },
+   {
+    "kind": "prime",
+    "firm": "REGENCY CONSULTING INC",
+    "prime": "REGENCY CONSULTING INC",
+    "sub_agency": "Defense Information Systems Agency",
+    "state": "IA"
+   }
+  ]
+ },
+ "Q19": {
+  "question": "Which sub-agencies does Sterling Computers Corporation reach only as a subcontractor, never as a direct prime, within this scope?",
+  "exact": 0,
+  "partial": 0.167,
+  "ms": 1.9,
+  "column": "sub_agency",
+  "hits": 20,
+  "answer": [
+   "DEPT OF THE AIR FORCE",
+   "DEPT OF THE ARMY",
+   "FEDERAL ACQUISITION SERVICE",
+   "Office of the Assistant Secretary for Financial Resources",
+   "Office of the Secretary"
+  ],
+  "evidence": [
+   {
+    "kind": "prime",
+    "firm": "STERLING COMPUTERS CORPORATION",
+    "prime": "STERLING COMPUTERS CORPORATION",
+    "sub_agency": "Office of the Secretary",
+    "state": "SD"
+   },
+   {
+    "kind": "sub",
+    "firm": "STERLING COMPUTERS CORPORATION",
+    "prime": "J. F. TAYLOR, INC.",
+    "sub_agency": "FEDERAL ACQUISITION SERVICE",
+    "state": "SD"
+   },
+   {
+    "kind": "prime",
+    "firm": "OSAVASO INC",
+    "prime": "OSAVASO INC",
+    "sub_agency": "Office of the Assistant Secretary for Financial Resources",
+    "state": "TX"
+   },
+   {
+    "kind": "sub",
+    "firm": "STERLING COMPUTERS CORPORATION",
+    "prime": "SCIENTIFIC RESEARCH CORPORATION",
+    "sub_agency": "DEPT OF THE ARMY",
+    "state": "SD"
+   },
+   {
+    "kind": "sub",
+    "firm": "STERLING COMPUTERS CORPORATION",
+    "prime": "SCIENTIFIC RESEARCH CORPORATION",
+    "sub_agency": "DEPT OF THE ARMY",
+    "state": "SD"
+   }
+  ]
+ },
+ "Q20": {
+  "question": "Which Nebraska-based subcontractors also won IT prime awards of their own in the five states, and from which departments?",
+  "exact": 0,
+  "partial": 0.5,
+  "ms": 2.9,
+  "column": "sub",
+  "hits": 20,
+  "answer": [
+   "DATA SECURITY, INC",
+   "LOGISTICS365 INC"
+  ],
+  "evidence": [
+   {
+    "kind": "prime",
+    "firm": "MOODY'S ANALYTICS SOLUTIONS, LLC",
+    "prime": "MOODY'S ANALYTICS SOLUTIONS, LLC",
+    "sub_agency": "Office of the Chief Financial Officer",
+    "state": "NE"
+   },
+   {
+    "kind": "prime",
+    "firm": "MOODY'S ANALYTICS SOLUTIONS, LLC",
+    "prime": "MOODY'S ANALYTICS SOLUTIONS, LLC",
+    "sub_agency": "Office of the Chief Financial Officer",
+    "state": "NE"
+   },
+   {
+    "kind": "prime",
+    "firm": "ALLIANT SB CTA, LLC",
+    "prime": "ALLIANT SB CTA, LLC",
+    "sub_agency": "Department of State",
+    "state": "NE"
+   },
+   {
+    "kind": "prime",
+    "firm": "PEN-LINK, LTD",
+    "prime": "PEN-LINK, LTD",
+    "sub_agency": "Department of State",
+    "state": "NE"
+   },
+   {
+    "kind": "sub",
+    "firm": "LOGISTICS365 INC",
+    "prime": "PERATON ENTERPRISE SOLUTIONS LLC",
+    "sub_agency": "DEPT OF THE AIR FORCE",
+    "state": "NE"
+   }
+  ]
+ }
+}

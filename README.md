@@ -54,15 +54,27 @@ Relate features used:
 ## Setup and run
 Prerequisites: macOS or Linux, Python 3.9+, Git. No API key and no account are needed for anything in this section.
 
+Time to a first answer, measured on a fresh clone (Dec 1, 2026, macOS on Apple silicon): Relate install 3 s, clone + venv +
+`pip install` about 6 s, first `teaming ask` under 1 s, so **about 1 minute** including reading. Docker path: about 35 s to build
+and answer with the base image already pulled, so allow 1 to 2 minutes cold.
+
 1. Install Relate 1.5.0 (the installer checks the signature and SHA-256):
 
    ```bash
    curl -sSfL https://relatedb.ai/install.sh | bash
    ```
 
+   The installer puts `relate` in `~/.local/bin`. If that folder is not on your PATH (the installer says so), add it for this shell:
+
+   ```bash
+   export PATH="$HOME/.local/bin:$PATH"
+   ```
+
    ```bash
    relate --version
    ```
+
+   On first use Relate prints a one-line notice that it collects anonymous usage metrics; `relate telemetry off` turns that off.
 
 2. Clone and set up Python:
 
@@ -82,7 +94,7 @@ Prerequisites: macOS or Linux, Python 3.9+, Git. No API key and no account are n
    teaming ask "Which primes on Army awards subcontracted to Minnesota-based firms, and who was the sub?"
    ```
 
-   Expected output: the answer, then each prime -> sub pair with the contract path that proves it:
+   Expected output (excerpt): the answer, then each prime -> sub pair with the contract path that proves it:
 
    ```text
    A (Primes subcontracting to firms based in the state): WESTON SOLUTIONS, INC., LOCKHEED MARTIN CORPORATION, ... (+36 more)
@@ -109,7 +121,7 @@ Prerequisites: macOS or Linux, Python 3.9+, Git. No API key and no account are n
    It exposes `read_cypher` (read-only; writes are refused) and `get_schema`. Try: "Using the teaming-map tools, which primes
    subcontract to Iowa-based firms? Show the contract path." The templates in `queries/` are good starting Cypher.
 
-6. Rebuild the graph from public data (optional, about 12 minutes):
+6. Rebuild the graph from public data (optional; USAspending prepares the download on request, 1 to 12 minutes, and import takes about 1 second):
 
    ```bash
    python teaming/fetch.py && python teaming/import.py --force

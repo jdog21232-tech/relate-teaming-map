@@ -1,13 +1,18 @@
-// Teaming Map browser view: tabs, the question, the contract path, and the live graph of an answer.
+// Teaming Map browser view: tabs, the question, the contract path (in the list and in the hero map), and the live graph.
 import { openGraph, counts, departments, partners, path, graph, expand, PARTNERS, PATH } from "./graph.js";
-import { createGraphView, caption, MAX_NODES } from "./graphview.js";
+import { createGraphView, caption, short, MAX_NODES } from "./graphview.js";
 
 const $ = (id) => document.getElementById(id);
 const money = (n) => (n == null ? "" : "$" + Math.round(n).toLocaleString("en-US"));
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode: fine */ } },
+};
 const KIND = { Agency: "Department", SubAgency: "Sub-agency", Office: "Contracting office", Award: "Prime award",
   Subaward: "Subaward", Recipient: "Firm", Place: "State" };
-let db, currentKey = null, graphKey = null;
+let db, currentKey = null, graphKey = null, lastGraph = null;
 
 // ---------------- tabs (state in the URL hash: #explore / #plan) ----------------
 const TABS = ["explore", "plan"];
@@ -18,24 +23,24 @@ function moveInk() {
   ink.style.width = sel.offsetWidth + "px";
   ink.style.transform = `translateX(${sel.offsetLeft - 4}px)`;
 }
-function showTab(name, { focus = false, scroll = false } = {}) {
+function showTab(name, { focus = false, target = null } = {}) {
   if (!TABS.includes(name)) name = "explore";
   for (const t of TABS) {
     const on = t === name;
-    const tab = $("tab-" + t);
-    tab.setAttribute("aria-selected", String(on));
-    tab.tabIndex = on ? 0 : -1;
+    $("tab-" + t).setAttribute("aria-selected", String(on));
+    $("tab-" + t).tabIndex = on ? 0 : -1;
     $("panel-" + t).hidden = !on;
   }
   moveInk();
   if (name === "plan") animateBars();
-  if (name === "explore" && $("graph-box").open && graphKey !== currentKey && currentKey) showGraph(currentKey);
-  if (scroll) $("panels").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  if (name === "explore" && $("graph-box").open && currentKey && graphKey !== currentKey) showGraph(currentKey);
+  if (target && $(target)) {
+    if ($(target).tagName === "DETAILS") $(target).open = true;
+    $(target).scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
+  }
   if (focus) $("tab-" + name).focus();
 }
-function setHash(name) {
-  if (location.hash !== "#" + name) history.pushState(null, "", "#" + name);
-}
+function setHash(name) { if (location.hash !== "#" + name) history.pushState(null, "", "#" + name); }
 for (const t of TABS) {
   $("tab-" + t).addEventListener("click", () => { setHash(t); showTab(t); });
   $("tab-" + t).addEventListener("keydown", (ev) => {
@@ -44,13 +49,16 @@ for (const t of TABS) {
     if (j >= 0) { ev.preventDefault(); setHash(TABS[j]); showTab(TABS[j], { focus: true }); }
   });
 }
-for (const a of document.querySelectorAll("[data-goto]")) {
-  a.addEventListener("click", (ev) => { ev.preventDefault(); setHash(a.dataset.goto); showTab(a.dataset.goto, { scroll: !a.classList.contains("brand") }); });
-}
+document.addEventListener("click", (ev) => {
+  const a = ev.target.closest("[data-goto]");
+  if (!a) return;
+  ev.preventDefault();
+  setHash(a.dataset.goto);
+  showTab(a.dataset.goto, { target: a.dataset.target || null });
+});
 addEventListener("popstate", () => showTab(location.hash.slice(1)));
 addEventListener("resize", moveInk);
 document.fonts?.ready.then(moveInk);
-showTab(location.hash.slice(1));
 
 let barsDone = false;
 function animateBars() {
@@ -62,8 +70,92 @@ function animateBars() {
   for (const b of document.querySelectorAll(".plan .bars")) io.observe(b);
 }
 
+// ---------------- collapsible question section (remembered) ----------------
+const askBox = $("ask-box");
+if (store.get("tm.askOpen") === "0") askBox.open = false;
+askBox.addEventListener("toggle", () => store.set("tm.askOpen", askBox.open ? "1" : "0"));
+
+// ---------------- hero map: the selected answer's path ----------------
+const SVGNS = "http://www.w3.org/2000/svg";
+const HM = [
+  { x: 64, y: 70, kind: "Department", lx: 66, ly: 104, a: "middle", max: 16 },
+  { x: 236, y: 44, kind: "Sub-agency", lx: 236, ly: 78, a: "middle", max: 18 },
+  { x: 404, y: 104, kind: "Office", lx: 404, ly: 138, a: "middle", max: 16 },
+  { x: 292, y: 206, kind: "Prime award", lx: 314, ly: 198, a: "start", max: 20 },
+  { x: 118, y: 286, kind: "Subaward", lx: 118, ly: 320, a: "middle", max: 18 },
+  { x: 338, y: 350, kind: "Subcontractor", lx: 338, ly: 322, a: "middle", max: 22, nameBelow: 384 },
+];
+const hmNodes = HM.map((d, i) => {
+  const g = document.createElementNS(SVGNS, "g");
+  g.setAttribute("class", "hm-node" + (i === 5 ? " end" : ""));
+  g.setAttribute("tabindex", "0");
+  g.setAttribute("role", "button");
+  g.dataset.i = i;
+  const r = i === 5 ? 15 : 12;
+  g.innerHTML = `<title></title><circle class="ring" cx="${d.x}" cy="${d.y}" r="${r + 6}"/><circle class="c" cx="${d.x}" cy="${d.y}" r="${r}"/>` +
+    `<g class="hm-labels"><text class="hm-kind" x="${d.lx}" y="${d.ly}" text-anchor="${d.a}"></text>` +
+    `<text class="hm-name" x="${d.lx}" y="${d.nameBelow || d.ly + 17}" text-anchor="${d.a}"></text>` +
+    `<text class="hm-detail" x="${d.lx}" y="${d.ly + 32}" text-anchor="${d.a}"></text></g>`;
+  $("hm-nodes").append(g);
+  g.addEventListener("click", () => highlight(i, "map"));
+  g.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); highlight(i, "map"); } });
+  return g;
+});
+HM.forEach((d, i) => queueMicrotask(() => setHm(i, d.kind, "…", "", d.kind)));
+function setHm(i, kind, name, detail, full) {
+  const g = hmNodes[i], d = HM[i];
+  g.querySelector(".hm-kind").textContent = kind.toUpperCase();
+  g.querySelector(".hm-name").textContent = short(name || "", d.max);
+  g.querySelector(".hm-detail").textContent = detail ? short(detail, d.max + 2) : "";
+  g.querySelector("title").textContent = full;
+  g.setAttribute("aria-label", full);
+}
+function drawHeroMap(p) {
+  const svg = $("hm-svg");
+  svg.classList.add("swap");
+  setTimeout(() => {
+    const flags = [p.small_business && "small business", p.woman_owned && "woman-owned", p.veteran_owned && "veteran-owned"].filter(Boolean);
+    const dept = (x) => String(x).replace(/^Department of /, "Dept. of ");
+    setHm(0, "Department", dept(p.agency), "", `Department: ${p.agency}`);
+    setHm(1, "Sub-agency", dept(p.subagency), "", `Sub-agency: ${p.subagency}`);
+    setHm(2, "Office", p.office, "", `Contracting office: ${p.office}`);
+    setHm(3, "Prime award", p.prime, p.piid, `Prime award ${p.piid} to ${p.prime}, ${money(p.obligated)} obligated`);
+    setHm(4, "Subaward", `FY${p.fy} · ${money(p.amount)}`, "", `Subaward ${p.number}: ${money(p.amount)}, FY${p.fy}`);
+    setHm(5, `Subcontractor · ${p.home.join(", ")}`, p.sub, "", `Subcontractor: ${p.sub}, based in ${p.home.join(", ")}${flags.length ? " (" + flags.join(", ") + ")" : ""}`);
+    $("hm-title").textContent = `Contract path: ${p.agency} to ${p.sub}`;
+    svg.classList.remove("swap");
+    const draw = $("hm-draw");
+    draw.classList.remove("run");
+    void draw.getBoundingClientRect();
+    draw.classList.add("run");
+  }, reduced() ? 0 : 180);
+}
+// One step of the path, highlighted in the list, the hero map and (if open) the graph.
+function highlight(i, from) {
+  const same = hmNodes[i].classList.contains("hi");
+  hmNodes.forEach((g, j) => g.classList.toggle("hi", !same && j === i));
+  [...$("hm-edges").children].forEach((e, j) => e.classList.toggle("hi", !same && j === i - 1));
+  for (const b of $("chain").querySelectorAll("button.node")) b.classList.toggle("hi", !same && Number(b.dataset.i) === i);
+  if (from === "map" && !same) $("chain").querySelector(`button.node[data-i="${i}"]`)?.focus({ preventScroll: true });
+  if (!same && lastGraph && graphKey === currentKey && $("graph-box").open) view.select(lastGraph.pathIds[i]);
+}
+// If the hero map is off screen when the answer changes, offer a one-tap way back to it.
+let mapVisible = true, toastTimer = 0;
+new IntersectionObserver(([e]) => { mapVisible = e.intersectionRatio > 0.35; if (mapVisible) $("map-toast").hidden = true; }, { threshold: [0, 0.35, 1] })
+  .observe($("hero-map"));
+$("map-toast").addEventListener("click", () => {
+  $("map-toast").hidden = true;
+  $("hero-map").scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "center" });
+});
+function nudgeToMap() {
+  if (mapVisible) return;
+  $("map-toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $("map-toast").hidden = true; }, 6000);
+}
+
 // ---------------- the question and its path ----------------
-function showPath(key) {
+function showPath(key, { user = false } = {}) {
   currentKey = key;
   const p = path(db, key);
   const flags = [p.woman_owned && "woman-owned", p.veteran_owned && "veteran-owned", p.small_business && "small business"].filter(Boolean);
@@ -77,19 +169,28 @@ function showPath(key) {
   ];
   const edges = ["PART_OF", "PART_OF", "AWARDED_BY", "HAS_SUBAWARD", "SUBAWARDED_TO"];
   $("chain").innerHTML = steps.map(([label, kind, name, sub], i) =>
-    `<li class="node${i === steps.length - 1 ? " focal" : ""}"><span class="kind"><i class="k-${label}"></i>${kind}</span>` +
-    `<span class="name">${esc(name)}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ""}</li>` +
-    (i < edges.length ? `<li class="edge" aria-hidden="true"><span>${edges[i]}</span></li>` : "")).join("");
+    `<li><button type="button" class="node${i === steps.length - 1 ? " focal" : ""}" data-i="${i}" title="Highlight this step in the map">` +
+    `<span class="kind"><i class="k-${label}"></i>${kind}</span><span class="name">${esc(name)}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ""}</button></li>` +
+    (i < edges.length ? `<li class="edge" aria-hidden="true">${edges[i]}</li>` : "")).join("");
   $("proof").innerHTML = `${p.hops} relationships in the graph. Check the prime award on ` +
     `<a href="${esc(p.url)}" target="_blank" rel="noopener">USAspending.gov</a>.`;
   $("cypher").textContent = PARTNERS.trim() + "\n\n// then, for the chosen answer:\n" + PATH.trim();
+  drawHeroMap(p);
+  hmNodes.forEach((g) => g.classList.remove("hi"));
+  [...$("hm-edges").children].forEach((e) => e.classList.remove("hi"));
+  if (user) nudgeToMap();
   if ($("graph-box").open && !$("panel-explore").hidden) showGraph(key);
 }
+$("chain").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button.node");
+  if (b) highlight(Number(b.dataset.i), "list");
+});
 
 function ask() {
   const t0 = performance.now();
   const rows = partners(db, $("state").value, $("agency").value);
   const ms = performance.now() - t0;
+  $("hs-q").textContent = ms.toFixed(0);
   if (!rows.length) {
     $("answers").innerHTML = '<li class="empty">No subcontracts to firms in that state on that department\'s awards.</li>';
     $("chain").innerHTML = '<li class="empty">No path to show.</li>';
@@ -104,12 +205,11 @@ function ask() {
   }
   $("status").textContent = $("status").dataset.base + ` · last query ${ms.toFixed(0)} ms, ${rows.length} answers`;
 }
-
 $("answers").addEventListener("click", (ev) => {
   const b = ev.target.closest("button[data-key]");
   if (!b) return;
   for (const x of $("answers").querySelectorAll("button")) x.setAttribute("aria-pressed", String(x === b));
-  showPath(b.dataset.key);
+  showPath(b.dataset.key, { user: true });
 });
 $("state").addEventListener("change", ask);
 $("agency").addEventListener("change", ask);
@@ -131,7 +231,13 @@ const view = createGraphView($("gv-stage"), {
 });
 $("gv-in").addEventListener("click", () => view.zoom(1.3));
 $("gv-out").addEventListener("click", () => view.zoom(1 / 1.3));
-$("gv-fit").addEventListener("click", () => view.fit());
+$("gv-focus").addEventListener("click", () => view.focusPath());
+$("gv-fit").addEventListener("click", () => view.fitAll());
+let lastW = 0;
+addEventListener("resize", () => {
+  const w = $("gv-stage").clientWidth;
+  if (lastGraph && w && Math.abs(w - lastW) > 80) { lastW = w; view.relayout(); }
+});
 
 function summary(n) {
   const p = n.props;
@@ -156,10 +262,10 @@ function showSide(n) {
     else if (typeof v === "boolean") val = v ? "yes" : "no";
     return `<dt>${esc(k)}</dt><dd>${val}</dd>`;
   }).join("");
-  const done = expanded.has(n.id);
+  const done = expanded.has(n.id), deg = view.degreeShown(n.id);
   $("side").innerHTML = `<span class="kind"><i class="k-${n.label}"></i>${KIND[n.label]} &middot; :${n.label}</span>` +
     `<h4>${esc(caption(n))}</h4><dl class="props">${rows}</dl>` +
-    `<p class="note">${view.degreeShown(n.id)} relationship${view.degreeShown(n.id) === 1 ? "" : "s"} drawn for this node.</p>` +
+    `<p class="note">${deg} relationship${deg === 1 ? "" : "s"} drawn for this node.</p>` +
     `<button type="button" class="btn btn-gold" id="gv-expand-btn"${done ? " disabled" : ""}>${done ? "Neighbours expanded" : "Expand neighbours"}</button>` +
     `<p class="note" id="gv-expand-note"></p>`;
   $("gv-expand-btn").addEventListener("click", () => doExpand(n));
@@ -173,17 +279,16 @@ function doExpand(n) {
   const { added, skipped } = view.add([...r.nodes.values()], [...r.rels.values()], n.id);
   $("gv-expand").textContent = `${r.cypher}\n\n// $key = "${n.props.key}"\n// ${r.rows} rows in ${r.ms.toFixed(1)} ms · ${added} new nodes`;
   updateMeta();
-  if (skipped) showCap(`Showing ${MAX_NODES} nodes; ${skipped} more neighbour${skipped === 1 ? "" : "s"} were left out to keep the view readable.`);
+  if (skipped) showCap(`Showing ${MAX_NODES} nodes; ${skipped} more neighbour${skipped === 1 ? " was" : "s were"} left out to keep the view readable.`);
   view.select(n.id);
   const note = $("gv-expand-note");
   if (note) {
     note.textContent = `Live Cypher: ${r.rows} rows in ${r.ms.toFixed(1)} ms, ${added} new node${added === 1 ? "" : "s"} (${before} → ${view.size}).` +
-      (r.capped ? ` The query stopped at its LIMIT, so this node has more neighbours.` : "");
+      (r.capped ? " The query stopped at its LIMIT, so this node has more neighbours." : "");
     note.className = "note" + (r.capped ? " warn" : "");
   }
 }
 
-let lastGraph = null;
 function showCap(text) { $("gv-cap").textContent = text; $("gv-cap").hidden = !text; }
 function updateMeta() {
   if (!lastGraph) return;
@@ -191,11 +296,11 @@ function updateMeta() {
     `drawing <b>${view.size} nodes</b> and <b>${view.relCount} relationships</b>` + (expanded.size ? ` after ${expanded.size} expand${expanded.size === 1 ? "" : "s"}` : "");
   $("gv-sum").textContent = `${view.size} nodes · ${lastGraph.ms.toFixed(0)} ms`;
 }
-
 function showGraph(key) {
   graphKey = key;
   const g = graph(db, key);
   lastGraph = g;
+  lastW = $("gv-stage").clientWidth;
   expanded.clear();
   const { skipped } = view.reset([...g.nodes.values()], [...g.rels.values()], g.pathIds);
   showCap(skipped ? `Showing ${MAX_NODES} nodes; ${skipped} more were left out to keep the view readable.` : "");
@@ -204,11 +309,12 @@ function showGraph(key) {
   updateMeta();
   showSide(null);
 }
-
 $("graph-box").addEventListener("toggle", () => {
   if ($("graph-box").open && currentKey && graphKey !== currentKey) showGraph(currentKey);
 });
-if (matchMedia("(min-width: 940px)").matches) $("graph-box").open = true;
+if (matchMedia("(min-width: 1024px)").matches) $("graph-box").open = true;
+
+showTab(location.hash.slice(1));
 
 // ---------------- start ----------------
 try {

@@ -24,11 +24,14 @@
 </svg>
 
 <header class="top">
-  <div class="wrap">
-    <a class="brand" href="#explore" data-goto="explore" aria-label="Teaming Map, Explore">
-      <span class="tile sq-clip"><img src="img/justgreen-mark.svg" alt="" width="38" height="38"></span>
-      <b>Teaming<span>Map</span></b>
-    </a>
+  <div class="wrap top-row">
+    <div class="brand">
+      <a class="brand-link" href="#explore" data-goto="explore" aria-label="Teaming Map, Explore">
+        <span class="tile sq-clip"><img src="img/justgreen-mark.svg" alt="" width="44" height="44"></span>
+        <span class="brand-name">Teaming<span>Map</span></span>
+      </a>
+      <span class="brand-by">built by <a href="https://justgreentechnology.com" target="_blank" rel="noopener">JustGreen Technology</a></span>
+    </div>
     <div class="tabs" role="tablist" aria-label="Sections">
       <span class="tab-ink" aria-hidden="true"></span>
       <button class="tab" role="tab" id="tab-explore" aria-controls="panel-explore" aria-selected="true">Explore</button>
@@ -40,119 +43,125 @@
 </header>
 
 <section class="hero" aria-labelledby="wordmark">
-  <div class="wrap">
-    <div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
       <div class="mark-row">
-        <span class="tile sq-clip"><img src="img/justgreen-mark.svg" alt="JustGreen Technology mark" width="92" height="92"></span>
+        <span class="tile tile-lg sq-clip"><img src="img/justgreen-mark.svg" alt="JustGreen Technology mark" width="112" height="112"></span>
         <div>
-          <p class="by">by JustGreen Technology</p>
           <h1 class="wordmark" id="wordmark">Teaming<span>Map</span></h1>
+          <p class="by">built by <a href="https://justgreentechnology.com" target="_blank" rel="noopener">JustGreen Technology</a></p>
         </div>
       </div>
       <p class="tagline">Find who buys what you sell, who wins it, and which primes sub to firms like yours &mdash; with the contract path that proves it.</p>
-      <p class="lede">Public USAspending.gov records for five Upper Midwest states, loaded into a Relate graph that runs inside this tab
+      <p class="lede">Public USAspending.gov records for five Upper Midwest states, in a Relate graph that runs inside this tab
         (WebAssembly). Pick a state, click an answer, and walk the real records behind it. No server, no account, no key.</p>
       <div class="ctas">
-        <a class="btn btn-gold" href="#explore" data-goto="explore">Explore the graph
+        <a class="btn btn-gold" href="#explore" data-goto="explore" data-target="ask-box">Explore the graph
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a class="btn btn-ghost" href="#plan" data-goto="plan">Read the plan</a>
+        <a class="btn btn-ghost" href="#plan" data-goto="plan" data-target="panel-plan">Read the plan</a>
       </div>
     </div>
 
-    <div class="hero-art" aria-hidden="true">
-      <svg viewBox="0 0 470 380" xmlns="http://www.w3.org/2000/svg">
-        <g class="ha-faint">
-          <line x1="70" y1="70" x2="20" y2="160"/><line x1="210" y1="44" x2="290" y2="8"/><line x1="350" y1="104" x2="450" y2="60"/>
-          <line x1="350" y1="104" x2="440" y2="170"/><line x1="240" y1="200" x2="160" y2="170"/><line x1="240" y1="200" x2="330" y2="240"/>
-          <line x1="120" y1="282" x2="40" y2="250"/><line x1="120" y1="282" x2="60" y2="350"/><line x1="320" y1="330" x2="430" y2="300"/>
-          <line x1="320" y1="330" x2="440" y2="368"/><line x1="160" y1="170" x2="70" y2="70"/>
+    <figure class="hero-map" id="hero-map">
+      <figcaption><span class="live-dot" aria-hidden="true"></span>Live: the path behind the selected answer</figcaption>
+      <svg viewBox="0 0 480 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hm-title" id="hm-svg">
+        <title id="hm-title">Contract path of the selected answer</title>
+        <g class="ha-faint" aria-hidden="true">
+          <line x1="64" y1="70" x2="16" y2="170"/><line x1="236" y1="44" x2="320" y2="10"/><line x1="404" y1="104" x2="468" y2="56"/>
+          <line x1="404" y1="104" x2="462" y2="180"/><line x1="292" y1="206" x2="196" y2="176"/><line x1="292" y1="206" x2="388" y2="262"/>
+          <line x1="118" y1="286" x2="30" y2="246"/><line x1="118" y1="286" x2="56" y2="380"/><line x1="338" y1="350" x2="456" y2="316"/>
+          <line x1="196" y1="176" x2="64" y2="70"/>
+          <circle cx="16" cy="170" r="5"/><circle cx="320" cy="10" r="5"/><circle cx="468" cy="56" r="5"/><circle cx="462" cy="180" r="6"/>
+          <circle cx="196" cy="176" r="6"/><circle cx="388" cy="262" r="5"/><circle cx="30" cy="246" r="5"/><circle cx="56" cy="380" r="4"/>
+          <circle cx="456" cy="316" r="5"/>
         </g>
-        <g class="ha-dot">
-          <circle cx="20" cy="160" r="5"/><circle cx="290" cy="8" r="5"/><circle cx="450" cy="60" r="5"/><circle cx="440" cy="170" r="6"/>
-          <circle cx="160" cy="170" r="6"/><circle cx="330" cy="240" r="5"/><circle cx="40" cy="250" r="5"/><circle cx="60" cy="350" r="4"/>
-          <circle cx="430" cy="300" r="5"/><circle cx="440" cy="368" r="4"/>
+        <g id="hm-edges">
+          <line class="ha-edge" x1="64" y1="70" x2="236" y2="44"/><line class="ha-edge" x1="236" y1="44" x2="404" y2="104"/>
+          <line class="ha-edge" x1="404" y1="104" x2="292" y2="206"/><line class="ha-edge" x1="292" y1="206" x2="118" y2="286"/>
+          <line class="ha-edge" x1="118" y1="286" x2="338" y2="350"/>
         </g>
-        <polyline class="ha-edge" points="70,70 210,44 350,104 240,200 120,282 320,330"/>
-        <polyline class="ha-path" pathLength="1000" points="70,70 210,44 350,104 240,200 120,282 320,330"/>
-        <g>
-          <circle class="ha-node" cx="70" cy="70" r="13"/><circle class="ha-node" cx="210" cy="44" r="12"/><circle class="ha-node" cx="350" cy="104" r="12"/>
-          <circle class="ha-node" cx="240" cy="200" r="12"/><circle class="ha-node" cx="120" cy="282" r="10"/>
-          <circle class="ha-gold ha-pulse" cx="320" cy="330" r="15"/>
+        <g id="hm-draw">
+          <line class="ha-path" pathLength="1" x1="64" y1="70" x2="236" y2="44"/><line class="ha-path" pathLength="1" x1="236" y1="44" x2="404" y2="104"/>
+          <line class="ha-path" pathLength="1" x1="404" y1="104" x2="292" y2="206"/><line class="ha-path" pathLength="1" x1="292" y1="206" x2="118" y2="286"/>
+          <line class="ha-path" pathLength="1" x1="118" y1="286" x2="338" y2="350"/>
         </g>
-        <text class="ha-kind" x="70" y="104" text-anchor="middle">DEPARTMENT</text><text class="ha-lab" x="70" y="119" text-anchor="middle">Defense</text>
-        <text class="ha-kind" x="210" y="20" text-anchor="middle">SUB-AGENCY</text><text class="ha-lab" x="210" y="80" text-anchor="middle">Army</text>
-        <text class="ha-kind" x="388" y="138" text-anchor="middle">OFFICE</text><text class="ha-lab" x="388" y="153" text-anchor="middle">Huntsville</text>
-        <text class="ha-kind" x="280" y="182" text-anchor="start">PRIME AWARD</text><text class="ha-lab" x="280" y="197" text-anchor="start">Weston Solutions</text>
-        <text class="ha-kind" x="120" y="316" text-anchor="middle">SUBAWARD</text><text class="ha-lab" x="120" y="331" text-anchor="middle">FY2024</text>
-        <text class="ha-kind" x="320" y="366" text-anchor="middle">SUBCONTRACTOR</text><text class="ha-lab" x="344" y="320" text-anchor="start">MN firm</text>
+        <g id="hm-nodes"></g>
       </svg>
-    </div>
+    </figure>
 
     <div class="stats" role="list">
       <div class="stat" role="listitem"><div class="big gold">20/20 <span class="vs">vs</span> <span class="lo">4/20</span></div>
-        <p>graph answers right on 20 real questions, against keyword search over the same rows</p></div>
-      <div class="stat" role="listitem"><div class="big">18/20 <span class="vs">vs</span> <span class="lo">3/20</span></div>
-        <p>with every question reworded first, so the router can't lean on the wording it was built from</p></div>
+        <p>questions answered right: graph vs keyword search. <a href="#plan" data-goto="plan" data-target="p-proof">How we tested</a></p></div>
       <div class="stat" role="listitem"><div class="big"><span id="hs-nodes">5,594</span></div>
-        <p>nodes and <span id="hs-rels">10,000</span> relationships, loaded into Relate in this tab<span id="hs-ms"></span></p></div>
+        <p>nodes and <span id="hs-rels">10,000</span> relationships loaded into Relate in this tab<span id="hs-ms"></span></p></div>
+      <div class="stat" role="listitem"><div class="big"><span id="hs-q">&ndash;</span><span class="unit">ms</span></div>
+        <p>for the question below, answered by Cypher in your browser</p></div>
       <div class="stat" role="listitem"><div class="big">0</div>
         <p>servers, keys or installs. Every answer comes with the records that prove it</p></div>
     </div>
   </div>
 </section>
 
+<button type="button" class="map-toast" id="map-toast" hidden>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  Path map updated</button>
+
 <main id="panels" tabindex="-1">
   <div class="wrap">
 
   <!-- ========================= EXPLORE ========================= -->
   <section class="panel" id="panel-explore" role="tabpanel" aria-labelledby="tab-explore" tabindex="-1">
-    <div class="panel-head">
-      <h2><span class="bar" aria-hidden="true"></span>Which primes already sub to firms near you?</h2>
-      <p class="status" id="status" role="status"><span class="loader" aria-hidden="true"></span>Loading Relate (WASM) and the graph slice&hellip;</p>
-    </div>
-
-    <form class="ask" id="ask" aria-label="Question">
-      <label class="f">Subcontractors based in
-        <select id="state" disabled>
-          <option value="SD">South Dakota</option><option value="MN" selected>Minnesota</option>
-          <option value="IA">Iowa</option><option value="NE">Nebraska</option><option value="ND">North Dakota</option>
-        </select>
-      </label>
-      <label class="f">On awards from
-        <select id="agency" disabled><option value="">Any department</option></select>
-      </label>
-    </form>
-
-    <div class="layout">
-      <section class="card" aria-labelledby="answers-h">
-        <h3 id="answers-h">Primes &rarr; local subcontractors</h3>
-        <ol class="answers" id="answers"><li class="empty">Waiting for the graph&hellip;</li></ol>
-      </section>
-      <section class="card" aria-labelledby="path-h">
-        <h3 id="path-h">Contract path (the proof)</h3>
-        <ol class="chain" id="chain"><li class="empty">Pick an answer to see its path.</li></ol>
-        <p class="proof" id="proof"></p>
-        <details class="cy">
-          <summary>Cypher this page ran in Relate</summary>
-          <pre id="cypher"></pre>
-        </details>
-      </section>
-    </div>
+    <details class="fold" id="ask-box" open>
+      <summary>
+        <h2><span class="bar" aria-hidden="true"></span>Which primes already sub to firms near you?</h2>
+        <span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+      </summary>
+      <div class="fold-body">
+        <p class="status" id="status" role="status"><span class="loader" aria-hidden="true"></span>Loading Relate (WASM) and the graph slice&hellip;</p>
+        <form class="ask" id="ask" aria-label="Question">
+          <label class="f">Subcontractors based in
+            <select id="state" disabled>
+              <option value="SD">South Dakota</option><option value="MN" selected>Minnesota</option>
+              <option value="IA">Iowa</option><option value="NE">Nebraska</option><option value="ND">North Dakota</option>
+            </select>
+          </label>
+          <label class="f">On awards from
+            <select id="agency" disabled><option value="">Any department</option></select>
+          </label>
+        </form>
+        <div class="layout">
+          <section class="card" aria-labelledby="answers-h">
+            <h3 id="answers-h">Primes &rarr; local subcontractors</h3>
+            <ol class="answers" id="answers"><li class="empty">Waiting for the graph&hellip;</li></ol>
+          </section>
+          <section class="card" aria-labelledby="path-h">
+            <h3 id="path-h">Contract path (the proof)</h3>
+            <ol class="chain" id="chain"><li class="empty">Pick an answer to see its path.</li></ol>
+            <p class="proof" id="proof"></p>
+            <details class="cy">
+              <summary>Cypher this page ran in Relate</summary>
+              <pre id="cypher"></pre>
+            </details>
+          </section>
+        </div>
+      </div>
+    </details>
 
     <details class="card graph-box" id="graph-box">
-      <summary><span class="chev" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
-        Show the graph of this answer <small id="gv-sum"></small></summary>
+      <summary><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+        <span class="gb-title">Show the graph of this answer</span> <small id="gv-sum"></small></summary>
       <div class="gv-grid">
-        <div>
+        <div class="gv-main">
           <div class="gv-stage" id="gv-stage">
             <div class="gv-tools">
-              <button type="button" id="gv-in" aria-label="Zoom in">+</button>
-              <button type="button" id="gv-out" aria-label="Zoom out">&minus;</button>
-              <button type="button" id="gv-fit" aria-label="Fit graph to view"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+              <button type="button" id="gv-in" aria-label="Zoom in" title="Zoom in">+</button>
+              <button type="button" id="gv-out" aria-label="Zoom out" title="Zoom out">&minus;</button>
+              <button type="button" id="gv-focus" aria-label="Focus on the answer's path" title="Focus on the path"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+              <button type="button" id="gv-fit" aria-label="Fit the whole graph" title="Fit all"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
             </div>
             <div class="gv-tip" id="gv-tip" hidden></div>
           </div>
-          <p class="gv-hint">Drag nodes &middot; scroll or pinch to zoom &middot; drag the background to pan &middot; click a node for details, double-click (or press E) to expand</p>
+          <p class="gv-hint">Drag nodes &middot; scroll or pinch to zoom &middot; drag the background to pan &middot; click a node for details, double-click (or press E) to expand &middot; the target button refocuses the path, the corners button fits everything</p>
           <ul class="legend" aria-label="Legend">
             <li><i class="k-Agency"></i>Department</li><li><i class="k-SubAgency"></i>Sub-agency</li><li><i class="k-Office"></i>Office</li>
             <li><i class="k-Award"></i>Prime award</li><li><i class="k-Subaward"></i>Subaward</li><li><i class="k-Recipient"></i>Firm</li>
@@ -174,58 +183,83 @@
 
   <!-- ========================= THE PLAN ========================= -->
   <section class="panel plan" id="panel-plan" role="tabpanel" aria-labelledby="tab-plan" tabindex="-1" hidden>
-    <section aria-labelledby="p-why">
-      <h2 id="p-why"><span class="bar" aria-hidden="true"></span>How it works</h2>
-      <p class="intro">What we built for the Relate hackathon, how a question becomes an answer you can check, and how we tested it.</p>
-      <div class="two">
+    <div class="plan-top">
+      <div>
+        <h2 id="p-why"><span class="bar" aria-hidden="true"></span>The plan</h2>
+        <p class="intro">What we built for the Relate by Neo4j Hackathon, who it is for, how it works, and how we tested it.</p>
+        <nav class="toc" aria-label="On this page">
+          <a href="#plan" data-goto="plan" data-target="p-problem">Problem</a><a href="#plan" data-goto="plan" data-target="p-pipe">How it works</a>
+          <a href="#plan" data-goto="plan" data-target="p-graph">The graph</a><a href="#plan" data-goto="plan" data-target="p-proof">Proof</a>
+          <a href="#plan" data-goto="plan" data-target="p-judge">Judging</a><a href="#plan" data-goto="plan" data-target="p-time">Timeline</a>
+          <a href="#plan" data-goto="plan" data-target="p-terms">Terms</a>
+        </nav>
+      </div>
+      <aside class="card about" aria-labelledby="p-about">
+        <p class="eyebrow" id="p-about">About the builder</p>
+        <h3>Jonathan Fauth</h3>
+        <p>Founder of JustGreen Technology in Sioux Falls, South Dakota. B.S. in Computer Information Systems (Dakota State University).
+          About six years in healthcare supply-chain sourcing analytics, which is where the procurement questions behind Teaming Map
+          come from. Built Teaming Map solo for the Relate by Neo4j Hackathon.</p>
+        <div class="about-links">
+          <a class="btn btn-gold btn-sm" href="https://www.linkedin.com/in/jonathanfauth000/" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="btn btn-ghost btn-sm" href="https://justgreentechnology.com" target="_blank" rel="noopener">justgreentechnology.com</a>
+        </div>
+      </aside>
+    </div>
+
+    <section aria-labelledby="p-problem" class="psec">
+      <h2 id="p-problem"><span class="bar" aria-hidden="true"></span>Problem, user, answer</h2>
+      <div class="three">
         <div class="card">
           <h3><span class="n">1</span>The problem</h3>
-          <p>Small IT firms (5&ndash;50 people) want federal work but rarely win a prime contract first. The usual way in is
-            <span class="hl">teaming</span>: becoming a subcontractor to a larger &ldquo;prime&rdquo; that already holds the contract.</p>
-          <p>The data to find those primes is public on USAspending.gov, but it sits in separate tables (agencies, awards, subcontracts,
-            firms, places). A spreadsheet answers one hop at a time, so the useful question &mdash; <em>&ldquo;which primes on Army work
-            already sub to firms like mine, near me?&rdquo;</em> &mdash; takes hours by hand.</p>
+          <p>The usual way into federal work is <span class="hl">teaming</span>: becoming a subcontractor to a larger &ldquo;prime&rdquo;
+            that already holds the contract. The data to find those primes is public on USAspending.gov, but it sits in separate
+            tables (agencies, awards, subcontracts, firms, places). A spreadsheet answers one hop at a time, so
+            <em>&ldquo;which primes on Army work already sub to firms like mine, near me?&rdquo;</em> takes hours by hand.</p>
+        </div>
+        <div class="card" id="p-who">
+          <h3><span class="n">2</span>Who it's for</h3>
+          <p>Small IT firms (5&ndash;50 people) in South Dakota, Minnesota, Iowa, Nebraska and North Dakota that want federal work
+            but rarely win a prime contract first. They need to know which primes already sub to firms like them.</p>
         </div>
         <div class="card">
-          <h3><span class="n">2</span>Our answer</h3>
-          <p>Teaming Map loads that public data into <span class="hl">one graph file</span> where every agency, office, award, subaward,
-            firm and place is a node and the links between them are explicit. A question becomes a walk along those links.</p>
-          <p>Every answer comes back with the chain of real contract records behind it, so a user (or a judge) can check each step on
-            USAspending.gov instead of trusting the tool.</p>
+          <h3><span class="n">3</span>Our answer</h3>
+          <p>Teaming Map puts that data in one graph where agencies, offices, awards, subawards, firms and places are nodes and the
+            links between them are explicit. A question becomes a walk along those links, and every answer comes back with its
+            <span class="hl">contract path</span>, so anyone can check each step on USAspending.gov.
+            <a href="#explore" data-goto="explore" data-target="ask-box">Try it in Explore</a>.</p>
         </div>
       </div>
     </section>
 
-    <section aria-labelledby="p-pipe">
-      <h2 id="p-pipe"><span class="bar" aria-hidden="true"></span>The pipeline</h2>
+    <section aria-labelledby="p-pipe" class="psec">
+      <h2 id="p-pipe"><span class="bar" aria-hidden="true"></span>How it works</h2>
       <ol class="pipe">
         <li><span class="ico sq-clip"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg></span>
-          <div><span class="step">STEP 1</span><b>Download</b><p>USAspending public API. No key, about 11 minutes.</p></div></li>
+          <div><span class="step">Step 1</span><b>Download</b><p>USAspending public API. No key, about 11 minutes.</p></div></li>
         <li><span class="ico sq-clip"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="10" cy="18" r="2.5"/><path d="M8.4 6.4l7.2 1.2M7 8.3l2.2 7.4M16.4 10l-4.8 6"/></svg></span>
-          <div><span class="step">STEP 2</span><b>Build the graph</b><p>Import plus count checks into one file, <code>store/teaming.rl</code>.</p></div></li>
+          <div><span class="step">Step 2</span><b>Build the graph</b><p>Import plus count checks into one file, <code>store/teaming.rl</code>.</p></div></li>
         <li><span class="ico sq-clip"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/></svg></span>
-          <div><span class="step">STEP 3</span><b>Ask</b><p>20 question shapes map onto 13 Cypher templates.</p></div></li>
+          <div><span class="step">Step 3</span><b>Ask</b><p>20 question shapes map onto 13 Cypher templates. An optional free local model (Ollama, off by default) routes plain English to a template.</p></div></li>
         <li><span class="ico sq-clip"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v6h6M5 10l6 6 4-4 4 4"/><circle cx="19" cy="18" r="2"/></svg></span>
-          <div><span class="step">STEP 4</span><b>Answer + path</b><p>CLI, Claude Code over MCP, and this browser view on WebAssembly.</p></div></li>
+          <div><span class="step">Step 4</span><b>Answer + path</b><p>From the CLI, from Claude Code over MCP, or in this page.</p></div></li>
         <li><span class="ico sq-clip"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
-          <div><span class="step">STEP 5</span><b>Verify</b><p>All 20 test questions re-checked against the live API.</p></div></li>
+          <div><span class="step">Step 5</span><b>Verify</b><p>Every test answer re-checked against the live API (<a href="#plan" data-goto="plan" data-target="p-proof">results</a>).</p></div></li>
       </ol>
-      <p class="aside-note">Optional: a free local model (Ollama, qwen2.5:7b) turns a plain-English question into one of the 13 templates.
-        It is off by default; the graph still produces the answer and the path.</p>
     </section>
 
-    <section aria-labelledby="p-graph">
+    <section aria-labelledby="p-graph" class="psec">
       <h2 id="p-graph"><span class="bar" aria-hidden="true"></span>What's in the graph</h2>
-      <div class="two" style="margin-top:18px">
+      <div class="two">
         <div class="card">
           <table class="facts">
             <tr><th scope="row">Scope</th><td>Prime contracts and their reported subcontracts, FY2024&ndash;FY2026</td></tr>
-            <tr><th scope="row">Where</th><td>Work in SD, MN, IA, NE and ND, plus any sub won by a firm based there</td></tr>
+            <tr><th scope="row">Where</th><td>Work in the five states, plus any sub won by a firm based there</td></tr>
             <tr><th scope="row">What</th><td>IT, engineering, consulting and facilities-support NAICS codes</td></tr>
-            <tr><th scope="row">Size</th><td>11,429 nodes &middot; 35,932 links &middot; 4,929 awards &middot; 3,554 subawards &middot; 1,385 firms &middot; one 16.3 MB file
-              (this page loads the prime&rarr;sub slice: 5,594 nodes, 10,000 links)</td></tr>
+            <tr><th scope="row">Size</th><td>11,429 nodes &middot; 35,932 links &middot; 4,929 awards &middot; 3,554 subawards &middot; 1,385 firms, in one 16.3 MB file.
+              This page loads only the prime&rarr;sub slice (counted live in the header).</td></tr>
             <tr><th scope="row">Firms like mine</th><td>Profiles each firm at query time (work types, award count and size, agencies), ranks lookalikes
-              by cosine similarity, then follows the links to primes already subbing to them: teaming targets, in one Cypher query</td></tr>
+              by cosine similarity, then follows the links to primes already subbing to them, in one Cypher query</td></tr>
           </table>
         </div>
         <div class="card schema">
@@ -249,57 +283,56 @@
             <rect x="182" y="255" width="152" height="40" rx="14" fill="#f3f8f5"/><text class="sc-name" x="258" y="280" text-anchor="middle">Recipient (firm)</text>
             <rect x="10" y="255" width="120" height="40" rx="14" fill="#ff7a6e"/><text class="sc-name" x="70" y="280" text-anchor="middle">Place</text>
           </svg>
-          <p class="aside-note">Key idea: a firm is <span class="hl">one node</span> whether it is a prime, a sub or both. That is what links
+          <p class="aside-note">A firm is <span class="hl">one node</span> whether it is a prime, a sub or both. That is what links
             &ldquo;who wins&rdquo; to &ldquo;who subs to whom&rdquo;.</p>
         </div>
       </div>
     </section>
 
-    <section aria-labelledby="p-proof" id="p-proof-sec">
+    <section aria-labelledby="p-proof" class="psec">
       <h2 id="p-proof"><span class="bar" aria-hidden="true"></span>How we prove it works</h2>
-      <div class="two" style="margin-top:18px">
+      <div class="two">
         <div class="card bars">
           <div class="bar-row">
             <div class="lbl"><span>20 real questions</span><span>answers right</span></div>
             <div class="track"><span class="g" style="width:100%">Graph 20/20</span></div>
-            <div class="track"><span class="k" style="width:22%">Keyword 4/20</span></div>
-            <p class="ev">Keyword search (BM25) over the same rows as a flat table.</p>
+            <div class="track"><span class="k" style="width:24%">Keyword 4/20</span></div>
           </div>
           <div class="bar-row">
             <div class="lbl"><span>Same 20, reworded</span><span>answers right</span></div>
             <div class="track"><span class="g" style="width:90%">Graph 18/20</span></div>
-            <div class="track"><span class="k" style="width:22%">Keyword 3/20</span></div>
-            <p class="ev">Our router was written from those questions, so we reworded all 20 first.</p>
+            <div class="track"><span class="k" style="width:24%">Keyword 3/20</span></div>
           </div>
           <div class="bar-row">
             <div class="lbl"><span>Multi-hop only</span><span>2-hop &middot; 3+ hop</span></div>
             <div class="track"><span class="g" style="width:100%">Graph 8/8 &middot; 6/6</span></div>
-            <div class="track"><span class="k" style="width:30%">Keyword 0/8 &middot; 1/6</span></div>
+            <div class="track"><span class="k" style="width:32%">Keyword 0/8 &middot; 1/6</span></div>
           </div>
         </div>
         <div class="card">
           <ul class="proof-list">
             <li><b>Test set</b><span>20 real questions: 6 one-hop, 8 two-hop, 6 three-plus-hop.</span></li>
             <li><b>Truth</b><span>Each expected answer re-checked against the live USAspending API by a script anyone can run (<code>eval/verify.py</code>).</span></li>
-            <li><b>Baseline</b><span>Keyword search (BM25) over the same rows as a flat table. It is faster (1.5 ms vs 56 ms) but cannot link primes to subs.</span></li>
+            <li><b>Baseline</b><span>Keyword search (BM25) over the same rows as a flat table. Faster (1.5 ms vs 56 ms), but it cannot link primes to subs.</span></li>
+            <li><b>Fairness</b><span>Our router was written from those questions, so we reworded all 20 and ran them again (second bar).</span></li>
             <li><b>Agent guide</b><span>Fresh Claude Code over MCP, 6 questions, with vs without <code>docs/AGENT_GUIDE.md</code>: 5/6 both, but 15 vs 33 turns and $0.95 vs $1.68 (one run each, so rough).</span></li>
           </ul>
         </div>
       </div>
     </section>
 
-    <section aria-labelledby="p-judge">
+    <section aria-labelledby="p-judge" class="psec">
       <h2 id="p-judge"><span class="bar" aria-hidden="true"></span>Judging criteria (100 points)</h2>
-      <div class="card bars" style="margin-top:18px">
+      <div class="card bars">
         <div class="bar-row"><div class="lbl"><span>Relate graph</span><span>30 pts</span></div><div class="track"><span class="c" style="width:100%">30</span></div><p class="ev">Multi-hop paths, a single-file store, MCP.</p></div>
-        <div class="bar-row"><div class="lbl"><span>Works fully</span><span>25 pts</span></div><div class="track"><span class="c" style="width:83.3%">25</span></div><p class="ev">CLI, plain-English mode, this browser view.</p></div>
-        <div class="bar-row"><div class="lbl"><span>Useful</span><span>20 pts</span></div><div class="track"><span class="c" style="width:66.7%">20</span></div><p class="ev">A named user: a small firm looking for teaming partners.</p></div>
+        <div class="bar-row"><div class="lbl"><span>Works fully</span><span>25 pts</span></div><div class="track"><span class="c" style="width:83.3%">25</span></div><p class="ev">CLI, plain-English mode, and this page (<a href="#explore" data-goto="explore" data-target="ask-box">Explore</a>).</p></div>
+        <div class="bar-row"><div class="lbl"><span>Useful</span><span>20 pts</span></div><div class="track"><span class="c" style="width:66.7%">20</span></div><p class="ev">A named user (<a href="#plan" data-goto="plan" data-target="p-who">who it's for</a>).</p></div>
         <div class="bar-row"><div class="lbl"><span>Docs and rerun</span><span>15 pts</span></div><div class="track"><span class="c" style="width:50%">15</span></div><p class="ev">Required README; a fresh clone runs in 1&ndash;3 minutes.</p></div>
         <div class="bar-row"><div class="lbl"><span>Creative</span><span>10 pts</span></div><div class="track"><span class="c" style="width:33.3%">10</span></div><p class="ev">Federal contracting, as a graph you can walk.</p></div>
       </div>
     </section>
 
-    <section aria-labelledby="p-time">
+    <section aria-labelledby="p-time" class="psec">
       <h2 id="p-time"><span class="bar" aria-hidden="true"></span>Timeline</h2>
       <ol class="timeline">
         <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#3e9a6b"/><path d="M6 10l3 3 5-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><b>Dec 1&ndash;2</b><span>Built</span></li>
@@ -312,17 +345,17 @@
       </ol>
     </section>
 
-    <section aria-labelledby="p-terms">
+    <section aria-labelledby="p-terms" class="psec">
       <h2 id="p-terms"><span class="bar" aria-hidden="true"></span>Terms</h2>
       <dl class="terms">
         <div><dt>Prime</dt><dd>The company that holds the government contract.</dd></div>
         <div><dt>Subaward</dt><dd>Work a prime passes to another firm (the &ldquo;sub&rdquo;).</dd></div>
-        <div><dt>Relate</dt><dd>Neo4j's new embedded graph database; the whole graph is one file, no server.</dd></div>
+        <div><dt>Contract path</dt><dd>The chain of records, department to subcontractor, behind one answer.</dd></div>
+        <div><dt>Relate</dt><dd>Neo4j's new embedded graph database; no server.</dd></div>
         <div><dt>Cypher</dt><dd>The query language for walking the graph.</dd></div>
         <div><dt>MCP</dt><dd>A standard that lets AI assistants (here Claude Code) query a tool; ours is read-only.</dd></div>
-        <div><dt>WebAssembly</dt><dd>Runs the database inside a web page, so nobody needs to install anything.</dd></div>
+        <div><dt>WebAssembly</dt><dd>Runs the database inside a web page, so nobody installs anything.</dd></div>
         <div><dt>Agent guide</dt><dd>A one-page &ldquo;what the data means&rdquo; file shipped next to the graph, for AI agents.</dd></div>
-        <div><dt>Contract path</dt><dd>The chain of records from department to subcontractor that backs an answer.</dd></div>
       </dl>
     </section>
   </section>
@@ -333,7 +366,7 @@
   <div class="wrap">
     <p>Data: USAspending.gov (public), FY2024&ndash;FY2026, exported from <code>store/teaming.rl</code> by <code>web/export_slice.py</code>.
       Engine: Relate 1.5.0 WebAssembly build (<code>@relate/relate-wasm</code>, Apache-2.0), vendored in <code>web/vendor/</code>.
-      Graph drawing: our own SVG force layout, no library.</p>
+      Graph drawing: our own layered SVG layout, no library.</p>
     <p>Built by JustGreen Technology. Relate is a product of Neo4j, Inc.; this project is not endorsed by Neo4j.
       Source, CLI and MCP server: <a href="https://github.com/jdog21232-tech/relate-teaming-map">github.com/jdog21232-tech/relate-teaming-map</a>.</p>
   </div>

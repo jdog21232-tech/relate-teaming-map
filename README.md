@@ -8,7 +8,8 @@ Ask which federal agencies buy what you sell, who already wins that work, and wh
 ## Judge tour (5 minutes)
 1. **Browser (1 min).** Open https://jdog21232-tech.github.io/relate-teaming-map/. Relate's WebAssembly build loads the teaming
    slice (5,594 nodes, 10,000 relationships) in your browser in about half a second. Pick a state and a department; click any
-   prime → sub pair to see its six-record contract path and the Cypher that found it.
+   prime → sub pair to see its six-record contract path, the Cypher that found it, and a live graph of that answer you can drag,
+   zoom and expand node by node. The "The plan" tab sums up the problem, pipeline and test results.
 2. **CLI (3 min).** After [Setup](#setup-and-run) steps 1 to 2 (1 to 3 minutes), paste these. Output below is real, captured Dec 2, 2026
    (trimmed to the first rows).
 
@@ -284,7 +285,13 @@ query); the graph answers and still prints the contract path. Writes are refused
 `web/vendor/relate-wasm/` with its licence) in the page. Relate's WASM build cannot open a `.rl` file, so
 `web/export_slice.py` exports the teaming slice of the store (every prime -> sub chain: 5,594 nodes, 10,000 relationships,
 1.4 MB) and the page loads it into an in-memory Relate database (about 0.5 s), asks "which primes subcontract to firms
-based in my state?" in Cypher, and draws the chosen answer's contract path. No server code, no CDN, no key.
+based in my state?" in Cypher, and draws the chosen answer's contract path. Under it, "Show the graph of this answer"
+runs a second live Cypher query (the full path, the other subawards on the same prime -> sub pair, capped at 40, and both
+firms' states) and draws it as an interactive node-link graph: drag, zoom, pan, hover, click a node for its properties,
+and expand its neighbours with a one-hop query (`LIMIT 40`, never an unbounded variable-length path). The view is capped
+at 150 nodes. The drawing is our own SVG force layout in `web/graphview.js` (no library). A second tab, "The plan"
+(`#plan`), explains the problem, the pipeline and the test results. No server code, no key; the only outside request is
+the Inter and JetBrains Mono fonts from Google Fonts, with system fallbacks if they don't load.
 
 ```bash
 python3 -m http.server 8000 -d web

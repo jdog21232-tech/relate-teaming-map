@@ -8,7 +8,7 @@ caption under each.
 |---|---|---|
 | 1 | `01-path-answer.png` | Lockheed Martin → Superior Access Solutions: 63 subawards on Army work, found in one 5-hop question with the contract path printed under it. |
 | 2 | `02-contract-chain.png` | One answer, six real records: Department of Defense → Army → W6QK ACC-ORLANDO → award W900KK24F0705 ($9.4M) → subaward → a Lakeville, MN sub. |
-| 3 | `03-browser-view.png` | Relate's WebAssembly build loads 5,594 nodes and 10,000 relationships in about half a second and draws the proof path in your browser. No server. |
+| 3 | `03-browser-view.png` | Relate's WebAssembly build loads 5,594 nodes and 10,000 relationships in a few seconds and draws the proof path in your browser. No server, no install: jdog21232-tech.github.io/relate-teaming-map |
 | 4 | `04-claude-code-mcp.png` | Claude Code over the read-only MCP server: 4 Cypher calls, 0 writes, and Booz Allen's $10.7M in subawards to 6 Iowa firms, with award IDs. |
 | 5 | `05-firms-like-mine.png` | "Firms like Regency Consulting": vector similarity finds a 0.99 lookalike, then the graph shows the 5 primes already subbing to it. |
 | 6 | `06-what-i-sell.png` | "We sell cybersecurity": full-text search plus traversal finds SAIC with 26 subawards on matching work (Aviture, Shyft Solutions, McCallie), each with its path. |

@@ -3,6 +3,8 @@
 Draft by Session C, Dec 1, 2026. Do not post. The owner submits on Devpost.
 Replace every <PLACEHOLDER> with a measured value, or cut the sentence.
 
+**Try it in your browser (no install, no key):** https://jdog21232-tech.github.io/relate-teaming-map/
+
 ---
 
 ## Title
@@ -49,7 +51,7 @@ Scope: prime contracts and their reported subcontracts, any action dated FY2024 
 - **MCP server** (`relate serve --mcp stdio --read-only`) so Claude Code can answer the same questions from the same file, with a one-page agent guide (`docs/AGENT_GUIDE.md`) that ships the meaning with the data: units, pitfalls and five tested queries.
 - **Vector similarity plus traversal in one query:** "which primes sub to firms like mine?" builds a 0-1 fingerprint per firm at query time (NAICS mix, buyer mix, prime share, award size, volume), ranks lookalikes with `vector.similarity.cosine`, then follows each lookalike to the primes that already sub to it, with the contract path.
 - **Full-text search** over contract descriptions for "what I sell", then graph traversal to buyers, winners and primes.
-- **Browser view:** Relate's WebAssembly build runs in the page, loads the teaming slice, and draws the contract path of the answer you pick.
+- **Browser view:** Relate's WebAssembly build runs in the page, loads the teaming slice, and draws the contract path of the answer you pick. Live on GitHub Pages: https://jdog21232-tech.github.io/relate-teaming-map/
 
 ### Measured result
 We wrote 20 questions and checked every answer against USAspending.gov's live public API with a script anyone can re-run (`eval/verify.py`). Graph queries got 20/20 right; keyword search over the same data as a flat CSV got 4/20. Because our question router was written from those questions, we reworded all 20 before running either system again: 18/20 vs 3/20. Flat search is faster (1.5 ms vs 55 ms median), but it cannot link a firm's prime contracts to its subcontracts. Questions, answers and scoring: `eval/` in the repo.
@@ -68,7 +70,11 @@ The store, the CLI and the MCP server need no API key. An optional layer lets a 
 Relate (Neo4j), Cypher, Python, USAspending.gov API, Model Context Protocol (MCP), Claude Code, Docker
 
 ## Try it
+- In your browser: https://jdog21232-tech.github.io/relate-teaming-map/ (Relate's WebAssembly build, no server, no key)
 - Repo: https://github.com/jdog21232-tech/relate-teaming-map
+- Judge tour (5 minutes): the "Judge tour" section at the top of the README: the browser link, six `teaming ask` questions with
+  their real output, and one Claude Code MCP question (transcript: `eval/mcp-session.md`)
+- Gallery: 10 images with captions in `docs/gallery/` (`CAPTIONS.md`); animated GIF `docs/img/demo.gif`
 - Video: <VIDEO_URL>
 
 ## AI and third-party disclosure

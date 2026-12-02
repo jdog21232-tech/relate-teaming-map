@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <title>Teaming Map: contract paths in the browser</title>
 <meta name="description" content="Which primes already subcontract to firms in your state? Relate (WASM) answers in the browser and draws the contract path.">
 <style>
@@ -61,6 +62,7 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .loader { animation: none; } }
   footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
+  footer a { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -102,7 +104,8 @@
   <footer>Data: USAspending.gov (public), FY2024&ndash;FY2026, exported from <code>store/teaming.rl</code> by
     <code>web/export_slice.py</code>. Engine: Relate 1.5.0 WebAssembly build (<code>@relate/relate-wasm</code>, Apache-2.0),
     vendored in <code>web/vendor/</code>. Built by JustGreen Technology. Relate is a product of Neo4j, Inc.; this project
-    is not endorsed by Neo4j.</footer>
+    is not endorsed by Neo4j.
+    Source, CLI and MCP server: <a href="https://github.com/jdog21232-tech/relate-teaming-map">github.com/jdog21232-tech/relate-teaming-map</a>.</footer>
 </main>
 
 <script type="module">

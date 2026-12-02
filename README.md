@@ -1,6 +1,94 @@
 # Teaming Map
 Ask which federal agencies buy what you sell, who already wins that work, and which prime contractors subcontract to small businesses like yours, and get back the exact chain of contract records that proves each answer.
 
+![teaming ask prints the answer, then draws the contract path: Department of Defense, Army, contracting office, prime award, subaward, Minnesota subcontractor](docs/img/demo.gif)
+
+**Try it in your browser (no install):** https://jdog21232-tech.github.io/relate-teaming-map/
+
+## Judge tour (5 minutes)
+1. **Browser (1 min).** Open https://jdog21232-tech.github.io/relate-teaming-map/. Relate's WebAssembly build loads the teaming
+   slice (5,594 nodes, 10,000 relationships) in your browser in about half a second. Pick a state and a department; click any
+   prime → sub pair to see its six-record contract path and the Cypher that found it.
+2. **CLI (3 min).** After [Setup](#setup-and-run) steps 1 to 2 (1 to 3 minutes), paste these. Output below is real, captured Dec 2, 2026
+   (trimmed to the first rows).
+
+   Multi-hop, 5 relationships from department to sub:
+
+   ```bash
+   teaming ask "Which primes on Army awards subcontracted to Minnesota-based firms, and who was the sub?"
+   ```
+   ```text
+   A (Primes subcontracting to firms based in the state): WESTON SOLUTIONS, INC., LOCKHEED MARTIN CORPORATION, ... (+36 more)
+     - LOCKHEED MARTIN CORPORATION -> SUPERIOR ACCESS SOLUTIONS INC [63] ['MN']
+         path: Department of Defense -> Department of the Army -> W6QK ACC-ORLANDO -> W900KK24F0705 -> 4104289137 -> SUPERIOR ACCESS SOLUTIONS INC
+   (70 rows, 105 ms, shape: primes_subbing_to_based)
+   ```
+
+   A firm that is both prime and sub, and who it subs for:
+
+   ```bash
+   teaming ask "Regency Consulting also works as a subcontractor. Under which prime, and for which sub-agency?"
+   ```
+   ```text
+   A (Prime and sub-agency this firm subcontracts for): NORTHROP GRUMMAN SYSTEMS CORPORATION / Missile Defense Agency
+     - NORTHROP GRUMMAN SYSTEMS CORPORATION -> Missile Defense Agency [10]
+         path: Department of Defense -> Missile Defense Agency -> MISSILE DEFENSE AGENCY (MDA) -> HQ085421F0029 -> 5300164721 -> REGENCY CONSULTING INC
+   (2 rows, 83 ms, shape: prime_and_buyer_for_sub)
+   ```
+
+   Firms like mine (vector similarity, then traversal, in one Cypher query):
+
+   ```bash
+   teaming ask "Which primes already subcontract to firms like Regency Consulting?"
+   ```
+   ```text
+   A (Primes that already sub to firms like this one (lookalike -> prime)): CONSOLIDATED NUCLEAR SECURITY LLC, KRATOS TECHNOLOGY & TRAINING SOLUTIONS, INC., ... (+10 more)
+     - CONSOLIDATED NUCLEAR SECURITY LLC -> METGREEN SOLUTIONS INC [5] ['like your firm: 0.99']
+         path: Department of Energy -> Department of Energy -> NNSA MO CONTRACTING -> DENA0001942 -> 4300202257 -> METGREEN SOLUTIONS INC
+   (25 rows, 254 ms, shape: firms_like_mine)
+   ```
+
+   What I sell (full-text index, then the graph):
+
+   ```bash
+   teaming ask "We sell cybersecurity in Minnesota. Which primes sub that work out?"
+   ```
+   ```text
+   A (Primes that sub out work matching your words): SCIENCE APPLICATIONS INTERNATIONAL CORPORATION, DELOITTE CONSULTING LLP, ...
+     - SCIENCE APPLICATIONS INTERNATIONAL CORPORATION [26] ['AVITURE INC', 'SHYFT SOLUTIONS LLC', 'MCCALLIE ASSOCIATES, INC.']
+         path: Department of Defense -> Department of the Air Force -> FA4600  55 CONS  PKP -> FA460025F0035 -> KGM-SK0051 -> AVITURE INC
+   (7 rows, 14 ms, shape: what_i_sell_primes)
+   ```
+
+   It says when it can't answer, instead of guessing:
+
+   ```bash
+   teaming ask "What will the Army spend on cloud hosting next year?"
+   ```
+   ```text
+   No question shape matched. Try `teaming ask --list` for the kinds of questions it answers.
+   ```
+
+   Optional, needs [Ollama](#optional-llm-off-by-default) with `qwen2.5:7b` (no key; first call about 45 s while the model loads):
+
+   ```bash
+   teaming ask --llm "In South Dakota, which company has won the largest number of IT prime contracts since FY2024?"
+   ```
+   ```text
+   A (Firm with the most prime awards): STERLING COMPUTERS CORPORATION
+     - STERLING COMPUTERS CORPORATION [407]
+         path: Department of Transportation -> Federal Railroad Administration -> 693JJ6 FEDERAL RAILROAD ADMIN -> 693JJ620F000045 -> STERLING COMPUTERS CORPORATION
+   (1 rows, 3120 ms, shape: top_prime_by_count, chosen by ollama:qwen2.5:7b)
+   ```
+3. **MCP (1 min).** Open Claude Code in the repo folder, approve the `teaming-map` server, and ask: "Using the teaming-map
+   tools, which primes subcontract to Iowa-based firms? Show the contract path." In our recorded run it made 4 read-only
+   MCP calls (`get_schema`, then 3 `read_cypher`; 0 writes) and answered with a table of primes, Iowa subs and award IDs, for
+   example Booz Allen Hamilton: $10.7M to six Iowa firms, including Iowa State Univ (Ames) $5.0M and Rockwell Collins (Cedar Rapids)
+   $4.0M, citing GSA award `47QFCA20F0032`. Full transcript with every Cypher
+   statement: [`eval/mcp-session.md`](eval/mcp-session.md).
+
+Proof of the headline number: [`eval/results.md`](eval/results.md). Gallery images and captions: [`docs/gallery/`](docs/gallery/).
+
 ## Use case
 A 5 to 50 person firm that wants federal work usually starts with a spreadsheet export and a lot of guessing. The real questions span several hops:
 
@@ -36,6 +124,8 @@ Measured result: on 20 questions whose answers are checked against USAspending.g
 - Mode: single file (`store/teaming.rl`)
 - Why this mode: one portable file that a judge or a small business can download, inspect and query with no server and no account. It is small enough to commit to Git (16.3 MB) and opens the same way from the CLI, from Python and from the MCP server.
 - What the graph models: federal prime awards and their subawards as a connected graph. Nodes: Agency, SubAgency, Office, Award, Recipient, Subaward, NAICS, PSC, Place, SetAside. Relationships: AWARDED_BY, PART_OF, AWARDED_TO, HAS_SUBAWARD, SUBAWARDED_TO, CLASSIFIED_AS, PERFORMED_IN, SET_ASIDE_FOR, LOCATED_IN. Full property list: [`teaming/schema.md`](teaming/schema.md).
+
+![Graph model: node labels and relationship types with counts from store/teaming.rl](docs/img/graph-model.svg)
 
 Relate features used:
 - Cypher traversal over multi-hop paths (Agency → Award → Recipient → Subaward → small business). Each answer returns the path, not just a name.
@@ -201,6 +291,10 @@ python3 -m http.server 8000 -d web
 ```
 
 Then open http://localhost:8000 (a page opened as a file cannot load the `.wasm`). Headless check: `node web/smoke.mjs`.
+
+Hosted copy: https://jdog21232-tech.github.io/relate-teaming-map/ (the same `web/` folder, published from the
+`gh-pages` branch, which holds an exact copy of `web/` checked with `node web/smoke.mjs` first;
+every path in the page is relative, so it works from that sub-path).
 
 ## Built in the contest period
 This project was started on Dec 1, 2026, after the Nov 11, 2026 start of the Relate by Neo4j Hackathon. No earlier code was reused. Third-party code is vendored only for the browser view: Relate's WebAssembly build (`@relate/relate-wasm` 1.5.0, Apache-2.0) in `web/vendor/relate-wasm/`, with its licence.

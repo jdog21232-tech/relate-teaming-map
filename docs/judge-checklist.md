@@ -17,6 +17,8 @@ Tick each box only after checking it on the real repo or Devpost page, not from 
 - [ ] Optional LLM (ships, off by default): README names provider (Ollama, local) + model (qwen2.5:7b) + where a key would go (`.env.example`, none needed); no real key anywhere in Git history; video shows `teaming ask --llm` working; its score stays out of the headline (`eval/results-llm.md`)
 - [ ] LLM write guard: `python -m unittest discover tests` passes
 - [ ] Browser view: `python3 -m http.server 8000 -d web` then http://localhost:8000 loads Relate WASM and draws a path; `node web/smoke.mjs` passes; vendored Relate WASM keeps its Apache-2.0 `LICENSE`
+- [ ] GitHub Pages: source = `gh-pages` branch (an exact copy of `web/`, `node web/smoke.mjs` passes before each update); https://jdog21232-tech.github.io/relate-teaming-map/ loads and draws a path
+- [ ] https://jdog21232-tech.github.io/relate-teaming-map/ loads in a private window, shows "5,594 nodes, 10,000 relationships" and draws a 6-box path; `.wasm` served as `application/wasm` (DevTools -> Network). Sub-path tested locally Dec 2 by serving the repo root and opening `/web/`
 - [ ] No shared access codes or keys handed to judges
 - [ ] AI tools disclosed (Claude Code, and anything in `notes/ai-use.md`)
 - [ ] Third-party tools and data disclosed (Relate, USAspending.gov, Python libraries)
@@ -55,6 +57,10 @@ Tick each box only after checking it on the real repo or Devpost page, not from 
 - [ ] "Built with" tags filled
 - [ ] Repo link and video link work in a private/incognito window
 - [ ] Screenshots: `docs/screenshots/web-view.png` (browser view, desktop), `docs/screenshots/web-view-phone.png` (phone width)
+- [ ] Gallery: upload the 10 images in `docs/gallery/` (1600x900, in file order) with the captions from `docs/gallery/CAPTIONS.md`
+- [ ] README top shows `docs/img/demo.gif` (12.6 s, 0.4 MB) and the "Judge tour (5 minutes)" section; every tour command re-run before submitting and its output still matches
+- [ ] `docs/img/graph-model.svg` counts still match the store (11,429 nodes, 35,932 relationships) if the store is rebuilt
+- [ ] Devpost "Try it" has the Pages link; MCP evidence linked: `eval/mcp-session.md`
 - [ ] Measured result in tagline matches `eval/results.md` exactly
 - [ ] Owner reviews and submits (Claude does not submit)
 

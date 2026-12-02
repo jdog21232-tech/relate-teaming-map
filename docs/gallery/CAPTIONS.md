@@ -1,0 +1,20 @@
+# Devpost gallery: images and captions
+
+Ten 1600x900 images, rendered on Dec 2, 2026 from real output of `teaming ask`, the browser view, a real Claude Code MCP
+session (`eval/mcp-session.md`), `eval/results.md` and live counts from `store/teaming.rl`. Upload in this order; paste the
+caption under each.
+
+| # | File | Caption |
+|---|---|---|
+| 1 | `01-path-answer.png` | Lockheed Martin → Superior Access Solutions: 63 subawards on Army work, found in one 5-hop question with the contract path printed under it. |
+| 2 | `02-contract-chain.png` | One answer, six real records: Department of Defense → Army → W6QK ACC-ORLANDO → award W900KK24F0705 ($9.4M) → subaward → a Lakeville, MN sub. |
+| 3 | `03-browser-view.png` | Relate's WebAssembly build loads 5,594 nodes and 10,000 relationships in about half a second and draws the proof path in your browser. No server. |
+| 4 | `04-claude-code-mcp.png` | Claude Code over the read-only MCP server: 4 Cypher calls, 0 writes, and Booz Allen's $10.7M in subawards to 6 Iowa firms, with award IDs. |
+| 5 | `05-firms-like-mine.png` | "Firms like Regency Consulting": vector similarity finds a 0.99 lookalike, then the graph shows the 5 primes already subbing to it. |
+| 6 | `06-what-i-sell.png` | "We sell cybersecurity": full-text search plus traversal finds SAIC with 26 subawards on matching work (Aviture, Shyft Solutions, McCallie), each with its path. |
+| 7 | `07-optional-llm.png` | Optional local LLM (Ollama, no key) only routes the question; the graph answers: Sterling Computers, 407 prime awards, with the path. |
+| 8 | `08-eval-results.png` | Checked against USAspending.gov's live API: 20/20 for the graph vs 4/20 for keyword search (18/20 vs 3/20 on reworded questions). |
+| 9 | `09-graph-model.png` | The whole graph in one 16.3 MB Relate file: 11,429 nodes and 35,932 relationships across 10 labels and 9 relationship types. |
+| 10 | `10-cant-answer.png` | It says when it can't answer: a spending forecast gets "no question shape matched" and a too-narrow search gets "no matching records" (22 ms), never a guess. |
+
+Animated: `docs/img/demo.gif` (12.6 s, 960 px, from the demo video's contract-path scene).

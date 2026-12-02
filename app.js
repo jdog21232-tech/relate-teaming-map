@@ -31,6 +31,9 @@ function showTab(name, { focus = false, target = null } = {}) {
     $("tab-" + t).tabIndex = on ? 0 : -1;
     $("panel-" + t).hidden = !on;
   }
+  // the hero (title + live map) belongs to Explore; The plan starts right at its content
+  document.querySelector(".hero").hidden = name !== "explore";
+  if (name !== "explore") $("map-toast").hidden = true;
   moveInk();
   if (name === "plan") animateBars();
   if (name === "explore" && $("graph-box").open && currentKey && graphKey !== currentKey) showGraph(currentKey);

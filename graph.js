@@ -4,10 +4,13 @@ import init, { RelateDb } from "./vendor/relate-wasm/relate.js";
 
 const KEY = { Award: "key", Subaward: "key", Recipient: "key", Office: "key", SubAgency: "key", Agency: "key", Place: "key" };
 
-function run(db, cypher, params) {
+function exec(db, cypher, params) {
   const r = JSON.parse(db.execute(cypher, params ? JSON.stringify(params) : null));
   if (r.error) throw new Error(`${r.error}\n${cypher}`);
-  return r.rows;
+  return r;
+}
+function run(db, cypher, params) {
+  return exec(db, cypher, params).rows;
 }
 
 export async function openGraph(slice, wasm) {
@@ -68,4 +71,60 @@ RETURN g.name AS agency, sa.name AS subagency, o.name AS office, a.piid AS piid,
 
 export function path(db, key) {
   return run(db, PATH, { key })[0];
+}
+
+// The graph behind one answer (a prime -> sub pair, picked by one of its subawards): the full contract path,
+// the other subawards on the same prime -> sub pair, and both firms' home states. Every branch is fixed-length
+// and the pair branch is capped, so this never walks an unbounded variable-length path.
+export const GRAPH = `
+MATCH p = (:Agency)<-[:PART_OF]-(:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(:Award)-[:HAS_SUBAWARD]->(:Subaward {key: $key})-[:SUBAWARDED_TO]->(:Recipient)
+RETURN p
+UNION ALL
+MATCH (s:Subaward {key: $key})<-[:HAS_SUBAWARD]-(:Award)-[:AWARDED_TO]->(prime:Recipient)
+MATCH (s)-[:SUBAWARDED_TO]->(sub:Recipient)
+MATCH p = (prime)<-[:AWARDED_TO]-(:Award)-[:HAS_SUBAWARD]->(:Subaward)-[:SUBAWARDED_TO]->(sub)
+RETURN p LIMIT 40
+UNION ALL
+MATCH (:Subaward {key: $key})<-[:HAS_SUBAWARD]-(:Award)-[:AWARDED_TO]->(prime:Recipient)
+MATCH p = (prime)-[:LOCATED_IN]->(:Place)
+RETURN p
+UNION ALL
+MATCH (:Subaward {key: $key})-[:SUBAWARDED_TO]->(sub:Recipient)
+MATCH p = (sub)-[:LOCATED_IN]->(:Place)
+RETURN p`;
+
+// One node's neighbours: exactly one hop, both directions, capped.
+export const LABELS = ["Agency", "SubAgency", "Office", "Award", "Subaward", "Recipient", "Place"];
+export const EXPAND_LIMIT = 40;
+export const expandCypher = (label) => `
+MATCH p = (n:${label} {key: $key})-[]-()
+RETURN p LIMIT ${EXPAND_LIMIT}`;
+
+// Turn rows of paths into {nodes: Map(id -> node), rels: Map(id -> rel)}.
+function collectPaths(rows) {
+  const nodes = new Map(), rels = new Map();
+  for (const row of rows) {
+    for (const v of Object.values(row)) {
+      for (const el of Array.isArray(v) ? v : [v]) {
+        if (el && el.kind === "node") nodes.set(el.id, el);
+        else if (el && el.kind === "relationship") rels.set(el.id, el);
+      }
+    }
+  }
+  return { nodes, rels };
+}
+
+export function graph(db, key) {
+  const t0 = performance.now();
+  const r = exec(db, GRAPH, { key });
+  const pathIds = (r.rows[0]?.p || []).filter((e) => e.kind === "node").map((e) => e.id);
+  return { ...collectPaths(r.rows), pathIds, rows: r.rows.length, ms: performance.now() - t0, cypher: GRAPH.trim() };
+}
+
+export function expand(db, label, key) {
+  if (!LABELS.includes(label)) throw new Error(`unknown label ${label}`);
+  const cypher = expandCypher(label);
+  const t0 = performance.now();
+  const r = exec(db, cypher, { key });
+  return { ...collectPaths(r.rows), rows: r.rows.length, ms: performance.now() - t0, cypher: cypher.trim(), capped: r.rows.length >= EXPAND_LIMIT };
 }

@@ -35,8 +35,10 @@ function showTab(name, { focus = false, target = null } = {}) {
   if (name === "plan") animateBars();
   if (name === "explore" && $("graph-box").open && currentKey && graphKey !== currentKey) showGraph(currentKey);
   if (target && $(target)) {
-    if ($(target).tagName === "DETAILS") $(target).open = true;
-    $(target).scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
+    let el = $(target);
+    if (el.tagName === "DETAILS") el.open = true;
+    if (el.getAttribute("role") === "tab") { selectSeg(el); el = el.closest(".card") || el; }
+    el.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
   }
   if (focus) $("tab-" + name).focus();
 }
@@ -69,6 +71,69 @@ function animateBars() {
   }, { threshold: 0.25 });
   for (const b of document.querySelectorAll(".plan .bars")) io.observe(b);
 }
+
+// ---------------- light / dark theme (default follows the OS; the toggle overrides and is remembered) ----------------
+const darkMq = matchMedia("(prefers-color-scheme: dark)");
+const themeNow = () => document.documentElement.dataset.theme || (darkMq.matches ? "dark" : "light");
+function syncThemeBtn() {
+  const dark = themeNow() === "dark";
+  const b = $("theme-btn");
+  b.setAttribute("aria-pressed", String(dark));
+  b.setAttribute("aria-label", dark ? "Dark mode on. Switch to light mode" : "Light mode on. Switch to dark mode");
+  b.title = dark ? "Switch to light mode" : "Switch to dark mode";
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#143d2b" : "#f4f8f5");
+}
+$("theme-btn").addEventListener("click", () => {
+  const next = themeNow() === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  store.set("tm.theme", next);
+  syncThemeBtn();
+});
+darkMq.addEventListener?.("change", syncThemeBtn);
+syncThemeBtn();
+
+// ---------------- details that are open from tablet up and collapsible on phones ----------------
+const wide = matchMedia("(min-width: 768px)");
+function syncDskOpen() { for (const d of document.querySelectorAll("details.dsk-open")) d.open = wide.matches; }
+wide.addEventListener?.("change", syncDskOpen);
+syncDskOpen();
+
+// ---------------- segmented tabs (problem / who / answer) ----------------
+function selectSeg(btn, focus = false) {
+  const list = btn.closest('[role="tablist"]');
+  for (const b of list.querySelectorAll('[role="tab"]')) {
+    const on = b === btn;
+    b.setAttribute("aria-selected", String(on));
+    b.tabIndex = on ? 0 : -1;
+    $(b.getAttribute("aria-controls")).hidden = !on;
+  }
+  if (focus) btn.focus();
+}
+for (const list of document.querySelectorAll(".seg")) {
+  const tabs = [...list.querySelectorAll('[role="tab"]')];
+  list.addEventListener("click", (ev) => { const b = ev.target.closest('[role="tab"]'); if (b) selectSeg(b); });
+  list.addEventListener("keydown", (ev) => {
+    const i = tabs.indexOf(document.activeElement);
+    if (i < 0) return;
+    const j = ev.key === "ArrowRight" ? (i + 1) % tabs.length : ev.key === "ArrowLeft" ? (i + tabs.length - 1) % tabs.length
+      : ev.key === "Home" ? 0 : ev.key === "End" ? tabs.length - 1 : -1;
+    if (j >= 0) { ev.preventDefault(); selectSeg(tabs[j], true); }
+  });
+}
+
+// ---------------- sticky chip nav: mark the section in view ----------------
+const tocLinks = [...document.querySelectorAll("#toc a[data-target]")];
+const tocIo = new IntersectionObserver((es) => {
+  for (const e of es) {
+    if (!e.isIntersecting) continue;
+    for (const a of tocLinks) {
+      const on = a.dataset.target === e.target.dataset.toc;
+      a.classList.toggle("on", on);
+      if (on) { a.setAttribute("aria-current", "true"); const t = $("toc"); if (a.offsetLeft < t.scrollLeft || a.offsetLeft + a.offsetWidth > t.scrollLeft + t.clientWidth) t.scrollLeft = a.offsetLeft - 16; } else a.removeAttribute("aria-current");
+    }
+  }
+}, { rootMargin: "-30% 0px -60% 0px" });
+for (const a of tocLinks) { const h = $(a.dataset.target); if (h) { const sec = h.closest("section") || h; sec.dataset.toc = a.dataset.target; tocIo.observe(sec); } }
 
 // ---------------- collapsible question section (remembered) ----------------
 const askBox = $("ask-box");
@@ -203,6 +268,11 @@ function ask() {
       `<span class="meta">${r.subawards} subaward${r.subawards === 1 ? "" : "s"} · ${money(r.dollars)}</span></button></li>`).join("");
     showPath(rows[0].example);
   }
+  const more = $("ans-more"), list = $("answers");
+  list.classList.add("clip");
+  more.hidden = rows.length <= 5;
+  more.textContent = `Show all ${rows.length} answers`;
+  more.setAttribute("aria-expanded", "false");
   $("status").textContent = $("status").dataset.base + ` · last query ${ms.toFixed(0)} ms, ${rows.length} answers`;
 }
 $("answers").addEventListener("click", (ev) => {
@@ -210,6 +280,11 @@ $("answers").addEventListener("click", (ev) => {
   if (!b) return;
   for (const x of $("answers").querySelectorAll("button")) x.setAttribute("aria-pressed", String(x === b));
   showPath(b.dataset.key, { user: true });
+});
+$("ans-more").addEventListener("click", () => {
+  const list = $("answers"), open = list.classList.toggle("clip") === false;
+  $("ans-more").textContent = open ? "Show fewer" : `Show all ${list.children.length} answers`;
+  $("ans-more").setAttribute("aria-expanded", String(open));
 });
 $("state").addEventListener("change", ask);
 $("agency").addEventListener("change", ask);

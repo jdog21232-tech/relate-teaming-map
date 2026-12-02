@@ -146,6 +146,48 @@ def top_prime(e, by_dollars):
             "ORDER BY measure DESC LIMIT 1")
 
 
+# "Firms like mine": a 0-1 fingerprint per firm at query time, ranked with vector.similarity.cosine, then the graph
+# walks from each lookalike to the primes that already sub to it. Same text as queries/t13_firms_like_mine.cypher
+# (tests/test_lookalike.py keeps them equal); the comments there explain the 17 numbers.
+NAICS_DIMS = ["541511", "541512", "541519", "518210", "541330", "541611", "541690", "561210"]
+AGENCY_DIMS = ["097", "075", "047", "036", "014", "012"]  # DoD, HHS, GSA, VA, Interior, USDA: the 6 biggest buyers here
+LOOKALIKE = """MATCH (r:Recipient)
+CALL {
+  WITH r MATCH (r)<-[:AWARDED_TO]-(a:Award) RETURN a, a.obligated AS amt, 1 AS prime
+  UNION ALL
+  WITH r MATCH (r)<-[:SUBAWARDED_TO]-(s:Subaward)<-[:HAS_SUBAWARD]-(a:Award) RETURN a, s.amount AS amt, 0 AS prime
+}
+OPTIONAL MATCH (a)-[:CLASSIFIED_AS]->(nc:NAICS)
+OPTIONAL MATCH (a)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(ag:Agency)
+WITH CASE WHEN r.key IN $firm THEN '' ELSE toUpper(r.name) END AS fid, r, amt, prime, nc.code AS naics, ag.code AS agency
+WITH fid, collect(DISTINCT r) AS rs, collect(DISTINCT r.name)[0] AS name, count(*) AS n, sum(prime) AS primes,
+     avg(coalesce(amt, 0.0)) AS avg_amt, collect(naics) AS naics, collect(agency) AS agencies
+WITH fid, rs, name, n, primes,
+     [c IN $naics_dims | toFloat(size([x IN naics WHERE x = c])) / n] +
+     [c IN $agency_dims | toFloat(size([x IN agencies WHERE x = c])) / n] +
+     [toFloat(primes) / n,
+      CASE WHEN avg_amt <= 1 THEN 0.0 WHEN log10(avg_amt) / 9 > 1 THEN 1.0 ELSE log10(avg_amt) / 9 END,
+      CASE WHEN log10(1 + n) / 3 > 1 THEN 1.0 ELSE log10(1 + n) / 3 END] AS fp
+WITH collect({fid: fid, rs: rs, name: name, fp: fp, subs: n - primes}) AS firms
+WITH [f IN firms WHERE f.fid = ''][0] AS me, firms
+UNWIND firms AS other
+WITH me, other WHERE other.fid <> '' AND other.subs > 0
+WITH me, other, vector.similarity.cosine(me.fp, other.fp) AS sim
+ORDER BY sim DESC LIMIT $k
+UNWIND other.rs AS look
+MATCH p = (:Agency)<-[:PART_OF]-(:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(look)
+MATCH (a)-[:AWARDED_TO]->(prime:Recipient)
+WHERE NOT prime.key IN $firm
+WITH prime.name AS prime, other.name AS lookalike, round(sim * 1000) / 1000 AS similarity, s, p,
+     EXISTS { (prime)<-[:AWARDED_TO]-(:Award)-[:HAS_SUBAWARD]->(:Subaward)-[:SUBAWARDED_TO]->(m:Recipient) WHERE m.key IN $firm } AS yours
+WITH prime, lookalike, similarity, count(DISTINCT s) AS subawards, collect(p)[0] AS p, max(CASE WHEN yours THEN 1 ELSE 0 END) = 1 AS already_subs_to_you
+RETURN prime AS answer, lookalike AS partner, subawards AS measure,
+       ['like your firm: ' + toString(similarity)] + CASE WHEN already_subs_to_you THEN ['already subs to you'] ELSE [] END AS detail,
+       [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path
+ORDER BY similarity DESC, measure DESC, answer
+LIMIT 25"""
+
+
 INTENTS = {
     # --- "what I sell" (full-text index over descriptions, then the graph)
     "what_i_sell_buyers": ("set", "Buyers of work matching your words, and who wins it", lambda e: (
@@ -249,6 +291,8 @@ INTENTS = {
         f"WHERE {naics_where()} AND {pop_where('a', 'prime_pop')} "
         f"WITH sub, ag, count(DISTINCT a) AS n, collect(p)[0] AS p "
         f"RETURN sub.name AS answer, ag.name AS partner, n AS measure, {PATH} ORDER BY answer")),
+    # --- similarity plus connections
+    "firms_like_mine": ("set", "Primes that already sub to firms like this one (lookalike -> prime)", lambda e: LOOKALIKE),
 }
 
 
@@ -259,6 +303,8 @@ def route(q, e):
     if e["term"]:
         return "what_i_sell_primes" if (e["home"] or re.search(r"\bprimes?\b", low)) else "what_i_sell_buyers"
     if e["firm"]:
+        if re.search(r"\b(firms?|compan(y|ies)|businesses) (just |a lot )?like\b|similar to|look-?alikes?", low):
+            return "firms_like_mine"
         if "only as a subcontractor" in low or "never as a direct prime" in low:
             return "sub_only_buyers"
         if "which states" in low and "based" in low:
@@ -323,6 +369,7 @@ def params(e, scope):
         "term": fulltext_query(e["term"]),
         "s1": e["pop"][0] if len(e["pop"]) > 1 else None,
         "s2": e["pop"][1] if len(e["pop"]) > 1 else None,
+        "naics_dims": NAICS_DIMS, "agency_dims": AGENCY_DIMS, "k": 5,
     }
 
 

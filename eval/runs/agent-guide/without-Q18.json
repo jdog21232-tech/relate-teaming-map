@@ -1,0 +1,10 @@
+{
+  "id": "Q18",
+  "arm": "without",
+  "prompt": "Answer this question about U.S. federal contracting data. Use the teaming-map MCP tools (read_cypher, get_schema) to query the graph; it is the only data source.\nDefault scope unless the question says otherwise: prime award NAICS 541511, 541512 or 541519 (\"IT\"); place of performance in SD, MN, IA, NE or ND (for a subaward, the subaward's own place of performance); actions dated FY2024-FY2026.\nEnd your reply with one line: ANSWER_JSON: {\"value\": [...], \"pairs\": [[..., ...], ...]}\n\"value\" is the list of names that answer the question (firms, sub-agencies, departments or 2-letter states; if the question asks for one prime and one sub-agency, give exactly [prime, sub-agency]). Include \"pairs\" as [prime, subcontractor] pairs only when the question asks who the subcontractor was or to whom.\n\nQuestion: Regency Consulting, the top IT prime in Iowa, also works as a subcontractor. Under which prime, and for which sub-agency?",
+  "result": "Regency Consulting works as a subcontractor to **Northrop Grumman Systems Corporation** on Missile Defense Agency award HQ085421F0029 (NAICS 541511).\n\n- **In-scope subaward:** One subaward meets all the default filters. It was for $112,453.39, dated 2024-07-02 (FY2024), with Iowa as its place of performance.\n- **Excluded subawards:** Regency has 10 more subawards, but none of them lists a place of performance, so they fall outside the five-state scope:\n  - 8 more under the same Northrop Grumman award (FY2025\u201326).\n  - 2 under a General Dynamics Information Technology award from the Federal Acquisition Service, GSA (47QFCA25F0018, NAICS 541512, FY2026).\n- **Not checked:** I took Regency's position as the top IT prime in Iowa from your question and didn't confirm it in the data.\n\nANSWER_JSON: {\"value\": [\"NORTHROP GRUMMAN SYSTEMS CORPORATION\", \"Missile Defense Agency\"], \"pairs\": [[\"NORTHROP GRUMMAN SYSTEMS CORPORATION\", \"REGENCY CONSULTING INC\"]]}",
+  "num_turns": 4,
+  "duration_ms": 17361,
+  "total_cost_usd": 0.12310339999999999,
+  "is_error": false
+}

@@ -292,7 +292,9 @@ and expand its neighbours with a one-hop query (`LIMIT 40`, never an unbounded v
 at 150 nodes. The drawing is our own layered SVG layout in `web/graphview.js` (no library): department at the top, the
 subawards in a tidy grid, the firm and its state at the bottom, with the camera focused on the answer's path first. The hero map
 at the top of the page redraws to the selected answer's real path. A second tab, "The plan"
-(`#plan`), explains the problem, the pipeline and the test results. No server code, no key; the only outside request is
+(`#plan`), explains the problem, the pipeline and the test results. The page has light and dark themes: it follows the
+system setting, and the sun/moon button in the top bar overrides it (remembered in this browser). It is laid out for
+phones first (390 px). No server code, no key; the only outside request is
 the Inter and JetBrains Mono fonts from Google Fonts, with system fallbacks if they don't load.
 
 ```bash

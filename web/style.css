@@ -211,7 +211,7 @@ summary::-webkit-details-marker { display: none; }
 .map-toast { position: fixed; left: 50%; bottom: var(--s-5); transform: translateX(-50%); z-index: 40; display: inline-flex; align-items: center; gap: var(--s-2);
   min-height: var(--tap); padding: 0 var(--s-5); background: var(--gold); color: var(--on-gold); font: 700 var(--fs-note) var(--mono); border: 0;
   border-radius: var(--r-3); box-shadow: 0 var(--s-2) var(--s-6) var(--shadow); cursor: pointer; animation: rise 0.35s var(--ease); white-space: nowrap; }
-.map-toast[hidden] { display: none; }
+.map-toast[hidden], .hero[hidden] { display: none; }
 @keyframes rise { from { opacity: 0; transform: translate(-50%, var(--s-3)); } }
 
 /* ---------- shared ---------- */

@@ -289,7 +289,9 @@ based in my state?" in Cypher, and draws the chosen answer's contract path. Unde
 runs a second live Cypher query (the full path, the other subawards on the same prime -> sub pair, capped at 40, and both
 firms' states) and draws it as an interactive node-link graph: drag, zoom, pan, hover, click a node for its properties,
 and expand its neighbours with a one-hop query (`LIMIT 40`, never an unbounded variable-length path). The view is capped
-at 150 nodes. The drawing is our own SVG force layout in `web/graphview.js` (no library). A second tab, "The plan"
+at 150 nodes. The drawing is our own layered SVG layout in `web/graphview.js` (no library): department at the top, the
+subawards in a tidy grid, the firm and its state at the bottom, with the camera focused on the answer's path first. The hero map
+at the top of the page redraws to the selected answer's real path. A second tab, "The plan"
 (`#plan`), explains the problem, the pipeline and the test results. No server code, no key; the only outside request is
 the Inter and JetBrains Mono fonts from Google Fonts, with system fallbacks if they don't load.
 

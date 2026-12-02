@@ -46,18 +46,23 @@ Scope: prime contracts and their reported subcontracts, any action dated FY2024 
 ### How it uses Relate
 - **Single-file store** (`store/teaming.rl`) committed to the repo. One file, no server, no account.
 - **Cypher path queries** behind a small CLI (`teaming ask`). Answers come back as paths, not scores.
-- **MCP server** (`relate serve --mcp stdio --read-only`) so Claude Code can answer the same questions from the same file.
+- **MCP server** (`relate serve --mcp stdio --read-only`) so Claude Code can answer the same questions from the same file, with a one-page agent guide (`docs/AGENT_GUIDE.md`) that ships the meaning with the data: units, pitfalls and five tested queries.
+- **Vector similarity plus traversal in one query:** "which primes sub to firms like mine?" builds a 0-1 fingerprint per firm at query time (NAICS mix, buyer mix, prime share, award size, volume), ranks lookalikes with `vector.similarity.cosine`, then follows each lookalike to the primes that already sub to it, with the contract path.
 - **Full-text search** over contract descriptions for "what I sell", then graph traversal to buyers, winners and primes.
 - **Browser view:** Relate's WebAssembly build runs in the page, loads the teaming slice, and draws the contract path of the answer you pick.
 
 ### Measured result
 We wrote 20 questions and checked every answer against USAspending.gov's live public API with a script anyone can re-run (`eval/verify.py`). Graph queries got 20/20 right; keyword search over the same data as a flat CSV got 4/20. Because our question router was written from those questions, we reworded all 20 before running either system again: 18/20 vs 3/20. Flat search is faster (1.5 ms vs 55 ms median), but it cannot link a firm's prime contracts to its subcontracts. Questions, answers and scoring: `eval/` in the repo.
 
+We also tested the agent guide the way the post that inspired it did: a fresh Claude Code session that could reach only the read-only MCP server, on 6 of the 2- and 3-hop questions, with and without the guide in the prompt. Accuracy was the same (5/6 both ways); with the guide the agent used 15 turns instead of 33 and cost $0.95 instead of $1.68 (one run each; `eval/agent-guide-results.md`).
+
 ### Works with no key
 The store, the CLI and the MCP server need no API key. An optional layer lets a local Ollama model (qwen2.5:7b, free, no key) route questions the rules don't recognize; the graph still answers with the path. Any OpenAI-compatible endpoint can be set in `.env` (see `.env.example`); nobody needs to.
 
 ### What's next
-<NEXT_STEPS — e.g. more states and NAICS codes; keep honest and short>
+- More states and NAICS codes: the fetch and import already take them; the store grows with each.
+- Fix the two reworded questions the rule router still misses, and re-run the agent-guide test with more runs per question (one run each is noisy).
+- Refresh on a schedule: subawards are reported months late, so recent quarters fill in over time.
 
 ## Built with
 Relate (Neo4j), Cypher, Python, USAspending.gov API, Model Context Protocol (MCP), Claude Code, Docker

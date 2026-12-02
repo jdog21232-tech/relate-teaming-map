@@ -62,7 +62,7 @@ Tick each box only after checking it on the real repo or Devpost page, not from 
 | Criterion | Pts | Our evidence |
 |---|---|---|
 | Relate and connected context | 30 | Multi-hop path queries; every answer returns the path; single-file store; MCP |
-| Functionality and completeness | 25 | `teaming ask` templates: 19 question shapes and 12 Cypher templates working; eval 20/20 |
+| Functionality and completeness | 25 | `teaming ask` templates: 20 question shapes and 13 Cypher templates working; eval 20/20 |
 | Usefulness | 20 | Named user: small IT firm seeking federal work and teaming partners |
 | Documentation and reproducibility | 15 | Required README template; fresh-clone test result |
 | Creativity | 10 | Empty lane: no gallery entry covers federal contracting (as of Dec 1) |

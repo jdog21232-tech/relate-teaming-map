@@ -40,8 +40,12 @@ Measured result: on 20 questions whose answers are checked against USAspending.g
 Relate features used:
 - Cypher traversal over multi-hop paths (Agency → Award → Recipient → Subaward → small business). Each answer returns the path, not just a name.
 - Read-only queries with JSON envelope output (`--read-only --mode envelope`).
-- 10 parameterized Cypher templates in [`queries/`](queries/) (who buys, who wins, teaming partners, recompete radar, ...). Run them all with `python queries/run.py`, or one through the CLI: `relate query --database store/teaming.rl --read-only --param state=MN "$(cat queries/t04_teaming_partners.cypher)"`.
-- MCP server (`relate serve --mcp stdio --read-only`) so Claude Code and other agents can query the same file.
+- 13 parameterized Cypher templates in [`queries/`](queries/) (who buys, who wins, teaming partners, recompete radar, firms like mine, ...). Run them all with `python queries/run.py`, or one through the CLI: `relate query --database store/teaming.rl --read-only --param state=MN "$(cat queries/t04_teaming_partners.cypher)"`.
+- MCP server (`relate serve --mcp stdio --read-only`) so Claude Code and other agents can query the same file, with a one-page
+  agent guide ([`docs/AGENT_GUIDE.md`](docs/AGENT_GUIDE.md)) that ships the meaning with the data.
+- Vector similarity (`vector.similarity.cosine`) and graph traversal in one query: "firms like mine" ranks lookalike firms by a
+  0-1 fingerprint built at query time (NAICS mix, buyer mix, prime share, award size, volume), then follows each lookalike to
+  the primes that already sub to it ([`queries/t13_firms_like_mine.cypher`](queries/t13_firms_like_mine.cypher)).
 - Full-text indexes (`CREATE FULLTEXT INDEX`, then `SEARCH ... IN (FULLTEXT INDEX ...)` in Cypher) over award, subaward, PSC and NAICS descriptions: "we sell cybersecurity services" finds the matching contracts, then the graph walks to their buyers, winners and the primes that sub that work out (`teaming ask`, templates T11 and T12).
 - Transactions for the import (`teaming/import.py`).
 
@@ -96,8 +100,10 @@ and answer with the base image already pulled, so allow 1 to 2 minutes cold.
          path: Department of Defense -> Department of the Army -> W6QK ACC-ORLANDO -> W900KK24F0705 -> 4104289137 -> SUPERIOR ACCESS SOLUTIONS INC
    ```
 
-   `teaming ask --list` shows the 19 question shapes it understands; `--explain` prints the Cypher it ran.
+   `teaming ask --list` shows the 20 question shapes it understands; `--explain` prints the Cypher it ran.
    Another one: `teaming ask "Regency Consulting also works as a subcontractor. Under which prime, and for which sub-agency?"`
+   New shape, similarity plus connections: `teaming ask "Which primes already subcontract to firms like Regency Consulting?"`
+   (lookalike firms ranked by vector similarity, then the primes that sub to them, each with its contract path).
 
 4. Run any Cypher directly against the store:
 
@@ -112,8 +118,17 @@ and answer with the base image already pulled, so allow 1 to 2 minutes cold.
    ```
 
    Open Claude Code in the repo folder and approve the `teaming-map` server when asked (check with `claude mcp get teaming-map`).
-   It exposes `read_cypher` (read-only; writes are refused) and `get_schema`. Try: "Using the teaming-map tools, which primes
-   subcontract to Iowa-based firms? Show the contract path." The templates in `queries/` are good starting Cypher.
+   From any other folder, add it once with an absolute store path:
+
+   ```bash
+   claude mcp add teaming-map -- relate serve --database <abs path>/store/teaming.rl --mcp stdio --read-only
+   ```
+
+   It exposes `read_cypher` (read-only; writes are refused) and `get_schema`. **Attach [`docs/AGENT_GUIDE.md`](docs/AGENT_GUIDE.md)
+   to your first message**: one page with every label, relationship and property (units, meaning), the pitfalls (one firm with
+   several UEIs, sub-agency codes vs names, stub awards, subaward reporting lag) and five tested example queries. Try: "Using
+   the teaming-map tools, which primes subcontract to Iowa-based firms? Show the contract path." Measured effect of the guide:
+   [`eval/agent-guide-results.md`](eval/agent-guide-results.md).
 
 6. Rebuild the graph from public data (optional; USAspending prepares the download on request, 1 to 12 minutes, and import takes about 1 second):
 

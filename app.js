@@ -1,6 +1,7 @@
 // Teaming Map browser view: tabs, the question, the contract path (in the list and in the hero map), and the live graph.
 import { openGraph, counts, departments, partners, path, graph, expand, network, stats, PARTNERS, PATH, WARM_INTROS, RIVALS, FAMILY, DERIVE } from "./graph.js?v=20261203a";
 import { createGraphView, caption, short, MAX_NODES } from "./graphview.js?v=20261203a";
+import { openDetails } from "./details.js?v=20261203c";
 
 const $ = (id) => document.getElementById(id);
 const money = (n) => (n == null ? "" : "$" + Math.round(n).toLocaleString("en-US"));
@@ -270,8 +271,9 @@ function showPath(key, { user = false } = {}) {
     `<li><button type="button" class="node${i === steps.length - 1 ? " focal" : ""}" data-i="${i}" title="Highlight this step in the map">` +
     `<span class="kind"><i class="k-${label}"></i>${kind}</span><span class="name">${esc(name)}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ""}</button></li>` +
     (i < edges.length ? `<li class="edge" aria-hidden="true">${edges[i]}</li>` : "")).join("");
-  $("proof").innerHTML = `<a class="btn btn-gold btn-sm contract-link" href="${esc(p.url)}" target="_blank" rel="noopener">` +
+  $("proof").innerHTML = `<span class="proof-btns"><a class="btn btn-gold btn-sm contract-link" href="${esc(p.url)}" target="_blank" rel="noopener">` +
     `Open contract ${esc(p.piid)} on USAspending.gov <span aria-hidden="true">&#8599;</span></a>` +
+    detailsBtn(p.url, { piid: p.piid, prime: p.prime, obligated: p.obligated }) + "</span>" +
     `<span class="proof-note">${p.hops} relationships in the graph. The contract page lists this subaward under &ldquo;Sub-Awards&rdquo;.</span>`;
   $("cypher").textContent = PARTNERS.trim() + "\n\n// then, for the chosen answer:\n" + PATH.trim();
   drawHeroMap(p);
@@ -432,6 +434,18 @@ const CERTS = { small_business: "small business", woman_owned: "woman-owned", ve
   hubzone: "HUBZone", sba_8a: "SBA 8(a)", minority_owned: "minority-owned" };
 const contractBtn = (url, piid, verb) => `<a class="btn btn-gold btn-sm contract-link side-link" href="${esc(url)}" target="_blank" rel="noopener">` +
   `${verb}${piid ? " " + esc(piid) : ""} on USAspending.gov <span aria-hidden="true">&#8599;</span></a>`;
+// "Contract details": a window that reads the contract live from USAspending's public API (web/details.js).
+const detailsInfo = new Map();
+function detailsBtn(url, info, extra = "") {
+  detailsInfo.set(url, info);
+  return `<button type="button" class="btn btn-ghost btn-sm details-btn${extra}" data-details="${esc(url)}" aria-haspopup="dialog">` +
+    `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>` +
+    `Contract details</button>`;
+}
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-details]");
+  if (b) openDetails(b.dataset.details, detailsInfo.get(b.dataset.details));
+});
 function statLines(label, r) {
   const li = (big, text) => `<li><b>${esc(big)}</b>${esc(text)}</li>`;
   if (r.awards != null && "obligated" in r) return [li(num(r.awards), r.awards === 1 ? " prime award" : " prime awards"),
@@ -464,8 +478,10 @@ function showSide(n) {
   }).join("") + (certs.length ? `<dt>Certifications</dt><dd>${esc(certs.join(" · "))}</dd>` : "");
   const st = stats(db, n.label, p.key);
   const done = expanded.has(n.id), deg = view.degreeShown(n.id);
-  const link = n.label === "Award" && p.url ? contractBtn(p.url, "", "Open this contract")
-    : n.label === "Subaward" && st?.row.url ? contractBtn(st.row.url, st.row.piid, "Open prime contract") : "";
+  const link = n.label === "Award" && p.url ? contractBtn(p.url, "", "Open this contract") +
+      detailsBtn(p.url, { piid: p.piid, prime: st?.row.prime, obligated: p.obligated, description: p.description }, " side-link")
+    : n.label === "Subaward" && st?.row.url ? contractBtn(st.row.url, st.row.piid, "Open prime contract") +
+      detailsBtn(st.row.url, { piid: st.row.piid, prime: st.row.prime }, " side-link") : "";
   $("side").innerHTML = `<span class="kind"><i class="k-${n.label}"></i>${KIND[n.label]} &middot; :${n.label}</span>` +
     `<h4>${esc(caption(n))}</h4>` + link +
     (st ? `<div class="side-stats"><p class="side-h">In this graph <span>live query, ${st.ms.toFixed(1)} ms</span></p><ul>${statLines(n.label, st.row)}</ul></div>` : "") +

@@ -395,8 +395,12 @@ dl.props dd { margin: 0; overflow-wrap: anywhere; }
 /* ---------- the plan ---------- */
 .plan-top { display: grid; gap: var(--gutter); grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 1024px) { .plan-top { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
-.intro { font-size: var(--fs-0); line-height: 1.5; color: var(--ink-2); max-width: 46ch; margin-top: var(--s-3); }
+.intro { font-size: var(--fs-0); line-height: 1.5; color: var(--ink-2); max-width: 68ch; margin-top: var(--s-3); }
 @media (min-width: 768px) { .intro { font-size: var(--fs-1); } }
+.tldr { list-style: none; margin: var(--s-4) 0 0; padding: 0; display: grid; gap: var(--s-2); max-width: 76ch; }
+.tldr li { position: relative; padding-left: var(--s-5); color: var(--ink-2); font-size: 0.9375rem; line-height: 1.5; }
+.tldr li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: var(--s-2); height: var(--s-2); border-radius: 2px; background: var(--gold); }
+.tldr b { margin-right: var(--s-2); font: 700 var(--fs--1)/1.4 var(--mono); color: var(--gold-ink); letter-spacing: 0.08em; text-transform: uppercase; }
 .about { padding: var(--s-4); background: linear-gradient(160deg, var(--gold-soft), var(--panel) 60%); }
 .eyebrow { font: 600 var(--fs--1) var(--mono); color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; }
 .about h3 { margin: var(--s-1) 0 var(--s-2); font-size: var(--fs-1); }

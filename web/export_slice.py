@@ -4,7 +4,8 @@
 Relate's WASM build cannot open a .rl file (it runs `:memory:`, or OPFS in a worker), so the page loads this
 slice into an in-memory Relate database in the browser. The slice is every prime -> sub chain in the graph:
 Agency <- SubAgency <- Office <- Award -> Subaward -> Recipient (sub), Award -> Recipient (prime), and each
-firm's home state. Long descriptions are left out to keep it small. The derived TEAMED_WITH links and Family
+firm's home state. Award NAICS / PSC / set-aside codes are folded into award properties and long text is cut to
+180 characters to keep it small. The derived TEAMED_WITH links and Family
 nodes are not exported: the page builds them after loading with the same Cypher as teaming/import.py (DERIVE).
 
 Usage: python web/export_slice.py   (re-run after teaming/import.py)
@@ -23,13 +24,20 @@ def main():
     q = db.execute
     nodes = {
         "Award": q("MATCH (a:Award) WHERE EXISTS { (a)-[:HAS_SUBAWARD]->() } "
-                   "RETURN a.key AS key, a.piid AS piid, a.obligated AS obligated, a.stub AS stub, a.url AS url").data(),
-        "Subaward": q("MATCH (s:Subaward) RETURN s.key AS key, s.number AS number, s.amount AS amount, s.fy AS fy").data(),
+                   "OPTIONAL MATCH (a)-[:CLASSIFIED_AS]->(n:NAICS) OPTIONAL MATCH (a)-[:CLASSIFIED_AS]->(c:PSC) "
+                   "OPTIONAL MATCH (a)-[:SET_ASIDE_FOR]->(sa:SetAside) "
+                   "RETURN a.key AS key, a.piid AS piid, a.obligated AS obligated, a.stub AS stub, a.url AS url, "
+                   "a.award_type AS award_type, a.description AS description, a.start_date AS start_date, a.end_date AS end_date, "
+                   "a.potential_value AS potential_value, a.parent_piid AS parent_piid, "
+                   "n.code + ' ' + n.description AS naics, c.code + ' ' + c.description AS psc, sa.name AS set_aside").data(),
+        "Subaward": q("MATCH (s:Subaward) RETURN s.key AS key, s.number AS number, s.amount AS amount, s.fy AS fy, "
+                      "s.action_date AS action_date, s.description AS description").data(),
         "Recipient": q("MATCH (r:Recipient) WHERE EXISTS { (r)<-[:SUBAWARDED_TO]-() } "
                        "OR EXISTS { (r)<-[:AWARDED_TO]-(:Award)-[:HAS_SUBAWARD]->() } "
                        "RETURN r.key AS key, r.name AS name, r.uei AS uei, r.woman_owned AS woman_owned, "
                        "r.veteran_owned AS veteran_owned, r.small_business AS small_business, "
-                       "r.parent_uei AS parent_uei, r.parent_name AS parent_name, r.city AS city, r.state AS state").data(),
+                       "r.parent_uei AS parent_uei, r.parent_name AS parent_name, r.city AS city, r.state AS state, "
+                       "r.hubzone AS hubzone, r.sba_8a AS sba_8a, r.sdvosb AS sdvosb, r.minority_owned AS minority_owned").data(),
         "Office": q("MATCH (o:Office)<-[:AWARDED_BY]-(a:Award) WHERE EXISTS { (a)-[:HAS_SUBAWARD]->() } "
                     "RETURN DISTINCT o.code AS key, o.name AS name").data(),
         "SubAgency": q("MATCH (s:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award) WHERE EXISTS { (a)-[:HAS_SUBAWARD]->() } "
@@ -55,8 +63,13 @@ def main():
     for t, fl, tl, cypher in groups:
         pairs = [[r["f"], r["t"]] for r in q(cypher).data() if r["f"] in keep[fl] and r["t"] in keep[tl]]
         out_rels.append({"type": t, "from": fl, "to": tl, "pairs": pairs})
-    # Drop nulls so the browser's `SET n = row` writes only real properties.
-    nodes = {k: [{p: v for p, v in n.items() if v is not None} for n in rows] for k, rows in nodes.items()}
+    # Drop nulls (and false flags) so the browser's `SET n = row` writes only real properties; long free text is cut.
+    def tidy(v):
+        if isinstance(v, str) and len(v) > 180:
+            return v[:177].rstrip() + "..."
+        return v
+    nodes = {k: [{p: tidy(v) for p, v in n.items() if v is not None and v is not False or p == "stub"} for n in rows]
+             for k, rows in nodes.items()}
     slice_ = {"source": "store/teaming.rl", "nodes": nodes, "rels": out_rels}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(slice_, separators=(",", ":")))

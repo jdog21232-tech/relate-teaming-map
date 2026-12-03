@@ -171,3 +171,47 @@ export function expand(db, label, key) {
   const r = exec(db, cypher, { key });
   return { ...collectPaths(r.rows), rows: r.rows.length, ms: performance.now() - t0, cypher: cypher.trim(), capped: r.rows.length >= EXPAND_LIMIT };
 }
+
+// Live numbers for one node in the side panel (one read-only query per click; nothing is precomputed).
+const BUYER = {
+  Agency: "(n:Agency {key: $key})<-[:PART_OF]-(:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)",
+  SubAgency: "(n:SubAgency {key: $key})<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award)",
+  Office: "(n:Office {key: $key})<-[:AWARDED_BY]-(a:Award)",
+};
+export const STATS = {
+  ...Object.fromEntries(Object.entries(BUYER).map(([label, m]) => [label, `
+MATCH ${m}
+WITH DISTINCT a
+WITH collect(a) AS awards, sum(a.obligated) AS obligated
+UNWIND awards AS a
+MATCH (a)-[:AWARDED_TO]->(p:Recipient)
+MATCH (a)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(b:Recipient)
+RETURN size(awards) AS awards, obligated, count(DISTINCT p) AS primes, count(DISTINCT s) AS subawards,
+       sum(s.amount) AS subbed, count(DISTINCT b) AS subs`])),
+  Award: `
+MATCH (a:Award {key: $key})-[:AWARDED_TO]->(p:Recipient)
+OPTIONAL MATCH (a)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(b:Recipient)
+RETURN p.name AS prime, count(DISTINCT s) AS subawards, sum(s.amount) AS subbed, count(DISTINCT b) AS subs`,
+  Subaward: `
+MATCH (s:Subaward {key: $key})<-[:HAS_SUBAWARD]-(a:Award)-[:AWARDED_TO]->(p:Recipient)
+MATCH (s)-[:SUBAWARDED_TO]->(b:Recipient)
+RETURN a.piid AS piid, a.url AS url, p.name AS prime, b.name AS sub`,
+  Recipient: `
+MATCH (r:Recipient {key: $key})
+OPTIONAL MATCH (r)-[:IN_FAMILY]->(f:Family)
+RETURN COUNT { (r)<-[:AWARDED_TO]-(:Award) } AS awards,
+       COUNT { (r)-[:TEAMED_WITH]->(:Recipient) } AS subs,
+       COUNT { (r)<-[:SUBAWARDED_TO]-(:Subaward) } AS subawards,
+       COUNT { (r)<-[:TEAMED_WITH]-(:Recipient) } AS primes,
+       f.name AS family, f.members AS members`,
+  Place: `
+MATCH (pl:Place {key: $key})
+RETURN COUNT { (pl)<-[:LOCATED_IN]-(:Recipient) } AS firms`,
+};
+export function stats(db, label, key) {
+  const cypher = STATS[label];
+  if (!cypher) return null;
+  const t0 = performance.now();
+  const row = run(db, cypher, { key })[0] || {};
+  return { row, ms: performance.now() - t0, cypher: cypher.trim() };
+}

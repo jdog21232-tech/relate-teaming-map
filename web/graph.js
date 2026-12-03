@@ -2,7 +2,7 @@
 // Shared by index.html and the Node smoke test (web/smoke.mjs). Relate's own Cypher runs here; nothing is faked.
 import init, { RelateDb } from "./vendor/relate-wasm/relate.js";
 
-const KEY = { Award: "key", Subaward: "key", Recipient: "key", Office: "key", SubAgency: "key", Agency: "key", Place: "key", Family: "key" };
+const KEY = { Award: "key", Subaward: "key", Recipient: "key", Office: "key", SubAgency: "key", Agency: "key", Place: "key", Family: "key", Vehicle: "key" };
 
 function exec(db, cypher, params) {
   const r = JSON.parse(db.execute(cypher, params ? JSON.stringify(params) : null));
@@ -15,7 +15,7 @@ function run(db, cypher, params) {
 
 // Derived links, built in the browser right after loading, with the same Cypher as teaming/import.py DERIVE
 // (tests/test_derive.py keeps the two equal). TEAMED_WITH: one link per prime -> sub pair. Family: firms that
-// report the same parent company, where 2+ of them are present.
+// report the same parent company, where 2+ of them are present. Vehicle: the umbrella contract (IDV) that 2+ orders here share.
 export const DERIVE = {
   TEAMED_WITH: `MATCH (p:Recipient)<-[:AWARDED_TO]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(b:Recipient)
 WHERE p <> b
@@ -26,6 +26,11 @@ WITH r.parent_uei AS pu, collect(r) AS members, max(r.parent_name) AS pname
 WHERE size(members) >= 2
 CREATE (f:Family {key: pu, uei: pu, name: coalesce(pname, pu), members: size(members)})
 WITH f, members UNWIND members AS m CREATE (m)-[:IN_FAMILY]->(f)`,
+  Vehicle: `MATCH (a:Award) WHERE a.parent_piid IS NOT NULL AND size(split(a.key, '_')) = 6
+WITH 'CONT_IDV_' + split(a.key, '_')[4] + '_' + split(a.key, '_')[5] AS vk, a.parent_piid AS piid, collect(a) AS orders
+WHERE size(orders) >= 2
+CREATE (v:Vehicle {key: vk, piid: piid, orders: size(orders), url: 'https://www.usaspending.gov/award/' + vk + '/'})
+WITH v, orders UNWIND orders AS o CREATE (o)-[:UNDER]->(v)`,
 };
 
 export async function openGraph(slice, wasm) {
@@ -80,7 +85,7 @@ export const PATH = `
 MATCH p = (g:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(o:Office)<-[:AWARDED_BY]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward {key: $key})-[:SUBAWARDED_TO]->(sub:Recipient)
 MATCH (a)-[:AWARDED_TO]->(prime:Recipient)
 OPTIONAL MATCH (sub)-[:LOCATED_IN]->(home:Place)
-RETURN g.name AS agency, sa.name AS subagency, o.name AS office, a.piid AS piid, a.url AS url, a.obligated AS obligated,
+RETURN g.name AS agency, sa.name AS subagency, o.name AS office, a.key AS award_key, a.piid AS piid, a.url AS url, a.obligated AS obligated,
        prime.name AS prime, prime.key AS prime_key, sub.key AS sub_key, s.number AS number, s.amount AS amount, s.fy AS fy, sub.name AS sub,
        collect(DISTINCT home.key) AS home, sub.woman_owned AS woman_owned, sub.veteran_owned AS veteran_owned,
        sub.small_business AS small_business, length(p) AS hops`;
@@ -110,10 +115,20 @@ MATCH (me:Recipient {key: $key})-[:IN_FAMILY]->(f:Family)<-[:IN_FAMILY]-(m:Recip
 WITH f, m, COUNT { (m)-[:TEAMED_WITH]->(:Recipient) } AS partners, COUNT { (m)<-[:AWARDED_TO]-(:Award) } AS awards
 RETURN f.name AS family, f.members AS members, m.name AS name, m.city AS city, m.state AS state, partners, awards
 ORDER BY partners DESC, awards DESC, name LIMIT 8`;
-export const network = (db, subKey, primeKey) => ({
+// Same umbrella: the other orders placed under this answer's umbrella contract (key = the prime award), with the subs on each.
+export const UMBRELLA = `
+MATCH (a:Award {key: $key})-[:UNDER]->(v:Vehicle)<-[:UNDER]-(o:Award)-[:AWARDED_TO]->(p:Recipient)
+WHERE o <> a
+OPTIONAL MATCH (o)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(b:Recipient)
+WITH v, o, p, count(DISTINCT s) AS subawards, sum(s.amount) AS subbed, collect(DISTINCT b.name)[0..3] AS subs
+RETURN v.piid AS vehicle, v.orders AS orders, v.url AS vehicle_url, o.piid AS piid, o.url AS url, o.description AS work,
+       o.obligated AS obligated, p.name AS prime, subawards, subbed, subs
+ORDER BY subawards DESC, obligated DESC LIMIT 8`;
+export const network = (db, subKey, primeKey, awardKey) => ({
   intros: run(db, WARM_INTROS, { key: subKey }),
   rivals: run(db, RIVALS, { key: subKey }),
   family: run(db, FAMILY, { key: primeKey }),
+  umbrella: awardKey ? run(db, UMBRELLA, { key: awardKey }) : [],
 });
 
 // The graph behind one answer (a prime -> sub pair, picked by one of its subawards): the full contract path,

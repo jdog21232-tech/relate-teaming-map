@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=20261203c">
+<link rel="stylesheet" href="style.css?v=20261203d">
 <link rel="modulepreload" href="graph.js">
 </head>
 <body>
@@ -169,6 +169,8 @@
           <span class="nt-d">Firms that sub to the same primes you do: competitors, or partners for a joint bid.</span></button>
         <button type="button" role="tab" id="nt-3" aria-controls="np-3" aria-selected="false" tabindex="-1"><span class="nt-h">Prime&rsquo;s family <span class="nt-n" id="nn-3"></span></span>
           <span class="nt-d">Sister business units of this prime (same parent company), so one relationship reaches all of them.</span></button>
+        <button type="button" role="tab" id="nt-4" aria-controls="np-4" aria-selected="false" tabindex="-1"><span class="nt-h">Same umbrella <span class="nt-n" id="nn-4"></span></span>
+          <span class="nt-d">Other orders this prime placed under the same umbrella contract (IDIQ, BPA), and the subs who worked them.</span></button>
       </div>
       <div class="seg-panel" role="tabpanel" id="np-1" aria-labelledby="nt-1">
         <p class="net-q" id="nq-1"></p><ol class="net-list" id="nl-1"></ol>
@@ -178,6 +180,9 @@
       </div>
       <div class="seg-panel" role="tabpanel" id="np-3" aria-labelledby="nt-3" hidden>
         <p class="net-q" id="nq-3"></p><ol class="net-list" id="nl-3"></ol>
+      </div>
+      <div class="seg-panel" role="tabpanel" id="np-4" aria-labelledby="nt-4" hidden>
+        <p class="net-q" id="nq-4"></p><ol class="net-list" id="nl-4"></ol>
       </div>
       <details class="cy">
         <summary>Cypher for these answers</summary>
@@ -296,7 +301,7 @@
           <li><span class="ico sq-clip"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="10" cy="18" r="2.5"/><path d="M8.4 6.4l7.2 1.2M7 8.3l2.2 7.4M16.4 10l-4.8 6"/></svg></span>
             <div><span class="step">Step 2</span><b>Build the graph</b><p>Import plus count checks into one file, <code>store/teaming.rl</code>.</p></div></li>
           <li><span class="ico sq-clip"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/></svg></span>
-            <div><span class="step">Step 3</span><b>Ask</b><p>24 question shapes, 17 Cypher templates. Optional free local model (off by default) for plain English.</p></div></li>
+            <div><span class="step">Step 3</span><b>Ask</b><p>25 question shapes, 18 Cypher templates. Optional free local model (off by default) for plain English.</p></div></li>
           <li><span class="ico sq-clip"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v6h6M5 10l6 6 4-4 4 4"/><circle cx="19" cy="18" r="2"/></svg></span>
             <div><span class="step">Step 4</span><b>Answer + path</b><p>From the CLI, from Claude Code over MCP, or in this page.</p></div></li>
           <li><span class="ico sq-clip"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
@@ -317,7 +322,7 @@
               <tr><th scope="row">Scope</th><td>Prime contracts and their reported subcontracts, FY2024&ndash;FY2026</td></tr>
               <tr><th scope="row">Where</th><td>Work in the five states, plus any sub won by a firm based there</td></tr>
               <tr><th scope="row">What</th><td>IT, engineering, consulting and facilities-support NAICS codes</td></tr>
-              <tr><th scope="row">Size</th><td>11,476 nodes &middot; 36,930 links &middot; 4,929 awards &middot; 3,554 subawards &middot; 1,383 firms &middot; 813 teaming links &middot; 47 corporate families, in one 16.5 MB file.
+              <tr><th scope="row">Size</th><td>11,939 nodes &middot; 40,521 links &middot; 4,929 awards &middot; 3,554 subawards &middot; 1,383 firms &middot; 813 teaming links &middot; 47 corporate families &middot; 463 umbrella contracts, in one 17.0 MB file.
                 This page loads only the prime&rarr;sub slice (counted live in the header).</td></tr>
               <tr><th scope="row">Firms like mine</th><td>Profiles each firm at query time (work types, award count and size, agencies), ranks lookalikes
                 by cosine similarity, then follows the links to primes already subbing to them, in one Cypher query</td></tr>
@@ -471,6 +476,6 @@
   </div>
 </footer>
 
-<script type="module" src="app.js?v=20261203c"></script>
+<script type="module" src="app.js?v=20261203d"></script>
 </body>
 </html>

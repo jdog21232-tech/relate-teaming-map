@@ -321,6 +321,9 @@ FULLTEXT = {"award_text": "Award", "subaward_text": "Subaward", "psc_text": "PSC
 #   It turns the 4-hop contract chain into one hop, so "who can introduce me" and "who are my rivals" become short
 #   paths over a network of 813 working relationships.
 # - Family + IN_FAMILY: firms that report the same parent company (parent_uei), only where 2+ of them are in the graph.
+# - Vehicle + UNDER: the umbrella contract (IDV: IDIQ, BPA, GWAC...) an order was placed under, from the award key
+#   CONT_AWD_<piid>_<agency>_<parent piid>_<parent agency>, only where 2+ of our orders share it. Its key is USAspending's
+#   own IDV id, so its url opens the umbrella contract page.
 DERIVE = {
     "TEAMED_WITH": """MATCH (p:Recipient)<-[:AWARDED_TO]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(b:Recipient)
 WHERE p <> b
@@ -331,11 +334,17 @@ WITH r.parent_uei AS pu, collect(r) AS members, max(r.parent_name) AS pname
 WHERE size(members) >= 2
 CREATE (f:Family {key: pu, uei: pu, name: coalesce(pname, pu), members: size(members)})
 WITH f, members UNWIND members AS m CREATE (m)-[:IN_FAMILY]->(f)""",
+    "Vehicle": """MATCH (a:Award) WHERE a.parent_piid IS NOT NULL AND size(split(a.key, '_')) = 6
+WITH 'CONT_IDV_' + split(a.key, '_')[4] + '_' + split(a.key, '_')[5] AS vk, a.parent_piid AS piid, collect(a) AS orders
+WHERE size(orders) >= 2
+CREATE (v:Vehicle {key: vk, piid: piid, orders: size(orders), url: 'https://www.usaspending.gov/award/' + vk + '/'})
+WITH v, orders UNWIND orders AS o CREATE (o)-[:UNDER]->(v)""",
 }
 
 
 def derive(db):
     db.execute("CREATE CONSTRAINT family_key IF NOT EXISTS FOR (n:Family) REQUIRE n.key IS UNIQUE")
+    db.execute("CREATE CONSTRAINT vehicle_key IF NOT EXISTS FOR (n:Vehicle) REQUIRE n.key IS UNIQUE")
     for q in DERIVE.values():
         db.execute(q)
 
@@ -381,6 +390,12 @@ def verify(db, g, n_primes, n_subs):
         "RETURN count(*) AS c")
     checks["Family members with a different parent_uei"] = (
         "MATCH (r:Recipient)-[:IN_FAMILY]->(f:Family) WHERE r.parent_uei <> f.uei RETURN count(r) AS c")
+    checks["Orders under a Vehicle with a different parent_piid"] = (
+        "MATCH (a:Award)-[:UNDER]->(v:Vehicle) WHERE a.parent_piid <> v.piid RETURN count(a) AS c")
+    checks["Vehicles whose order count does not match their UNDER links"] = (
+        "MATCH (v:Vehicle) WHERE COUNT { (v)<-[:UNDER]-(:Award) } <> v.orders OR v.orders < 2 RETURN count(v) AS c")
+    checks["Awards under more than one Vehicle"] = (
+        "MATCH (a:Award) WHERE COUNT { (a)-[:UNDER]->(:Vehicle) } > 1 RETURN count(a) AS c")
     for label, q in checks.items():
         bad = db.execute(q).single()["c"]
         ok &= bad == 0

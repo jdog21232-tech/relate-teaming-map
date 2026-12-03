@@ -36,10 +36,12 @@ const nFam = JSON.parse(db.execute("MATCH (f:Family) RETURN count(f) AS c", null
 // Busiest sub in the slice, so every list has rows to check.
 const busy = JSON.parse(db.execute("MATCH (p:Recipient)-[:TEAMED_WITH]->(s:Recipient) WITH s, count(p) AS n ORDER BY n DESC LIMIT 1 RETURN s.key AS k, s.name AS name", null)).rows[0];
 const fam = JSON.parse(db.execute("MATCH (r:Recipient)-[:IN_FAMILY]->() RETURN r.key AS k LIMIT 1", null)).rows[0];
-const net = network(db, busy.k, fam.k);
-console.log("network", { teamed: nTeamed, families: nFam, firm: busy.name, intros: net.intros.length, rivals: net.rivals.length, family: net.family.length, firstIntro: net.intros[0] });
+const nVeh = JSON.parse(db.execute("MATCH (v:Vehicle) RETURN count(v) AS c", null)).rows[0].c;
+const ord = JSON.parse(db.execute("MATCH (a:Award)-[:UNDER]->(:Vehicle) RETURN a.key AS k LIMIT 1", null)).rows[0];
+const net = network(db, busy.k, fam.k, ord.k);
+console.log("network", { teamed: nTeamed, families: nFam, firm: busy.name, intros: net.intros.length, rivals: net.rivals.length, family: net.family.length, vehicles: nVeh, umbrella: net.umbrella.length, firstIntro: net.intros[0] });
 
-const ok = nTeamed === 813 && nFam > 0 && net.intros.length && net.rivals.length && net.family.length && rows.length && p && p.hops === 5 && g.nodes.size >= 7 && g.pathIds.length === 6 && need.every((l) => labels[l] > 0)
+const ok = nTeamed === 813 && nFam > 0 && nVeh > 0 && net.intros.length && net.rivals.length && net.family.length && net.umbrella.length && rows.length && p && p.hops === 5 && g.nodes.size >= 7 && g.pathIds.length === 6 && need.every((l) => labels[l] > 0)
   && connected && e.nodes.size > 1 && e.rows <= 40;
 if (!ok) { console.error("SMOKE FAILED"); process.exit(1); }
 console.log("smoke ok");

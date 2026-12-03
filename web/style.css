@@ -585,7 +585,9 @@ footer p { max-width: 90ch; }
 
 /* network: the three choices are the tabs */
 .net-tabs { display: grid !important; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); padding: 0; background: none; border: 0; width: 100%; }
-@media (min-width: 768px) { .net-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 768px) { .net-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .net-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.net-q a { color: var(--accent); font-weight: 600; }
 .net-tabs button { display: grid; gap: var(--s-1); text-align: left; padding: var(--s-3) var(--s-4) !important; min-height: 0; border: 1px solid var(--line-2); border-radius: var(--r-3); background: var(--bg-2); color: var(--ink-2); font: inherit; }
 .net-tabs button:hover { border-color: var(--gold); color: var(--ink); }
 .net-tabs button[aria-selected="true"] { background: var(--gold-soft); border-color: var(--gold); color: var(--ink); box-shadow: inset 4px 0 0 var(--gold); }

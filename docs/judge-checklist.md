@@ -10,7 +10,7 @@ Tick each box only after checking it on the real repo or Devpost page, not from 
 - [ ] Repo topic `relate` added (required)
 - [ ] Repo topic `relate-neo4j-hackathon` added (recommended)
 - [ ] Repo stays public and tagged through Dec 17, 2026
-- [ ] Persistent Relate store committed: `store/teaming.rl` (single file), under 100 MB (16.5 MB), opens with `relate`
+- [ ] Persistent Relate store committed: `store/teaming.rl` (single file), under 100 MB (17.0 MB), opens with `relate`
 - [ ] Relate actually runs in the project (not prompt-only)
 - [ ] Demo video 1 to 2 minutes, our own work, viewable with no login: <VIDEO_URL>
 - [ ] Core features work with no API key
@@ -18,7 +18,7 @@ Tick each box only after checking it on the real repo or Devpost page, not from 
 - [ ] LLM write guard: `python -m unittest discover tests` passes
 - [ ] Browser view: `python3 -m http.server 8000 -d web` then http://localhost:8000 loads Relate WASM and draws a path; `node web/smoke.mjs` passes; vendored Relate WASM keeps its Apache-2.0 `LICENSE`
 - [ ] GitHub Pages: source = `gh-pages` branch (an exact copy of `web/`, `node web/smoke.mjs` passes before each update); https://jdog21232-tech.github.io/relate-teaming-map/ loads and draws a path
-- [ ] https://jdog21232-tech.github.io/relate-teaming-map/ loads in a private window, shows "5,632 nodes, 10,953 relationships" and draws a 6-box path; `.wasm` served as `application/wasm` (DevTools -> Network). Sub-path tested locally Dec 2 by serving the repo root and opening `/web/`
+- [ ] https://jdog21232-tech.github.io/relate-teaming-map/ loads in a private window, shows "5,779 nodes, 11,468 relationships" and draws a 6-box path; `.wasm` served as `application/wasm` (DevTools -> Network). Sub-path tested locally Dec 2 by serving the repo root and opening `/web/`
 - [ ] No shared access codes or keys handed to judges
 - [ ] AI tools disclosed (Claude Code, and anything in `notes/ai-use.md`)
 - [ ] Third-party tools and data disclosed (Relate, USAspending.gov, Python libraries)
@@ -59,7 +59,7 @@ Tick each box only after checking it on the real repo or Devpost page, not from 
 - [ ] Screenshots: `docs/screenshots/web-view.png` (browser view, desktop), `docs/screenshots/web-view-phone.png` (phone width)
 - [ ] Gallery: upload the 11 images in `docs/gallery/` (1600x900, in file order) with the captions from `docs/gallery/CAPTIONS.md`
 - [ ] README top shows `docs/img/demo.gif` (12.6 s, 0.4 MB) and the "Judge tour (5 minutes)" section; every tour command re-run before submitting and its output still matches
-- [ ] `docs/img/graph-model.svg` counts still match the store (11,476 nodes, 36,930 relationships) if the store is rebuilt
+- [ ] `docs/img/graph-model.svg` counts still match the store (11,939 nodes, 40,521 relationships) if the store is rebuilt
 - [ ] Devpost "Try it" has the Pages link; MCP evidence linked: `eval/mcp-session.md`
 - [ ] Measured result in tagline matches `eval/results.md` exactly
 - [ ] Owner reviews and submits (Claude does not submit)
@@ -68,7 +68,7 @@ Tick each box only after checking it on the real repo or Devpost page, not from 
 | Criterion | Pts | Our evidence |
 |---|---|---|
 | Relate and connected context | 30 | Multi-hop path queries; every answer returns the path; single-file store; MCP |
-| Functionality and completeness | 25 | `teaming ask` templates: 24 question shapes and 17 Cypher templates working; eval 20/20 |
+| Functionality and completeness | 25 | `teaming ask` templates: 25 question shapes and 18 Cypher templates working; eval 20/20 |
 | Usefulness | 20 | Named user: small IT firm seeking federal work and teaming partners |
 | Documentation and reproducibility | 15 | Required README template; fresh-clone test result |
 | Creativity | 10 | Empty lane: no gallery entry covers federal contracting (as of Dec 1) |

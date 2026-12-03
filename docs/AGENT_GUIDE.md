@@ -8,7 +8,7 @@ U.S. federal prime contracts (award types A-D) and the subcontracts reported und
 action dated FY2024-FY2026 (2023-10-01 to 2026-09-30). Prime NAICS: 541511, 541512, 541519 (= "IT"), 518210, 541330,
 541611, 541690, 561210. Prime work performed in SD, MN, IA, NE, ND, plus every subaward performed there or won by a firm
 based there. 4,929 Award (869 `stub`), 3,554 Subaward, 1,383 Recipient, 564 Office, 107 SubAgency, 38 Agency, 511 Place,
-47 Family.
+47 Family, 463 Vehicle.
 
 ```
 (Agency)<-[:PART_OF]-(SubAgency)<-[:PART_OF]-(Office)<-[:AWARDED_BY]-(Award)-[:AWARDED_TO]->(Recipient)   prime
@@ -20,6 +20,8 @@ A firm is one Recipient whether prime, sub or both. Prime -> sub = `(prime)<-[:A
 Shortcut (derived at import from that chain): `(prime)-[:TEAMED_WITH {subawards, awards, dollars}]->(sub)`, 813 links, one per pair.
 Use it for networks: `shortestPath((a:Recipient)-[:TEAMED_WITH*..6]-(b:Recipient))`, rivals = `(me)<-[:TEAMED_WITH]-(p)-[:TEAMED_WITH]->(r)`.
 `(Recipient)-[:IN_FAMILY]->(Family {uei, name, members})`: 185 firms in 47 corporate families (same `parent_uei`, 2+ in the graph).
+`(Award)-[:UNDER]->(Vehicle {piid, orders, url})`: 3,591 orders under 463 umbrella contracts (IDIQ, BPA), 2+ orders each.
+Other orders under the same umbrella = `(a)-[:UNDER]->(v)<-[:UNDER]-(o)`; template T18.
 Use the full chain when you need the award, the buyer or the dates; TEAMED_WITH carries only counts and dollars.
 
 ## Properties and what they mean

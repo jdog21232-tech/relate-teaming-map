@@ -44,17 +44,18 @@ Then it goes one step further than search: it tells you **who can introduce you*
 - **Recipient** → LOCATED_IN → **Place** (where the firm is based)
 - **Recipient** → TEAMED_WITH → **Recipient** (derived: one link per prime → sub pair, with subaward count and dollars)
 - **Recipient** → IN_FAMILY → **Family** (derived: firms that report the same parent company)
+- **Award** → UNDER → **Vehicle** (derived: orders placed under the same umbrella contract, IDIQ or BPA)
 
 A firm is one Recipient node whether it is a prime, a sub or both. That is what turns "who wins" and "who subs to whom" into one connected question.
 
-Scope: prime contracts and their reported subcontracts, any action dated FY2024 to FY2026, IT, engineering, consulting and facilities-support NAICS codes; prime work performed in SD, MN, IA, NE and ND, plus every subcontract performed there or won by a firm based there. 11,476 nodes and 36,930 relationships in one 16.5 MB file.
+Scope: prime contracts and their reported subcontracts, any action dated FY2024 to FY2026, IT, engineering, consulting and facilities-support NAICS codes; prime work performed in SD, MN, IA, NE and ND, plus every subcontract performed there or won by a firm based there. 11,939 nodes and 40,521 relationships in one 17.0 MB file.
 
 ### How it uses Relate
 - **Single-file store** (`store/teaming.rl`) committed to the repo. One file, no server, no account.
 - **Cypher path queries** behind a small CLI (`teaming ask`). Answers come back as paths, not scores.
 - **MCP server** (`relate serve --mcp stdio --read-only`) so Claude Code can answer the same questions from the same file, with a one-page agent guide (`docs/AGENT_GUIDE.md`) that ships the meaning with the data: units, pitfalls and five tested queries.
 - **Vector similarity plus traversal in one query:** "which primes sub to firms like mine?" builds a 0-1 fingerprint per firm at query time (NAICS mix, buyer mix, prime share, award size, volume), ranks lookalikes with `vector.similarity.cosine`, then follows each lookalike to the primes that already sub to it, with the contract path.
-- **A teaming network built in Cypher:** at import, each 4-hop contract chain (prime ← award → subaward → sub) is collapsed into one `TEAMED_WITH` link: 813 working relationships. That turns three new questions into short walks: **"Who can introduce me?"** (you sub for A; a peer also subs for A and for B, so the peer is your warm introduction to B), **shortestPath** from your firm to any prime, and **"Who are my rivals?"** (firms that sub to the same primes). `Family` nodes group 47 corporate families, so Lockheed Martin's 8 separately filed business units read as one door. Import verifies every link against its contract chain, and the browser derives the same links live with the same Cypher.
+- **A teaming network built in Cypher:** at import, each 4-hop contract chain (prime ← award → subaward → sub) is collapsed into one `TEAMED_WITH` link: 813 working relationships. That turns three new questions into short walks: **"Who can introduce me?"** (you sub for A; a peer also subs for A and for B, so the peer is your warm introduction to B), **shortestPath** from your firm to any prime, and **"Who are my rivals?"** (firms that sub to the same primes). `Family` nodes group 47 corporate families, so Lockheed Martin's 8 separately filed business units read as one door. `Vehicle` nodes tie 3,591 task and delivery orders to their 463 umbrella contracts (IDIQ, BPA), so a sub sees the other orders its prime placed under the same umbrella and the firms that worked them. Import verifies every link against its contract chain, and the browser derives the same links live with the same Cypher.
 - **Full-text search** over contract descriptions for "what I sell", then graph traversal to buyers, winners and primes.
 - **Browser view:** Relate's WebAssembly build runs in the page, loads the teaming slice, and draws the contract path of the answer you pick. Live on GitHub Pages: https://jdog21232-tech.github.io/relate-teaming-map/
 

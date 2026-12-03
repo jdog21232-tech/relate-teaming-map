@@ -232,6 +232,20 @@ RETURN unit AS answer, primes AS measure,
        [me.name, 'family: ' + f.name, unit] AS path
 ORDER BY measure DESC, answer"""
 
+# Umbrella contracts (Vehicle, derived at import from the award key): a sub that already works one order under an IDIQ or
+# BPA can pitch the same prime for the other orders under it. Lists the umbrellas and how many orders it has not worked yet.
+UMBRELLA_LEADS = """MATCH (me:Recipient) WHERE me.key IN $firm
+MATCH (me)<-[:SUBAWARDED_TO]-(:Subaward)<-[:HAS_SUBAWARD]-(mine:Award)-[:UNDER]->(v:Vehicle)
+WITH DISTINCT me, v, mine
+MATCH (v)<-[:UNDER]-(o:Award)-[:AWARDED_TO]->(pr:Recipient)
+WHERE NOT EXISTS { (o)-[:HAS_SUBAWARD]->(:Subaward)-[:SUBAWARDED_TO]->(m2:Recipient) WHERE m2.key IN $firm }
+WITH me, v, pr, collect(DISTINCT mine.piid)[0] AS via, collect(DISTINCT o) AS os
+WITH me, v, pr, via, os, reduce(t = 0.0, x IN os | t + coalesce(x.obligated, 0.0)) AS dollars
+RETURN v.piid AS answer, size(os) AS measure,
+       ['prime: ' + pr.name, 'you already sub on order ' + via, '$' + toString(toInteger(dollars)) + ' obligated on the others'] AS detail,
+       [me.name, 'order ' + via, 'umbrella ' + v.piid, toString(size(os)) + ' other orders'] AS path
+ORDER BY measure DESC, answer LIMIT 15"""
+
 
 INTENTS = {
     # --- "what I sell" (full-text index over descriptions, then the graph)
@@ -341,6 +355,7 @@ INTENTS = {
     "intro_path": ("set", "Shortest chain of teaming partners from your firm to this one", lambda e: INTRO_PATH),
     "rivals": ("set", "Firms that sub to the same primes you do", lambda e: RIVALS),
     "corporate_family": ("set", "Business units in this firm's corporate family", lambda e: FAMILY),
+    "umbrella_leads": ("set", "Other orders under the umbrella contracts this firm already subs on", lambda e: UMBRELLA_LEADS),
     # --- similarity plus connections
     "firms_like_mine": ("set", "Primes that already sub to firms like this one (lookalike -> prime)", lambda e: LOOKALIKE),
 }
@@ -357,6 +372,8 @@ def route(q, e):
             return "intro_path" if len(e["firms"]) >= 2 else "warm_intros"
         if re.search(r"\brivals?\b|compet(e|es|ing|itors?|ition)", low):
             return "rivals"
+        if re.search(r"umbrella|contract vehicles?|\bidiq\b|\bidvs?\b|\bbpas?\b|other orders|same (contract|vehicle)|(task|delivery) orders?", low):
+            return "umbrella_leads"
         if re.search(r"corporate family|\bfamily\b|parent compan|sister compan|subsidiar", low):
             return "corporate_family"
         if re.search(r"\b(firms?|compan(y|ies)|businesses) (just |a lot )?like\b|similar to|look-?alikes?", low):

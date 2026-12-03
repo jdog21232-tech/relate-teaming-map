@@ -1,6 +1,6 @@
 // Teaming Map browser view: tabs, the question, the contract path (in the list and in the hero map), and the live graph.
 import { openGraph, counts, departments, partners, path, graph, expand, network, stats, PARTNERS, PATH, WARM_INTROS, RIVALS, FAMILY, UMBRELLA, DERIVE } from "./graph.js?v=20261203d";
-import { createGraphView, caption, short, MAX_NODES } from "./graphview.js?v=20261203a";
+import { createGraphView, caption, short, MAX_NODES } from "./graphview.js?v=20261203b";
 import { openDetails } from "./details.js?v=20261203c";
 
 const $ = (id) => document.getElementById(id);
@@ -427,6 +427,9 @@ $("gv-in").addEventListener("click", () => view.zoom(1.3));
 $("gv-out").addEventListener("click", () => view.zoom(1 / 1.3));
 $("gv-focus").addEventListener("click", () => view.focusPath());
 $("gv-fit").addEventListener("click", () => view.fitAll());
+$("gv-organize").addEventListener("click", () => view.organize());
+// Reset: back to the answer's own graph as first drawn (expanded nodes removed, layout, zoom and selection restored).
+$("gv-reset").addEventListener("click", () => { if (graphKey) showGraph(graphKey); });
 let lastW = 0;
 addEventListener("resize", () => {
   const w = $("gv-stage").clientWidth;

@@ -104,8 +104,12 @@ export function createGraphView(host, { onSelect, onExpand, onHover } = {}) {
     // Subaward grid, centred on the path subaward.
     const main = Math.max(1, Math.ceil(Math.sqrt(subs.length / (vertical ? 3 : 2))));
     const lat = Math.max(1, Math.ceil(subs.length / main));
-    const gridStart = 3 * gap + gap * 0.7;
-    const L = { 0: 0, 1: gap, 2: 2 * gap, 3: 3 * gap };
+    // Busy layers wrap into extra rows (at most 2 * KMAX nodes per row) instead of one very long line.
+    const KMAX = vertical ? (w < 600 ? 1 : 2) : 5, ROWGAP = vertical ? 46 : 150;
+    const extra = [0, 1, 2, 3].map((layer) => Math.max(0, Math.ceil(by((n) => LAYER[n.label] === layer && !onPath.has(n.id)).length / (2 * KMAX)) - 1));
+    const L = { 0: 0 };
+    for (let i = 1; i <= 3; i++) L[i] = L[i - 1] + gap + extra[i - 1] * ROWGAP;
+    const gridStart = L[3] + extra[3] * ROWGAP + gap * 0.7;
     L[5] = gridStart + (main - 1) * CELL + gap * 0.8;
     L[6] = L[5] + gap * (vertical ? 0.9 : 0.85);
     L[4] = gridStart;
@@ -122,8 +126,9 @@ export function createGraphView(host, { onSelect, onExpand, onHover } = {}) {
     path.forEach((n, i) => { if (n.label !== "Subaward") pos.set(n.id, [L[i], 0]); });
     // Other members of a layer fan out alternately on both sides of the spine.
     const fan = (list, layer, start = 1) => list.forEach((n, i) => {
-      const k = Math.floor(i / 2) + start, sgn = i % 2 ? -1 : 1;
-      pos.set(n.id, [L[layer], sgn * k * step]);
+      const row = layer <= 3 ? Math.floor(i / (2 * KMAX)) : 0, j = layer <= 3 ? i % (2 * KMAX) : i;
+      const k = Math.floor(j / 2) + start, sgn = j % 2 ? -1 : 1;
+      pos.set(n.id, [L[layer] + row * ROWGAP, sgn * k * step]);
     });
     for (const layer of [0, 1, 2, 3]) fan(by((n) => LAYER[n.label] === layer && !onPath.has(n.id) && !pos.has(n.id)), layer);
     // Prime firm(s): beside the subaward grid, on the side away from the spine.
@@ -142,7 +147,7 @@ export function createGraphView(host, { onSelect, onExpand, onHover } = {}) {
       });
     }
     // Anything left (rare): its layer, fanned out.
-    for (let layer = 0; layer <= 6; layer++) fan(by((n) => LAYER[n.label] === layer && !pos.has(n.id)), layer, 2);
+    for (let layer = 0; layer <= 6; layer++) fan(by((n) => (LAYER[n.label] ?? 6) === layer && !pos.has(n.id)), layer, 2);
     for (const n of nodes.values()) {
       const [a, b] = pos.get(n.id) || [0, 0];
       if (vertical) { n.x = b; n.y = a; } else { n.x = a; n.y = b; }
@@ -212,6 +217,15 @@ export function createGraphView(host, { onSelect, onExpand, onHover } = {}) {
       l.text.setAttribute("text-anchor", vertical ? "start" : "middle");
     }
   }
+  // Organize: re-run the layered layout over every node now on screen (expanded ones included) and glide them there.
+  function organize() {
+    if (!nodes.size) return;
+    cancelAnimationFrame(anim);
+    const all = [...nodes.values()], from = all.map((n) => [n.x, n.y]);
+    layout();
+    all.forEach((n, i) => { n.tx = n.x; n.ty = n.y; [n.x, n.y] = from[i]; });
+    tweenNodes(all, () => camTo(all, 1.25));
+  }
   function tweenNodes(fresh, done) {
     if (reduce() || !fresh.length) { for (const n of fresh) { n.x = n.tx; n.y = n.ty; } draw(); done?.(); return; }
     const from = fresh.map((n) => [n.x, n.y]), t0 = performance.now();
@@ -236,9 +250,9 @@ export function createGraphView(host, { onSelect, onExpand, onHover } = {}) {
     return { x0, y0, x1, y1 };
   }
   function target(list, maxK) {
-    const { w, h } = size(), b = bounds(list), pad = 24, right = 64;  // keep clear of the zoom buttons
-    const k = Math.min(maxK, Math.max(0.12, Math.min((w - pad - right) / (b.x1 - b.x0 || 1), (h - pad * 2) / (b.y1 - b.y0 || 1))));
-    return { k, x: (w - right + pad) / 2 - ((b.x0 + b.x1) / 2) * k, y: h / 2 - ((b.y0 + b.y1) / 2) * k };
+    const { w, h } = size(), b = bounds(list), pad = 24, right = 64, top = 64;  // keep clear of the zoom and Organize/Reset buttons
+    const k = Math.min(maxK, Math.max(0.12, Math.min((w - pad - right) / (b.x1 - b.x0 || 1), (h - pad - top) / (b.y1 - b.y0 || 1))));
+    return { k, x: (w - right + pad) / 2 - ((b.x0 + b.x1) / 2) * k, y: (h + top - pad) / 2 - ((b.y0 + b.y1) / 2) * k };
   }
   function camTo(list, maxK = 1.25, instant = false) {
     if (!list.length) return;
@@ -388,6 +402,7 @@ export function createGraphView(host, { onSelect, onExpand, onHover } = {}) {
     select,
     focusPath: () => camTo(path.length ? path : [...nodes.values()]),
     fitAll: () => camTo([...nodes.values()]),
+    organize,
     relayout: () => { if (nodes.size) { layout(); draw(); camTo(path, 1.25, true); } },
     zoom(f) { const { w, h } = size(); zoomAt(w / 2, h / 2, f); },
     get size() { return nodes.size; },

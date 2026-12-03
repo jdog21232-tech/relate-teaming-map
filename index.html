@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=20261203d">
+<link rel="stylesheet" href="style.css?v=20261203e">
 <link rel="modulepreload" href="graph.js">
 </head>
 <body>
@@ -201,6 +201,10 @@
             <button type="button" id="gv-focus" aria-label="Focus on the answer's path" title="Focus on the path"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
             <button type="button" id="gv-fit" aria-label="Fit the whole graph" title="Fit all"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
           </div>
+          <div class="gv-actions">
+            <button type="button" id="gv-organize" title="Lay out every node on screen in tidy layers"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></svg>Organize</button>
+            <button type="button" id="gv-reset" title="Back to this answer's graph as first shown"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Reset</button>
+          </div>
           <div class="gv-tip" id="gv-tip" hidden></div>
         </div>
         <aside class="side" id="side" aria-live="polite">
@@ -208,7 +212,7 @@
         </aside>
         <details class="gv-help dsk-open">
           <summary>How to use</summary>
-          <p class="gv-hint">Drag &middot; zoom &middot; click for details &middot; double-click to expand &middot; <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></span>&nbsp;focus &middot; <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>&nbsp;fit all</p>
+          <p class="gv-hint">Drag &middot; zoom &middot; click for details &middot; double-click to expand &middot; <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></span>&nbsp;focus &middot; <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>&nbsp;fit all &middot; <b>Organize</b> tidies every node on screen &middot; <b>Reset</b> returns to the first view</p>
         </details>
         <ul class="legend" aria-label="Legend">
           <li><i class="k-Agency"></i>Department</li><li><i class="k-SubAgency"></i>Sub-agency</li><li><i class="k-Office"></i>Office</li>
@@ -476,6 +480,6 @@
   </div>
 </footer>
 
-<script type="module" src="app.js?v=20261203d"></script>
+<script type="module" src="app.js?v=20261203e"></script>
 </body>
 </html>

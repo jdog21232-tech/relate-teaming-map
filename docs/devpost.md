@@ -1,7 +1,7 @@
 # Devpost submission text (DRAFT)
 
 Draft by Session C, Dec 1, 2026. Do not post. The owner submits on Devpost.
-Replace every <PLACEHOLDER> with a measured value, or cut the sentence.
+All placeholders filled as of Dec 3, 2026 (video link added).
 
 **Try it in your browser (no install, no key):** https://jdog21232-tech.github.io/relate-teaming-map/
 

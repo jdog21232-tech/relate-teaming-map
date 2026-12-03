@@ -1,6 +1,6 @@
 // Teaming Map browser view: tabs, the question, the contract path (in the list and in the hero map), and the live graph.
-import { openGraph, counts, departments, partners, path, graph, expand, PARTNERS, PATH } from "./graph.js?v=20261202b";
-import { createGraphView, caption, short, MAX_NODES } from "./graphview.js?v=20261202b";
+import { openGraph, counts, departments, partners, path, graph, expand, network, PARTNERS, PATH, WARM_INTROS, RIVALS, FAMILY, DERIVE } from "./graph.js?v=20261202c";
+import { createGraphView, caption, short, MAX_NODES } from "./graphview.js?v=20261202c";
 
 const $ = (id) => document.getElementById(id);
 const money = (n) => (n == null ? "" : "$" + Math.round(n).toLocaleString("en-US"));
@@ -43,6 +43,7 @@ function showTab(name, { focus = false, target = null } = {}) {
   if (target && $(target)) {
     let el = $(target);
     if (el.tagName === "DETAILS") el.open = true;
+    const fold = el.closest("details"); if (fold) fold.open = true;  // a heading inside a collapsed section
     if (el.getAttribute("role") === "tab") { selectSeg(el); el = el.closest(".card") || el; }
     el.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
   }
@@ -243,10 +244,12 @@ function showPath(key, { user = false } = {}) {
     `<li><button type="button" class="node${i === steps.length - 1 ? " focal" : ""}" data-i="${i}" title="Highlight this step in the map">` +
     `<span class="kind"><i class="k-${label}"></i>${kind}</span><span class="name">${esc(name)}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ""}</button></li>` +
     (i < edges.length ? `<li class="edge" aria-hidden="true">${edges[i]}</li>` : "")).join("");
-  $("proof").innerHTML = `${p.hops} relationships in the graph. Check the prime award on ` +
-    `<a href="${esc(p.url)}" target="_blank" rel="noopener">USAspending.gov</a>.`;
+  $("proof").innerHTML = `<a class="btn btn-gold btn-sm contract-link" href="${esc(p.url)}" target="_blank" rel="noopener">` +
+    `Open contract ${esc(p.piid)} on USAspending.gov <span aria-hidden="true">&#8599;</span></a>` +
+    `<span class="proof-note">${p.hops} relationships in the graph. The contract page lists this subaward under &ldquo;Sub-Awards&rdquo;.</span>`;
   $("cypher").textContent = PARTNERS.trim() + "\n\n// then, for the chosen answer:\n" + PATH.trim();
   drawHeroMap(p);
+  showNetwork(p);
   hmNodes.forEach((g) => g.classList.remove("hi"));
   [...$("hm-edges").children].forEach((e) => e.classList.remove("hi"));
   if (user) nudgeToMap();
@@ -256,6 +259,55 @@ $("chain").addEventListener("click", (ev) => {
   const b = ev.target.closest("button.node");
   if (b) highlight(Number(b.dataset.i), "list");
 });
+
+// ---------------- the teaming network around the selected answer ----------------
+// When the selected answer has nothing to show in a list, point to the nearest answer in the list that does.
+function suggest(kind) {
+  for (const btn of $("answers").querySelectorAll("button[data-key]")) {
+    if (btn.dataset.key === currentKey) continue;
+    const q = path(db, btn.dataset.key), n = network(db, q.sub_key, q.prime_key);
+    if ((kind === "intros" ? n.intros : kind === "rivals" ? n.rivals : n.family).length)
+      return ` <button type="button" class="link-btn" data-pick="${esc(btn.dataset.key)}">See ${esc(kind === "family" ? q.prime : q.sub)} instead</button>`;
+  }
+  return "";
+}
+$("net-box").addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-pick]");
+  if (!b) return;
+  const ans = $("answers").querySelector(`button[data-key="${CSS.escape(b.dataset.pick)}"]`);
+  const tab = b.closest(".seg-panel")?.id;
+  if (ans) ans.click();
+  const t = tab && document.querySelector(`[aria-controls="${tab}"]`);
+  if (t) selectSeg(t);
+  $("net-box").scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
+});
+const chainHtml = (names) => `<span class="net-path">${names.map((n) => `<span>${esc(n)}</span>`).join('<i aria-hidden="true">&rarr;</i>')}</span>`;
+function showNetwork(p) {
+  const t0 = performance.now();
+  const n = network(db, p.sub_key, p.prime_key);
+  const ms = performance.now() - t0;
+  $("net-for").textContent = `for ${p.sub} · ${ms.toFixed(0)} ms`;
+  $("nq-1").innerHTML = `Primes <b>${esc(p.sub)}</b> has never worked for, reachable through one shared partner. Ask the partner for an introduction.`;
+  $("nl-1").innerHTML = n.intros.length ? n.intros.map((r) =>
+    `<li><div class="net-top"><b>${esc(r.name)}</b><span class="meta">${r.introducers} possible introducer${r.introducers === 1 ? "" : "s"}</span></div>` +
+    `<p class="net-ask">Ask <span class="hl">${esc(r.peer)}</span>: it subs for ${esc(r.mine)}, like you, and for ${esc(r.name.replace(/\.$/, ""))}.</p></li>`).join("")
+    : `<li class="empty">No warm introductions: ${esc(p.sub)}'s primes share no other subcontractors.${suggest("intros")}</li>`;
+  $("nq-2").innerHTML = `Firms that sub to the same primes as <b>${esc(p.sub)}</b>: competition for the next subcontract, or partners for a joint bid.`;
+  $("nl-2").innerHTML = n.rivals.length ? n.rivals.map((r) =>
+    `<li><div class="net-top"><b>${esc(r.name)}</b><span class="meta">${r.shared} shared prime${r.shared === 1 ? "" : "s"}</span></div>` +
+    chainHtml([p.sub, r.primes[0], r.name]) + "</li>").join("")
+    : `<li class="empty">No other firm subs to the same primes.${suggest("rivals")}</li>`;
+  const fam = n.family;
+  $("nq-3").innerHTML = fam.length
+    ? `<b>${esc(p.prime)}</b> belongs to the <b>${esc(fam[0].family)}</b> family: ${fam[0].members} business units here file separately (the other ${fam.length} below). One relationship can open doors at all of them.`
+    : `<b>${esc(p.prime)}</b> has no other business units in this slice.`;
+  $("nl-3").innerHTML = fam.length ? fam.map((r) =>
+    `<li><div class="net-top"><b>${esc(r.name)}</b><span class="meta">${esc([r.city, r.state].filter(Boolean).join(", "))}</span></div>` +
+    `<p class="net-ask">${r.awards} prime award${r.awards === 1 ? "" : "s"} · subs to ${r.partners} firm${r.partners === 1 ? "" : "s"}</p></li>`).join("")
+    : `<li class="empty">No corporate family on file for this prime.${suggest("family")}</li>`;
+  $("net-cypher").textContent = "// built once, right after the slice loads:\n" + DERIVE.TEAMED_WITH.trim() + "\n\n" + DERIVE.Family.trim() +
+    "\n\n// warm intros (key = the subcontractor):" + WARM_INTROS + "\n\n// rivals:" + RIVALS + "\n\n// prime's family (key = the prime):" + FAMILY;
+}
 
 function ask() {
   const t0 = performance.now();

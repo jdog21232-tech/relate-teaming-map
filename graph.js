@@ -2,7 +2,7 @@
 // Shared by index.html and the Node smoke test (web/smoke.mjs). Relate's own Cypher runs here; nothing is faked.
 import init, { RelateDb } from "./vendor/relate-wasm/relate.js";
 
-const KEY = { Award: "key", Subaward: "key", Recipient: "key", Office: "key", SubAgency: "key", Agency: "key", Place: "key" };
+const KEY = { Award: "key", Subaward: "key", Recipient: "key", Office: "key", SubAgency: "key", Agency: "key", Place: "key", Family: "key" };
 
 function exec(db, cypher, params) {
   const r = JSON.parse(db.execute(cypher, params ? JSON.stringify(params) : null));
@@ -12,6 +12,21 @@ function exec(db, cypher, params) {
 function run(db, cypher, params) {
   return exec(db, cypher, params).rows;
 }
+
+// Derived links, built in the browser right after loading, with the same Cypher as teaming/import.py DERIVE
+// (tests/test_derive.py keeps the two equal). TEAMED_WITH: one link per prime -> sub pair. Family: firms that
+// report the same parent company, where 2+ of them are present.
+export const DERIVE = {
+  TEAMED_WITH: `MATCH (p:Recipient)<-[:AWARDED_TO]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(b:Recipient)
+WHERE p <> b
+WITH p, b, count(DISTINCT s) AS subawards, count(DISTINCT a) AS awards, sum(coalesce(s.amount, 0.0)) AS dollars
+CREATE (p)-[:TEAMED_WITH {subawards: subawards, awards: awards, dollars: dollars}]->(b)`,
+  Family: `MATCH (r:Recipient) WHERE r.parent_uei IS NOT NULL
+WITH r.parent_uei AS pu, collect(r) AS members, max(r.parent_name) AS pname
+WHERE size(members) >= 2
+CREATE (f:Family {key: pu, uei: pu, name: coalesce(pname, pu), members: size(members)})
+WITH f, members UNWIND members AS m CREATE (m)-[:IN_FAMILY]->(f)`,
+};
 
 export async function openGraph(slice, wasm) {
   await init(wasm ? { module_or_path: wasm } : undefined);
@@ -30,6 +45,7 @@ export async function openGraph(slice, wasm) {
         { rows: g.pairs.slice(i, i + 1000) });
     }
   }
+  for (const q of Object.values(DERIVE)) run(db, q);
   return db;
 }
 
@@ -65,13 +81,40 @@ MATCH p = (g:Agency)<-[:PART_OF]-(sa:SubAgency)<-[:PART_OF]-(o:Office)<-[:AWARDE
 MATCH (a)-[:AWARDED_TO]->(prime:Recipient)
 OPTIONAL MATCH (sub)-[:LOCATED_IN]->(home:Place)
 RETURN g.name AS agency, sa.name AS subagency, o.name AS office, a.piid AS piid, a.url AS url, a.obligated AS obligated,
-       prime.name AS prime, s.number AS number, s.amount AS amount, s.fy AS fy, sub.name AS sub,
+       prime.name AS prime, prime.key AS prime_key, sub.key AS sub_key, s.number AS number, s.amount AS amount, s.fy AS fy, sub.name AS sub,
        collect(DISTINCT home.key) AS home, sub.woman_owned AS woman_owned, sub.veteran_owned AS veteran_owned,
        sub.small_business AS small_business, length(p) AS hops`;
 
 export function path(db, key) {
   return run(db, PATH, { key })[0];
 }
+
+// The teaming network around one answer (same Cypher as teaming/ask.py WARM_INTROS / RIVALS / FAMILY, one firm key).
+export const WARM_INTROS = `
+MATCH (me:Recipient {key: $key})
+MATCH (me)<-[:TEAMED_WITH]-(mine:Recipient)-[:TEAMED_WITH]->(peer:Recipient)<-[:TEAMED_WITH]-(target:Recipient)
+WHERE peer <> me AND target <> me AND target <> mine AND NOT EXISTS { (target)-[:TEAMED_WITH]->(me) }
+  AND NOT EXISTS { (me)<-[:TEAMED_WITH]-(x:Recipient) WHERE toUpper(replace(replace(x.name, '.', ''), ',', '')) = toUpper(replace(replace(target.name, '.', ''), ',', ''))
+                   OR EXISTS { (x)-[:IN_FAMILY]->(:Family)<-[:IN_FAMILY]-(target) } }
+WITH target, count(DISTINCT peer) AS introducers, collect([mine.name, peer.name])[0] AS via
+RETURN target.name AS name, introducers, via[0] AS mine, via[1] AS peer
+ORDER BY introducers DESC, name LIMIT 8`;
+export const RIVALS = `
+MATCH (me:Recipient {key: $key})<-[:TEAMED_WITH]-(prime:Recipient)-[:TEAMED_WITH]->(rival:Recipient)
+WHERE rival <> me
+WITH rival, count(DISTINCT prime) AS shared, collect(DISTINCT prime.name)[0..2] AS primes
+RETURN rival.name AS name, shared, primes
+ORDER BY shared DESC, name LIMIT 8`;
+export const FAMILY = `
+MATCH (me:Recipient {key: $key})-[:IN_FAMILY]->(f:Family)<-[:IN_FAMILY]-(m:Recipient)
+WITH f, m, COUNT { (m)-[:TEAMED_WITH]->(:Recipient) } AS partners, COUNT { (m)<-[:AWARDED_TO]-(:Award) } AS awards
+RETURN f.name AS family, f.members AS members, m.name AS name, m.city AS city, m.state AS state, partners, awards
+ORDER BY partners DESC, awards DESC, name LIMIT 8`;
+export const network = (db, subKey, primeKey) => ({
+  intros: run(db, WARM_INTROS, { key: subKey }),
+  rivals: run(db, RIVALS, { key: subKey }),
+  family: run(db, FAMILY, { key: primeKey }),
+});
 
 // The graph behind one answer (a prime -> sub pair, picked by one of its subawards): the full contract path,
 // the other subawards on the same prime -> sub pair, and both firms' home states. Every branch is fixed-length

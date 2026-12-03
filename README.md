@@ -325,10 +325,11 @@ system setting, and the sun/moon button in the top bar overrides it (remembered 
 phones first (390 px). Next to each contract link, a "Contract details" button opens a window that reads that one contract
 live from USAspending.gov's public API (`web/details.js`: no key, only when clicked): how it was bought, pricing, place of
 work, recent changes and the latest subawards. It is extra context only; every answer, path and network comes from the
-Relate graph, and if the API cannot be reached the window shows what the graph holds. Clicking a firm card in the teaming network (Warm intros, Rivals, Prime's family) opens a window
-with what the graph holds on that firm (`web/firmpanel.js`): its prime and sub work in this data, the links that connect it to
-the selected subcontractor, its UEI and home city, and a link to its largest award; the public award data has no email,
-phone or contact person, so the window says so. No server code, no key; the only
+Relate graph, and if the API cannot be reached the window shows what the graph holds. Clicking a firm card in the teaming
+network (Warm intros, Rivals, Prime's family) opens a window with what the graph holds on that firm (`web/firmpanel.js`):
+its prime and sub work in the browser's slice (prime awards with subcontracts), the links that connect it to the selected
+subcontractor, its UEI and home city, and a link to its largest award; the public award data has no email, phone or
+contact person, so the window says so. No server code, no key; the only
 other outside request is the Inter and JetBrains Mono fonts from Google Fonts, with system fallbacks if they don't load.
 
 ```bash

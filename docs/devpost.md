@@ -81,7 +81,7 @@ Relate (Neo4j), Cypher, Python, USAspending.gov API, Model Context Protocol (MCP
 - Judge tour (5 minutes): the "Judge tour" section at the top of the README: the browser link, six `teaming ask` questions with
   their real output, and one Claude Code MCP question (transcript: `eval/mcp-session.md`)
 - Gallery: 12 images with captions in `docs/gallery/` (`CAPTIONS.md`); animated GIF `docs/img/demo.gif`
-- Video: <VIDEO_URL>
+- Video (1:43): https://youtu.be/5iIFcea-0SA
 
 ## AI and third-party disclosure
 - AI tools: Claude Code (Anthropic) helped write code, docs and the evaluation questions. All evaluation answers are checked against the live USAspending.gov API by `eval/verify.py`.

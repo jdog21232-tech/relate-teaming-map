@@ -12,7 +12,7 @@ Tick each box only after checking it on the real repo or Devpost page, not from 
 - [ ] Repo stays public and tagged through Dec 17, 2026
 - [ ] Persistent Relate store committed: `store/teaming.rl` (single file), under 100 MB (17.0 MB), opens with `relate`
 - [ ] Relate actually runs in the project (not prompt-only)
-- [ ] Demo video 1 to 2 minutes, our own work, viewable with no login: <VIDEO_URL>
+- [ ] Demo video 1 to 2 minutes, our own work, viewable with no login: https://youtu.be/5iIFcea-0SA (unlisted, 1:43)
 - [ ] Core features work with no API key
 - [ ] Optional LLM (ships, off by default): README names provider (Ollama, local) + model (qwen2.5:7b) + where a key would go (`.env.example`, none needed); no real key anywhere in Git history; video shows `teaming ask --llm` working; its score stays out of the headline (`eval/results-llm.md`)
 - [ ] LLM write guard: `python -m unittest discover tests` passes

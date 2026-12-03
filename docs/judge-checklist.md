@@ -57,7 +57,7 @@ Tick each box only after checking it on the real repo or Devpost page, not from 
 - [ ] "Built with" tags filled
 - [ ] Repo link and video link work in a private/incognito window
 - [ ] Screenshots: `docs/screenshots/web-view.png` (browser view, desktop), `docs/screenshots/web-view-phone.png` (phone width)
-- [ ] Gallery: upload the 11 images in `docs/gallery/` (1600x900, in file order) with the captions from `docs/gallery/CAPTIONS.md`
+- [ ] Gallery: upload the 12 images in `docs/gallery/` (1600x900, in file order) with the captions from `docs/gallery/CAPTIONS.md`
 - [ ] README top shows `docs/img/demo.gif` (12.6 s, 0.4 MB) and the "Judge tour (5 minutes)" section; every tour command re-run before submitting and its output still matches
 - [ ] `docs/img/graph-model.svg` counts still match the store (11,939 nodes, 40,521 relationships) if the store is rebuilt
 - [ ] Devpost "Try it" has the Pages link; MCP evidence linked: `eval/mcp-session.md`

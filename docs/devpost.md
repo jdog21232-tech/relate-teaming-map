@@ -32,7 +32,7 @@ Ask a question. Get an answer and the chain of contract records behind it:
 
 Every answer is a path through real award records, and the site links each one straight to its contract page on USAspending.gov. A "Contract details" button next to that link reads the contract live from USAspending's public API (no key): how it was bought, pricing, where the work happens, recent changes and the latest subawards. The answers themselves always come from the Relate graph.
 
-Then it goes one step further than search: it tells you **who can introduce you**. Regency Consulting subs for General Dynamics IT; MetGreen Solutions also subs for GDIT and for Booz Allen Hamilton, so MetGreen is Regency's warm introduction to Booz Allen. The same network shows your **rivals** (firms that sub to the same primes) and each prime's **corporate family**.
+Then it goes one step further than search: it tells you **who can introduce you**. Regency Consulting subs for General Dynamics IT; MetGreen Solutions also subs for GDIT and for Booz Allen Hamilton, so MetGreen is Regency's warm introduction to Booz Allen. The same network shows your **rivals** (firms that sub to the same primes) and each prime's **corporate family**. Click any firm in it for what the graph holds on that firm: its prime and sub work, the partners who connect it to you (with subawards and dollars on each link), its UEI and home city, and a link to its largest award. The public award data has no email, phone or contact person, and the window says so.
 
 ### What connects to what
 - **Award** → AWARDED_BY → **Office** → PART_OF → **SubAgency** → PART_OF → **Agency** (who is buying)
@@ -80,7 +80,7 @@ Relate (Neo4j), Cypher, Python, USAspending.gov API, Model Context Protocol (MCP
 - Repo: https://github.com/jdog21232-tech/relate-teaming-map
 - Judge tour (5 minutes): the "Judge tour" section at the top of the README: the browser link, six `teaming ask` questions with
   their real output, and one Claude Code MCP question (transcript: `eval/mcp-session.md`)
-- Gallery: 11 images with captions in `docs/gallery/` (`CAPTIONS.md`); animated GIF `docs/img/demo.gif`
+- Gallery: 12 images with captions in `docs/gallery/` (`CAPTIONS.md`); animated GIF `docs/img/demo.gif`
 - Video: <VIDEO_URL>
 
 ## AI and third-party disclosure

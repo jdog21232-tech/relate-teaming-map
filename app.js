@@ -1,6 +1,6 @@
 // Teaming Map browser view: tabs, the question, the contract path (in the list and in the hero map), and the live graph.
-import { openGraph, counts, departments, partners, path, graph, expand, PARTNERS, PATH } from "./graph.js";
-import { createGraphView, caption, short, MAX_NODES } from "./graphview.js";
+import { openGraph, counts, departments, partners, path, graph, expand, PARTNERS, PATH } from "./graph.js?v=20261202b";
+import { createGraphView, caption, short, MAX_NODES } from "./graphview.js?v=20261202b";
 
 const $ = (id) => document.getElementById(id);
 const money = (n) => (n == null ? "" : "$" + Math.round(n).toLocaleString("en-US"));

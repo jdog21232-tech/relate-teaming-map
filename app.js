@@ -2,7 +2,7 @@
 import { openGraph, counts, departments, partners, path, graph, expand, network, firm, stats, PARTNERS, PATH, WARM_INTROS, RIVALS, FAMILY, UMBRELLA, DERIVE } from "./graph.js?v=20261203e";
 import { createGraphView, caption, short, MAX_NODES } from "./graphview.js?v=20261203b";
 import { openDetails } from "./details.js?v=20261203c";
-import { openFirm } from "./firmpanel.js?v=20261203a";
+import { openFirm } from "./firmpanel.js?v=20261203b";
 
 const $ = (id) => document.getElementById(id);
 const money = (n) => (n == null ? "" : "$" + Math.round(n).toLocaleString("en-US"));
@@ -312,18 +312,20 @@ $("net-box").addEventListener("click", (ev) => {
 });
 // A firm card opens a window with what the graph holds on that firm and its link to the selected answer (web/firmpanel.js).
 let netAnswer = null;
-const card = (kind, r) => ` class="net-card" data-firm="${esc(r.key)}" data-kind="${kind}" tabindex="0" role="button" aria-haspopup="dialog"` +
-  ` aria-label="${esc(r.name)}: open firm details"`;
+// The <li> stays a list item (click anywhere on it with a mouse); keyboard and screen readers use the real button inside.
+const card = (kind, r) => ` class="net-card" data-firm="${esc(r.key)}" data-kind="${kind}"`;
+const more = (r) => `<button type="button" class="net-more" aria-haspopup="dialog">Details<span class="vh"> for ${esc(r.name)}</span> <span aria-hidden="true">&#8250;</span></button>`;
 function openCard(li) {
   if (!li || !netAnswer) return;
   const p = netAnswer, kind = li.dataset.kind;
-  openFirm(firm(db, li.dataset.firm, { kind, me: p.sub_key, prime: p.prime_key }), { kind, meName: p.sub }, li);
+  let f;
+  try { f = firm(db, li.dataset.firm, { kind, me: p.sub_key, prime: p.prime_key }); }
+  catch (e) { console.error(e); f = null; }
+  const btn = li.querySelector(".net-more");
+  if (!f) { if (btn) btn.textContent = "Details unavailable"; return; }
+  openFirm(f, { kind, meName: p.sub }, btn || li);
 }
 $("net-box").addEventListener("click", (ev) => openCard(ev.target.closest("li[data-firm]")));
-$("net-box").addEventListener("keydown", (ev) => {
-  const li = ev.target.closest?.("li[data-firm]");
-  if (li && ev.target === li && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); openCard(li); }
-});
 function showNetwork(p) {
   netAnswer = p;
   const t0 = performance.now();
@@ -339,20 +341,20 @@ function showNetwork(p) {
   $("nl-1").innerHTML = n.intros.length ? n.intros.map((r) =>
     `<li${card("intros", r)}><div class="net-top"><b>${esc(r.name)}</b><span class="meta">${plural(r.introducers, "possible introducer")}</span></div>` +
     `<p class="net-ask"><span class="net-tag">Ask</span><span class="gold-t">${esc(plain(r.peer))}</span></p>` +
-    `<p class="net-why">They sub for ${esc(plain(r.mine))} (your prime) and for ${esc(plain(r.name))}.</p></li>`).join("")
+    `<p class="net-why">They sub for ${esc(plain(r.mine))} (your prime) and for ${esc(plain(r.name))}.</p>${more(r)}</li>`).join("")
     : `<li class="empty">No warm introductions: ${esc(p.sub)}'s primes share no other subcontractors.${suggest("intros")}</li>`;
   $("nq-2").innerHTML = n.rivals.length
     ? `${plural(n.rivals.length, "firm")} also sub to <b>${esc(p.sub)}</b>'s primes. Watch them on the next bid, or team up.` : "";
   $("nl-2").innerHTML = n.rivals.length ? n.rivals.map((r) =>
     `<li${card("rivals", r)}><div class="net-top"><b>${esc(r.name)}</b><span class="meta">${plural(r.shared, "shared prime")}</span></div>` +
-    `<p class="net-why">Also subs for ${esc(r.primes.map(plain).join(" and "))}.</p></li>`).join("")
+    `<p class="net-why">Also subs for ${esc(r.primes.map(plain).join(" and "))}.</p>${more(r)}</li>`).join("")
     : `<li class="empty">No other firm subs to the same primes.${suggest("rivals")}</li>`;
   $("nq-3").innerHTML = fam.length
     ? `<b>${esc(p.prime)}</b> is one of ${fam[0].members} <b>${esc(fam[0].family)}</b> business units that file separately. The other ${fam.length}:`
     : "";
   $("nl-3").innerHTML = fam.length ? fam.map((r) =>
     `<li${card("family", r)}><div class="net-top"><b>${esc(r.name)}</b><span class="meta">${esc([r.city, r.state].filter(Boolean).join(", "))}</span></div>` +
-    `<p class="net-why">${plural(r.awards, "prime award")} · subs work to ${plural(r.partners, "firm")}</p></li>`).join("")
+    `<p class="net-why">${plural(r.awards, "prime award")} · subs work to ${plural(r.partners, "firm")}</p>${more(r)}</li>`).join("")
     : `<li class="empty">No corporate family on file for ${esc(p.prime)}.${suggest("family")}</li>`;
   const um = n.umbrella;
   $("nn-4").textContent = um.length;

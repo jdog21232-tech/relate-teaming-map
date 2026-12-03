@@ -28,7 +28,7 @@ function connection(kind, f, ctx) {
     if (!L.length) return "";
     const peers = new Map();
     for (const r of L) { if (!peers.has(r.peer_key)) peers.set(r.peer_key, { ...r, via: [] }); peers.get(r.peer_key).via.push(r); }
-    return `<p class="fp-p">${esc(name)} has never subbed work to ${esc(you)}. ${plural(peers.size, "firm")} ` +
+    return `<p class="fp-p">${esc(name)} has not subbed work to ${esc(you)} in this data. ${plural(peers.size, "firm")} ` +
       `already sub${peers.size === 1 ? "s" : ""} for both ${esc(name)} and one of your primes:</p><ol class="cd-list">` +
       [...peers.values()].map((p) => `<li><b>${esc(plain(p.peer))}</b>` +
         `<span>${esc([p.city, p.state].filter(Boolean).join(", "))}</span>` +
@@ -51,7 +51,7 @@ function connection(kind, f, ctx) {
     return `<p class="fp-p">This unit (${esc(at(f.profile.city, f.profile.state, f.profile.uei))}) and your prime, ${esc(plain(r.prime))} ` +
       `(${esc(at(r.prime_city, r.prime_state, r.prime_uei))}), report the same parent company.</p><dl class="cd-dl">` +
       row("Parent company", esc(r.family)) + row("Parent UEI", `<code>${esc(r.family_uei)}</code>`) +
-      row("Units in this data", esc(num(r.members))) +
+      row("Units in this slice", esc(num(r.members))) +
       row("Subs work to you itself", r.subs_you ? "Yes" : "Not in this data") + `</dl>`;
   }
   return "";
@@ -60,7 +60,7 @@ function connection(kind, f, ctx) {
 function reach(kind, f, ctx) {
   const p = f.profile, home = [p.city, p.state].filter(Boolean).join(", ");
   const links = [];
-  if (f.prime.top_url) links.push(`<li>${ext(f.prime.top_url, `Their largest prime award, ${f.prime.top_piid}, on USAspending.gov`)}</li>`);
+  if (f.prime.top_url) links.push(`<li>${ext(f.prime.top_url, `Their largest prime award here, ${f.prime.top_piid}, on USAspending.gov`)}</li>`);
   if (f.sub.top_url) links.push(`<li>${ext(f.sub.top_url, `The prime award behind their largest subaward, ${f.sub.top_piid}, on USAspending.gov`)}</li>`);
   let route = "";
   if (kind === "intros" && f.link.length) route = `Ask a partner listed above for an introduction; each one already subs for ${esc(plain(p.name))}.`;
@@ -78,12 +78,12 @@ function reach(kind, f, ctx) {
 function profile(f) {
   const p = f.profile, flags = Object.keys(CERTS).filter((k) => p[k] === true).map((k) => CERTS[k]);
   const naics = [...new Set([...(f.prime.naics || []), ...(f.sub.naics || [])])].filter(Boolean);
-  const ag = (role, unit) => f.agencies.filter((a) => a.role === role).map((a) => `${esc(a.agency)} (${plural(a.n, unit)})`).join("; ");
+  const ag = (role, unit, units) => f.agencies.filter((a) => a.role === role).map((a) => `${esc(a.agency)} (${plural(a.n, unit, units)})`).join("; ");
   return `<dl class="cd-dl">` +
-    row("Prime work for", ag("prime", "award")) +
+    row("Prime work for", ag("prime", "award with subcontracts", "awards with subcontracts")) +
     row("Sub work on awards from", ag("sub", "subaward")) +
-    row("Industry (NAICS)", naics.map(esc).join("<br>")) +
-    row("Prime award periods", esc(span(f.prime.first, f.prime.last))) +
+    row("NAICS on their awards (top 3)", naics.map(esc).join("<br>")) +
+    row("Those prime awards run", esc(span(f.prime.first, f.prime.last))) +
     row("Subawards dated", esc(span(f.sub.first, f.sub.last))) +
     row("Business type", flags.length ? esc(flags.join(", ")) : "Not reported in this data") + `</dl>`;
 }
@@ -92,7 +92,7 @@ const tile = (big, label, small) => `<li><b>${esc(big)}</b><span>${esc(label)}</
 export function renderFirm(f, ctx) {
   const kind = ctx.kind, p = f.profile;
   const stats = `<ul class="fp-stats" aria-label="In this data">` +
-    tile(num(f.prime.awards), f.prime.awards === 1 ? "prime award" : "prime awards", f.prime.awards ? money(f.prime.obligated) + " obligated" : "") +
+    tile(num(f.prime.awards), f.prime.awards === 1 ? "prime award with subcontracts" : "prime awards with subcontracts", f.prime.awards ? money(f.prime.obligated) + " obligated" : "") +
     tile(num(f.hired.subs), f.hired.subs === 1 ? "subcontractor hired" : "subcontractors hired", f.hired.subs ? `${plural(f.hired.subawards, "subaward")} · ${money(f.hired.dollars)}` : "") +
     tile(num(f.sub.subawards), f.sub.subawards === 1 ? "subaward won" : "subawards won", f.sub.subawards ? `${money(f.sub.dollars)} from ${plural(f.sub.primes, "prime")}` : "") +
     `</ul>`;
@@ -100,8 +100,10 @@ export function renderFirm(f, ctx) {
     section(`Connection to ${plain(ctx.meName)}`, connection(kind, f, ctx)) +
     section("How to reach them", reach(kind, f, ctx)) +
     section("Their work in this data", profile(f)) + `</div>` +
-    `<p class="cd-foot">From the Relate graph in this page in ${f.ms.toFixed(0)} ms (read-only Cypher, no outside request). ` +
-    `Counts cover this slice only: FY2024 to FY2026 IT, engineering, consulting and facilities awards tied to SD, MN, IA, NE and ND.</p>` +
+    `<p class="cd-foot">From the Relate graph in this page in ${f.ms < 1 ? "under 1" : f.ms.toFixed(1)} ms (read-only Cypher, no outside request). ` +
+    `Counts cover the slice this page loads: prime awards that reported subcontracts, and those subcontracts, with actions in FY2024 to ` +
+    `FY2026 on IT, engineering, consulting and facilities work tied to SD, MN, IA, NE and ND. Award dates can run outside those years. ` +
+    `The full store (<code>store/teaming.rl</code>) also holds prime awards without subcontracts.</p>` +
     `<details class="cy"><summary>Cypher for this window</summary><pre>${esc(f.cypher)}</pre></details>`;
 }
 

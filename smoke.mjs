@@ -1,6 +1,7 @@
 // Node smoke test for the browser view: node web/smoke.mjs  (no browser, no network)
 import { readFile } from "node:fs/promises";
 import { counts, departments, expand, firm, graph, network, openGraph, partners, path } from "./graph.js";
+import { renderFirm } from "./firmpanel.js";
 
 const here = (p) => new URL(p, import.meta.url);
 const t0 = performance.now();
@@ -44,9 +45,12 @@ console.log("network", { teamed: nTeamed, families: nFam, firm: busy.name, intro
 // The firm window behind one warm-intro card: its partners must number the card's "possible introducers".
 const fi = firm(db, net.intros[0].key, { kind: "intros", me: busy.k });
 const fiPeers = new Set(fi.link.map((r) => r.peer_key)).size;
-console.log("firm window", { firm: fi.profile.name, introducers: net.intros[0].introducers, peers: fiPeers, primeAwards: fi.prime.awards, ms: +fi.ms.toFixed(1) });
+// Its rendered window: every value filled in, and the prime count labelled as the slice's (awards with subcontracts only).
+const fiHtml = ["intros", "rivals", "family"].map((kind) => renderFirm(firm(db, net[kind][0].key, { kind, me: busy.k, prime: fam.k }), { kind, meName: busy.name })).join("");
+const fiOk = !/undefined|NaN|\[object/.test(fiHtml) && fiHtml.includes("with subcontracts") && fiHtml.includes("No contact details (email, phone");
+console.log("firm window", { html: fiOk, firm: fi.profile.name, introducers: net.intros[0].introducers, peers: fiPeers, primeAwards: fi.prime.awards, ms: +fi.ms.toFixed(1) });
 
-const ok = fiPeers === net.intros[0].introducers && fi.profile.name === net.intros[0].name && nTeamed === 813 && nFam > 0 && nVeh > 0 && net.intros.length && net.rivals.length && net.family.length && net.umbrella.length && rows.length && p && p.hops === 5 && g.nodes.size >= 7 && g.pathIds.length === 6 && need.every((l) => labels[l] > 0)
+const ok = fiOk && fiPeers === net.intros[0].introducers && fi.profile.name === net.intros[0].name && nTeamed === 813 && nFam > 0 && nVeh > 0 && net.intros.length && net.rivals.length && net.family.length && net.umbrella.length && rows.length && p && p.hops === 5 && g.nodes.size >= 7 && g.pathIds.length === 6 && need.every((l) => labels[l] > 0)
   && connected && e.nodes.size > 1 && e.rows <= 40;
 if (!ok) { console.error("SMOKE FAILED"); process.exit(1); }
 console.log("smoke ok");

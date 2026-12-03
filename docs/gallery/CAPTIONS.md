@@ -1,6 +1,6 @@
 # Devpost gallery: images and captions
 
-Eleven 1600x900 images, rendered Dec 2-3, 2026 from real output of `teaming ask`, the browser view, a real Claude Code MCP
+Eleven 1600x900 images, rendered on Dec 2, 2026 from real output of `teaming ask`, the browser view, a real Claude Code MCP
 session (`eval/mcp-session.md`), `eval/results.md` and live counts from `store/teaming.rl`. Upload in this order; paste the
 caption under each.
 

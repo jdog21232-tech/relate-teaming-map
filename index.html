@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=20261202c">
+<link rel="stylesheet" href="style.css?v=20261203a">
 <link rel="modulepreload" href="graph.js">
 </head>
 <body>
@@ -59,8 +59,14 @@
         </div>
       </div>
       <p class="tagline">Find who buys what you sell, who wins it, and which primes sub to firms like yours &mdash; with the contract path that proves it.</p>
-      <p class="lede"><span class="d">Public USAspending.gov records for five Upper Midwest states, in a Relate graph that runs inside this tab
-        (WebAssembly). Pick a state, click an answer, and walk the real records behind it. No server, no account, no key.</span><span class="m">Real USAspending.gov records in a graph that runs in this tab. No server, no key.</span></p>
+      <p class="lede"><span class="d">Public USAspending.gov records for five Upper Midwest states, in a <span class="gold-t">Relate</span> graph that runs inside this tab
+        (WebAssembly).</span><span class="m">Real USAspending.gov records in a <span class="gold-t">Relate</span> graph that runs in this tab.</span></p>
+      <ul class="lede-list">
+        <li>Pick a state.</li>
+        <li>Click an answer.</li>
+        <li>Walk the real records behind it.</li>
+        <li><span class="gold-t">No server, no account, no key.</span></li>
+      </ul>
       <div class="ctas">
         <a class="btn btn-gold" href="#explore" data-goto="explore" data-target="ask-box"><span>Explore<span class="d">&nbsp;the graph</span></span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -97,13 +103,13 @@
 
     <div class="stats" role="list">
       <div class="stat" role="listitem"><div class="big gold">20/20 <span class="lo">vs 4/20</span></div>
-        <p>graph vs keyword search on 20 real questions. <a href="#plan" data-goto="plan" data-target="p-proof">How we tested</a></p></div>
+        <p><span class="gold-t">graph</span> vs keyword search on 20 real questions. <a href="#plan" data-goto="plan" data-target="p-proof">How we tested</a></p></div>
       <div class="stat" role="listitem"><div class="big"><span id="hs-nodes">5,632</span></div>
-        <p>nodes, <span id="hs-rels">10,000</span> links, loaded in this tab<span id="hs-ms"></span></p></div>
+        <p>nodes, <span id="hs-rels">10,953</span> links, loaded in this tab <span class="gold-t" id="hs-ms"></span></p></div>
       <div class="stat" role="listitem"><div class="big"><span id="hs-q">&ndash;</span><span class="unit">ms</span></div>
-        <p>to answer the question below, in your browser</p></div>
+        <p>to <span class="gold-t">answer</span> the question below, in your browser</p></div>
       <div class="stat" role="listitem"><div class="big">0</div>
-        <p>servers, keys or installs</p></div>
+        <p>servers, <span class="gold-t">keys</span> or installs</p></div>
     </div>
   </div>
 </section>
@@ -117,11 +123,9 @@
 
   <!-- ========================= EXPLORE ========================= -->
   <section class="panel" id="panel-explore" role="tabpanel" aria-labelledby="tab-explore" tabindex="-1">
-    <details class="fold" id="ask-box" open>
-      <summary>
-        <h2><span class="bar" aria-hidden="true"></span>Which primes already sub to firms near you?</h2>
-        <span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
-      </summary>
+    <details class="card box-card" id="ask-box" open>
+      <summary><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+        <span class="gb-title">Which primes already sub to firms near you?</span></summary>
       <div class="fold-body">
         <p class="status" id="status" role="status"><span class="loader" aria-hidden="true"></span>Loading Relate (WASM) and the graph slice&hellip;</p>
         <form class="ask" id="ask" aria-label="Question">
@@ -155,14 +159,16 @@
       </div>
     </details>
 
-    <details class="card net-box" id="net-box" open>
+    <details class="card box-card net-box" id="net-box" open>
       <summary><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span class="gb-title">Teaming network</span> <small id="net-for"></small></summary>
-      <p class="net-lead">Built from <b>TEAMED_WITH</b> links (one per prime&ndash;sub pair, derived live from the contract chains) and
-        <b>corporate families</b> (firms that report the same parent company).</p>
-      <div class="seg" role="tablist" aria-label="Teaming network">
-        <button type="button" role="tab" id="nt-1" aria-controls="np-1" aria-selected="true">Warm intros</button>
-        <button type="button" role="tab" id="nt-2" aria-controls="np-2" aria-selected="false" tabindex="-1">Rivals</button>
-        <button type="button" role="tab" id="nt-3" aria-controls="np-3" aria-selected="false" tabindex="-1">Prime&rsquo;s family</button>
+      <p class="net-lead">Where the selected subcontractor can go next. Pick one:</p>
+      <div class="seg net-tabs" role="tablist" aria-label="Teaming network">
+        <button type="button" role="tab" id="nt-1" aria-controls="np-1" aria-selected="true"><span class="nt-h">Warm intros <span class="nt-n" id="nn-1"></span></span>
+          <span class="nt-d">New primes you can reach through one partner who already subs for them.</span></button>
+        <button type="button" role="tab" id="nt-2" aria-controls="np-2" aria-selected="false" tabindex="-1"><span class="nt-h">Rivals <span class="nt-n" id="nn-2"></span></span>
+          <span class="nt-d">Firms that sub to the same primes you do: competitors, or partners for a joint bid.</span></button>
+        <button type="button" role="tab" id="nt-3" aria-controls="np-3" aria-selected="false" tabindex="-1"><span class="nt-h">Prime&rsquo;s family <span class="nt-n" id="nn-3"></span></span>
+          <span class="nt-d">Sister business units of this prime (same parent company), so one relationship reaches all of them.</span></button>
       </div>
       <div class="seg-panel" role="tabpanel" id="np-1" aria-labelledby="nt-1">
         <p class="net-q" id="nq-1"></p><ol class="net-list" id="nl-1"></ol>
@@ -222,20 +228,20 @@
     <div class="plan-top">
       <div>
         <h2 id="p-why"><span class="bar" aria-hidden="true"></span>The plan</h2>
-        <p class="intro">Teaming Map turns public federal contract data into one Relate graph, so a small firm can see who buys what it sells,
+        <p class="intro">Teaming Map turns public federal contract data into one <span class="gold-t">Relate</span> graph, so a small firm can see who buys what it sells,
           who wins that work, and which primes already sub to firms like it. Every answer comes with the contract path that proves it.</p>
         <ul class="tldr">
           <li><b>For:</b> 5&ndash;50 person firms in SD, MN, IA, NE and ND chasing a first federal contract or teaming partner.</li>
-          <li><b>How:</b> One 16.5&nbsp;MB Relate file, asked from a CLI, Claude Code (read-only MCP) or this page.</li>
+          <li><b>How:</b> One 16.5&nbsp;MB <span class="gold-t">Relate</span> file, asked from a CLI, Claude Code (read-only MCP) or this page.</li>
           <li><b>Proof:</b> 20/20 right vs 4/20 for keyword search, every answer checked against USAspending.gov.</li>
         </ul>
       </div>
       <aside class="card about" aria-labelledby="p-about">
         <p class="eyebrow" id="p-about">About the builder</p>
         <h3>Jonathan Fauth</h3>
-        <p>Founder of JustGreen Technology in Sioux Falls, South Dakota. B.S. in Computer Information Systems (Dakota State University).
+        <p>Founder of <span class="gold-t">JustGreen Technology</span> in Sioux Falls, South Dakota. B.S. in Computer Information Systems (Dakota State University).
           About six years in healthcare supply-chain sourcing analytics, which is where the procurement questions behind Teaming Map
-          come from. Built Teaming Map solo for the Relate by Neo4j Hackathon.</p>
+          come from. Built Teaming Map solo for the <span class="gold-t">Relate</span> by Neo4j Hackathon.</p>
         <div class="about-links">
           <a class="btn btn-gold btn-sm" href="https://www.linkedin.com/in/jonathanfauth000/" target="_blank" rel="noopener">LinkedIn</a>
           <a class="btn btn-ghost btn-sm" href="https://justgreentechnology.com" target="_blank" rel="noopener">justgreentechnology.com</a>
@@ -244,11 +250,11 @@
     </div>
 
     <nav class="toc" id="toc" aria-label="On this page">
-      <a href="#plan" data-goto="plan" data-target="p-problem">Problem</a><a href="#plan" data-goto="plan" data-target="p-pipe">How it works</a><a href="#plan" data-goto="plan" data-target="p-graph">The graph</a><a href="#plan" data-goto="plan" data-target="p-proof">Proof</a><a href="#plan" data-goto="plan" data-target="p-judge">Judging</a><a href="#plan" data-goto="plan" data-target="p-time">Timeline</a><a href="#plan" data-goto="plan" data-target="p-terms">Terms</a>
+      <button type="button" class="toc-all" id="toc-all" aria-pressed="false">Expand all</button><a href="#plan" data-goto="plan" data-target="p-problem">Problem</a><a href="#plan" data-goto="plan" data-target="p-pipe">How it works</a><a href="#plan" data-goto="plan" data-target="p-graph">The graph</a><a href="#plan" data-goto="plan" data-target="p-proof">Proof</a><a href="#plan" data-goto="plan" data-target="p-judge">Judging</a><a href="#plan" data-goto="plan" data-target="p-time">Timeline</a><a href="#plan" data-goto="plan" data-target="p-terms">Terms</a>
     </nav>
 
     <section aria-labelledby="p-problem" class="psec">
-      <details class="fold psec-fold" open>
+      <details class="fold psec-fold">
         <summary><h2 id="p-problem"><span class="bar" aria-hidden="true"></span>Problem, user, answer</h2><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span></summary>
         <div class="fold-body">
         <div class="card tabcard">
@@ -275,12 +281,13 @@
               <a href="#explore" data-goto="explore" data-target="ask-box">Try it in Explore</a>.</p>
           </div>
         </div>
+        <button type="button" class="to-top" data-top><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Close and back to top</button>
         </div>
       </details>
     </section>
 
     <section aria-labelledby="p-pipe" class="psec">
-      <details class="fold psec-fold" open>
+      <details class="fold psec-fold">
         <summary><h2 id="p-pipe"><span class="bar" aria-hidden="true"></span>How it works</h2><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span></summary>
         <div class="fold-body">
         <ol class="pipe">
@@ -295,12 +302,13 @@
           <li><span class="ico sq-clip"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
             <div><span class="step">Step 5</span><b>Verify</b><p>Answers re-checked live (<a href="#plan" data-goto="plan" data-target="p-proof">proof</a>).</p></div></li>
         </ol>
+        <button type="button" class="to-top" data-top><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Close and back to top</button>
         </div>
       </details>
     </section>
 
     <section aria-labelledby="p-graph" class="psec">
-      <details class="fold psec-fold" open>
+      <details class="fold psec-fold">
         <summary><h2 id="p-graph"><span class="bar" aria-hidden="true"></span>What's in the graph</h2><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span></summary>
         <div class="fold-body">
         <div class="two">
@@ -340,12 +348,13 @@
               &ldquo;who wins&rdquo; to &ldquo;who subs to whom&rdquo;.</p>
           </details>
         </div>
+        <button type="button" class="to-top" data-top><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Close and back to top</button>
         </div>
       </details>
     </section>
 
     <section aria-labelledby="p-proof" class="psec">
-      <details class="fold psec-fold" open>
+      <details class="fold psec-fold">
         <summary><h2 id="p-proof"><span class="bar" aria-hidden="true"></span>How we prove it works</h2><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span></summary>
         <div class="fold-body">
         <div class="two">
@@ -377,27 +386,29 @@
             </ul>
           </details>
         </div>
+        <button type="button" class="to-top" data-top><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Close and back to top</button>
         </div>
       </details>
     </section>
 
     <section aria-labelledby="p-judge" class="psec">
-      <details class="fold psec-fold" open>
+      <details class="fold psec-fold">
         <summary><h2 id="p-judge"><span class="bar" aria-hidden="true"></span>Judging criteria (100 points)</h2><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span></summary>
         <div class="fold-body">
         <div class="card judge bars">
-          <div class="jrow"><span class="jn">Relate graph</span><div class="jtrack"><span style="width:100.0%">30</span></div><span class="je">Multi-hop paths, a single-file store, MCP.</span></div>
+          <div class="jrow"><span class="jn"><span class="gold-t">Relate</span> graph</span><div class="jtrack"><span style="width:100.0%">30</span></div><span class="je">Multi-hop paths, a single-file store, MCP.</span></div>
           <div class="jrow"><span class="jn">Works fully</span><div class="jtrack"><span style="width:83.3%">25</span></div><span class="je">CLI, plain-English mode, and <a href="#explore" data-goto="explore" data-target="ask-box">this page</a>.</span></div>
           <div class="jrow"><span class="jn">Useful</span><div class="jtrack"><span style="width:66.7%">20</span></div><span class="je">A named user (<a href="#plan" data-goto="plan" data-target="pt-2">who it's for</a>).</span></div>
           <div class="jrow"><span class="jn">Docs and rerun</span><div class="jtrack"><span style="width:50.0%">15</span></div><span class="je">Required README; a fresh clone runs in 1&ndash;3 minutes.</span></div>
           <div class="jrow"><span class="jn">Creative</span><div class="jtrack"><span style="width:33.3%">10</span></div><span class="je">Federal contracting, as a graph you can walk.</span></div>
         </div>
+        <button type="button" class="to-top" data-top><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Close and back to top</button>
         </div>
       </details>
     </section>
 
     <section aria-labelledby="p-time" class="psec">
-      <details class="fold psec-fold" open>
+      <details class="fold psec-fold">
         <summary><h2 id="p-time"><span class="bar" aria-hidden="true"></span>Timeline</h2><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span></summary>
         <div class="fold-body">
         <ol class="timeline">
@@ -409,24 +420,26 @@
           <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="#0a0f0c" stroke="#8cc2a6" stroke-width="2.5"/></svg><b>Dec 12&ndash;16</b><span>Judging (Neo4j panel)</span></li>
           <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="#0a0f0c" stroke="#8cc2a6" stroke-width="2.5"/></svg><b>Dec 17</b><span>Winners</span></li>
         </ol>
+        <button type="button" class="to-top" data-top><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Close and back to top</button>
         </div>
       </details>
     </section>
 
     <section aria-labelledby="p-terms" class="psec">
-      <details class="fold psec-fold" open>
+      <details class="fold psec-fold">
         <summary><h2 id="p-terms"><span class="bar" aria-hidden="true"></span>Terms</h2><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span></summary>
         <div class="fold-body">
         <div class="terms">
           <details class="term dsk-open"><summary>Prime</summary><p>The company that holds the government contract.</p></details>
           <details class="term dsk-open"><summary>Subaward</summary><p>Work a prime passes to another firm (the &ldquo;sub&rdquo;).</p></details>
           <details class="term dsk-open"><summary>Contract path</summary><p>The chain of records, department to subcontractor, behind one answer.</p></details>
-          <details class="term dsk-open"><summary>Relate</summary><p>Neo4j's new embedded graph database; no server.</p></details>
+          <details class="term dsk-open"><summary><span class="gold-t">Relate</span></summary><p>Neo4j's new embedded graph database; no server.</p></details>
           <details class="term dsk-open"><summary>Cypher</summary><p>The query language for walking the graph.</p></details>
           <details class="term dsk-open"><summary>MCP</summary><p>A standard that lets AI assistants (here Claude Code) query a tool; ours is read-only.</p></details>
           <details class="term dsk-open"><summary>WebAssembly</summary><p>Runs the database inside a web page, so nobody installs anything.</p></details>
           <details class="term dsk-open"><summary>Agent guide</summary><p>A one-page &ldquo;what the data means&rdquo; file shipped next to the graph, for AI agents.</p></details>
         </div>
+        <button type="button" class="to-top" data-top><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Close and back to top</button>
         </div>
       </details>
     </section>
@@ -435,15 +448,29 @@
 </main>
 
 <footer>
-  <div class="wrap">
-    <p>Data: USAspending.gov (public), FY2024&ndash;FY2026, exported from <code>store/teaming.rl</code> by <code>web/export_slice.py</code>.
-      Engine: Relate 1.5.0 WebAssembly build (<code>@relate/relate-wasm</code>, Apache-2.0), vendored in <code>web/vendor/</code>.
-      Graph drawing: our own layered SVG layout, no library.</p>
-    <p>Built by JustGreen Technology. Relate is a product of Neo4j, Inc.; this project is not endorsed by Neo4j.
-      Source, CLI and MCP server: <a href="https://github.com/jdog21232-tech/relate-teaming-map">github.com/jdog21232-tech/relate-teaming-map</a>.</p>
+  <div class="wrap foot-grid">
+    <div class="foot-col">
+      <p class="foot-h">Engine</p>
+      <p><span class="gold-t">Relate 1.5.0 (WASM)</span>, Apache-2.0, running in this tab.</p>
+      <p>Graph drawing: our own SVG layout, no library.</p>
+    </div>
+    <div class="foot-col">
+      <p class="foot-h">Data</p>
+      <p>USAspending.gov public records, FY2024&ndash;FY2026.</p>
+      <p>Five states: SD, MN, IA, NE, ND.</p>
+    </div>
+    <div class="foot-col">
+      <p class="foot-h">Built by <span class="gold-t">JustGreen Technology</span></p>
+      <ul class="foot-links">
+        <li><a href="https://justgreentechnology.com" target="_blank" rel="noopener">justgreentechnology.com</a></li>
+        <li><a href="https://www.linkedin.com/in/jonathanfauth000/" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="https://github.com/jdog21232-tech/relate-teaming-map" target="_blank" rel="noopener">Source on GitHub</a></li>
+      </ul>
+    </div>
+    <p class="foot-legal">Relate is a product of Neo4j, Inc. This project is not endorsed by Neo4j.</p>
   </div>
 </footer>
 
-<script type="module" src="app.js?v=20261202c"></script>
+<script type="module" src="app.js?v=20261203a"></script>
 </body>
 </html>

@@ -4,7 +4,8 @@
 Relate's WASM build cannot open a .rl file (it runs `:memory:`, or OPFS in a worker), so the page loads this
 slice into an in-memory Relate database in the browser. The slice is every prime -> sub chain in the graph:
 Agency <- SubAgency <- Office <- Award -> Subaward -> Recipient (sub), Award -> Recipient (prime), and each
-firm's home state. Long descriptions are left out to keep it small.
+firm's home state. Long descriptions are left out to keep it small. The derived TEAMED_WITH links and Family
+nodes are not exported: the page builds them after loading with the same Cypher as teaming/import.py (DERIVE).
 
 Usage: python web/export_slice.py   (re-run after teaming/import.py)
 """
@@ -27,7 +28,8 @@ def main():
         "Recipient": q("MATCH (r:Recipient) WHERE EXISTS { (r)<-[:SUBAWARDED_TO]-() } "
                        "OR EXISTS { (r)<-[:AWARDED_TO]-(:Award)-[:HAS_SUBAWARD]->() } "
                        "RETURN r.key AS key, r.name AS name, r.uei AS uei, r.woman_owned AS woman_owned, "
-                       "r.veteran_owned AS veteran_owned, r.small_business AS small_business").data(),
+                       "r.veteran_owned AS veteran_owned, r.small_business AS small_business, "
+                       "r.parent_uei AS parent_uei, r.parent_name AS parent_name, r.city AS city, r.state AS state").data(),
         "Office": q("MATCH (o:Office)<-[:AWARDED_BY]-(a:Award) WHERE EXISTS { (a)-[:HAS_SUBAWARD]->() } "
                     "RETURN DISTINCT o.code AS key, o.name AS name").data(),
         "SubAgency": q("MATCH (s:SubAgency)<-[:PART_OF]-(:Office)<-[:AWARDED_BY]-(a:Award) WHERE EXISTS { (a)-[:HAS_SUBAWARD]->() } "

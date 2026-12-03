@@ -316,6 +316,29 @@ def write(g, store):
 
 FULLTEXT = {"award_text": "Award", "subaward_text": "Subaward", "psc_text": "PSC", "naics_text": "NAICS"}
 
+# Derived links, written by Cypher from the links above (so they can never disagree with the contract records):
+# - TEAMED_WITH: prime firm -> sub firm, one link per pair, with how many subawards, awards and dollars connect them.
+#   It turns the 4-hop contract chain into one hop, so "who can introduce me" and "who are my rivals" become short
+#   paths over a network of 813 working relationships.
+# - Family + IN_FAMILY: firms that report the same parent company (parent_uei), only where 2+ of them are in the graph.
+DERIVE = {
+    "TEAMED_WITH": """MATCH (p:Recipient)<-[:AWARDED_TO]-(a:Award)-[:HAS_SUBAWARD]->(s:Subaward)-[:SUBAWARDED_TO]->(b:Recipient)
+WHERE p <> b
+WITH p, b, count(DISTINCT s) AS subawards, count(DISTINCT a) AS awards, sum(coalesce(s.amount, 0.0)) AS dollars
+CREATE (p)-[:TEAMED_WITH {subawards: subawards, awards: awards, dollars: dollars}]->(b)""",
+    "Family": """MATCH (r:Recipient) WHERE r.parent_uei IS NOT NULL
+WITH r.parent_uei AS pu, collect(r) AS members, max(r.parent_name) AS pname
+WHERE size(members) >= 2
+CREATE (f:Family {key: pu, uei: pu, name: coalesce(pname, pu), members: size(members)})
+WITH f, members UNWIND members AS m CREATE (m)-[:IN_FAMILY]->(f)""",
+}
+
+
+def derive(db):
+    db.execute("CREATE CONSTRAINT family_key IF NOT EXISTS FOR (n:Family) REQUIRE n.key IS UNIQUE")
+    for q in DERIVE.values():
+        db.execute(q)
+
 
 def verify(db, g, n_primes, n_subs):
     ok = True
@@ -349,6 +372,15 @@ def verify(db, g, n_primes, n_subs):
         checks[f"Full-text index {name} returns no hits for 'services'"] = (
             f"MATCH (n:{label}) SEARCH n IN (FULLTEXT INDEX {name} FOR 'services' LIMIT 1) "
             "WITH count(n) AS hits RETURN CASE WHEN hits > 0 THEN 0 ELSE 1 END AS c")
+    # Derived links match the chains they summarize.
+    checks["Prime-sub pairs without exactly one TEAMED_WITH"] = (
+        "MATCH (p:Recipient)<-[:AWARDED_TO]-(:Award)-[:HAS_SUBAWARD]->(:Subaward)-[:SUBAWARDED_TO]->(b:Recipient) WHERE p <> b "
+        "WITH DISTINCT p, b WHERE COUNT { (p)-[:TEAMED_WITH]->(b) } <> 1 RETURN count(*) AS c")
+    checks["TEAMED_WITH links with no contract chain behind them"] = (
+        "MATCH (p)-[:TEAMED_WITH]->(b) WHERE NOT EXISTS { (p)<-[:AWARDED_TO]-(:Award)-[:HAS_SUBAWARD]->(:Subaward)-[:SUBAWARDED_TO]->(b) } "
+        "RETURN count(*) AS c")
+    checks["Family members with a different parent_uei"] = (
+        "MATCH (r:Recipient)-[:IN_FAMILY]->(f:Family) WHERE r.parent_uei <> f.uei RETURN count(r) AS c")
     for label, q in checks.items():
         bad = db.execute(q).single()["c"]
         ok &= bad == 0
@@ -372,6 +404,7 @@ def main():
     g, n_primes, n_subs, stubs = build(args.raw)
     print(f"built from raw: {n_primes} distinct prime rows, {n_subs} distinct subaward rows, {stubs} stub prime awards")
     db = write(g, store)
+    derive(db)
     ok = verify(db, g, n_primes, n_subs)
     db.close()
     print(f"\nstore: {store} ({store.stat().st_size / 1e6:.1f} MB)" if store.is_file() else f"\nstore: {store}")

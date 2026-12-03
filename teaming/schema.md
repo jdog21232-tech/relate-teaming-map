@@ -50,6 +50,7 @@ Fiscal year `fy` is an integer (FY2025 = Oct 1 2024 to Sep 30 2025). Missing val
 | `PSC` | `code` (e.g. `"D399"`) | `description` |
 | `Place` | `key`: `"SD"` for a state, `"SD:MINNEHAHA"` for a county | `level` (`"state"` or `"county"`), `state` (2-letter), `county` (upper case, county level only), `name` |
 | `SetAside` | `code` (e.g. `"SBA"`, `"8AN"`, `"WOSB"`, `"NONE"`) | `name` (e.g. "Small Business Set Aside - Total") |
+| `Family` (derived) | `key` = the shared `parent_uei` | `uei`, `name` (parent name as filed), `members` (firms in the graph, 2 or more) |
 
 ## Relationships
 
@@ -64,6 +65,8 @@ Fiscal year `fy` is an integer (FY2025 = Oct 1 2024 to Sep 30 2025). Missing val
 | `PERFORMED_IN` | `Award` → `Place`, `Subaward` → `Place` | | Place of performance (county when known, else state) |
 | `SET_ASIDE_FOR` | `Award` → `SetAside` | | Set-aside type used for the prime award (`NONE` = no set-aside) |
 | `LOCATED_IN` | `Recipient` → `Place` | | Where the firm is based (state, county when known) |
+| `TEAMED_WITH` (derived) | `Recipient` → `Recipient` | `subawards`, `awards`, `dollars` | Prime firm subcontracted to sub firm at least once: one link per pair, summarizing the chain `prime<-AWARDED_TO-award-HAS_SUBAWARD->subaward-SUBAWARDED_TO->sub` |
+| `IN_FAMILY` (derived) | `Recipient` → `Family` | | The firm reports this parent company |
 
 Path tip: to reach the state from an award, use `(a)-[:PERFORMED_IN]->(:Place)-[:PART_OF*0..1]->(st:Place {level:'state'})`.
 To reach the top agency, use `(a)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(ag:Agency)`.
@@ -149,5 +152,8 @@ Counts and data-quality notes after the first import: see `notes/day1.md`.
 - 2026-12-01 v1.1: added "Data notes that affect queries" after the first import. No label, type or property renamed.
 - 2026-12-01 v1.2 (Day 2 review, run early): example 5 rewritten (the old form hit the 256 MB value limit); agency name
   note added. No label, type or property renamed.
+- 2026-12-02 v1.4: derived links written by Cypher at the end of the import (`DERIVE` in `import.py`): `TEAMED_WITH`
+  (813) and `Family` + `IN_FAMILY` (47 families, 185 firms). Nothing existing renamed or changed; `verify()` checks every
+  TEAMED_WITH against its contract chain. Store: 11,476 nodes, 36,930 relationships, 16.5 MB.
 - 2026-12-01 v1.3 (Day 2 widening): 5 more prime NAICS, second pull `sub_home`, stub prime fields from the
   earliest subaward report. No label, type or property renamed; eval queries add explicit scope filters.

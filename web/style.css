@@ -197,7 +197,8 @@ summary::-webkit-details-marker { display: none; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 .hm-node { cursor: pointer; }
 .hm-node circle.c { fill: var(--hero-mid); stroke: var(--hero-accent); stroke-width: 2; }
-.hm-node.end circle.c { fill: var(--gold); stroke: none; }
+/* the filled gold dot marks the selected step; with nothing selected it rests on the answer (the subcontractor) */
+.hm-node.hi circle.c, #hm-nodes:not(:has(.hm-node.hi)) .hm-node.end circle.c { fill: var(--gold); stroke: none; }
 .hm-node .ring { fill: none; stroke: var(--path-line); stroke-width: 2.5; opacity: 0; transition: opacity 0.25s; }
 .hm-node.hi .ring, .hm-node:hover .ring, .hm-node:focus-visible .ring { opacity: 1; }
 .hm-node:focus { outline: none; }
@@ -534,3 +535,35 @@ footer p { max-width: 90ch; }
 }
 /* phones: the logo tile stands in for the wordmark in the bar (the hero repeats it) */
 @media (max-width: 479px) { .top .brand-name { display: none; } }
+
+/* ---------------- teaming network card ---------------- */
+.net-box { margin-top: var(--gutter); padding: var(--s-4); }
+.net-box > summary { display: flex; align-items: center; gap: var(--s-3); min-height: var(--tap); cursor: pointer; list-style: none; font: 700 var(--fs-0)/1.25 var(--mono); }
+@media (min-width: 768px) { .net-box > summary { font-size: var(--fs-1); } }
+.net-box > summary::-webkit-details-marker { display: none; }
+.net-box > summary small { color: var(--muted); font: 500 var(--fs--1) var(--mono); margin-left: auto; text-align: right; overflow-wrap: anywhere; }
+.net-lead { color: var(--ink-2); font-size: var(--fs-note); margin: var(--s-2) 0 var(--s-4); max-width: 80ch; }
+.net-box .seg { margin-bottom: var(--s-3); }
+.net-q { color: var(--ink-2); margin-bottom: var(--s-3); max-width: 80ch; }
+.net-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+@media (min-width: 1024px) { .net-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1400px) { .net-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.net-list > li { border: 1px solid var(--line); border-radius: var(--r-2); padding: var(--s-3); background: var(--panel); min-width: 0; }
+.net-list > li.empty { color: var(--muted); border-style: dashed; }
+.net-top { display: grid; gap: 2px; }
+.net-top b { font: 700 var(--fs-note)/1.35 var(--mono); overflow-wrap: break-word; }
+.net-top .meta { color: var(--muted); font: 500 var(--fs--1)/1.3 var(--mono); }
+.net-box .seg-panel { max-width: none; }
+.net-ask { margin-top: var(--s-1); font-size: var(--fs-note); color: var(--ink-2); }
+.net-path { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); margin-top: var(--s-2); font: 600 var(--fs--1)/1.3 var(--mono); }
+.net-path span { padding: 2px var(--s-2); border-radius: var(--r-1); border: 1px solid var(--line-2); color: var(--ink-2); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.net-path span:last-child { border-color: var(--gold); color: var(--ink); }
+.net-path i { color: var(--gold-ink); font-style: normal; }
+/* collapsible plan sections */
+.psec-fold > summary { cursor: pointer; list-style: none; }
+.psec-fold > summary::-webkit-details-marker { display: none; }
+.psec-fold > summary h2 { margin: 0; }
+.link-btn { display: inline; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.proof:has(.contract-link) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
+.contract-link { text-decoration: none; }
+.proof-note { color: var(--muted); font-size: var(--fs-note); }

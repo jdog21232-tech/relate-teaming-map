@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=20261202b">
+<link rel="stylesheet" href="style.css?v=20261202c">
 <link rel="modulepreload" href="graph.js">
 </head>
 <body>
@@ -98,7 +98,7 @@
     <div class="stats" role="list">
       <div class="stat" role="listitem"><div class="big gold">20/20 <span class="lo">vs 4/20</span></div>
         <p>graph vs keyword search on 20 real questions. <a href="#plan" data-goto="plan" data-target="p-proof">How we tested</a></p></div>
-      <div class="stat" role="listitem"><div class="big"><span id="hs-nodes">5,594</span></div>
+      <div class="stat" role="listitem"><div class="big"><span id="hs-nodes">5,632</span></div>
         <p>nodes, <span id="hs-rels">10,000</span> links, loaded in this tab<span id="hs-ms"></span></p></div>
       <div class="stat" role="listitem"><div class="big"><span id="hs-q">&ndash;</span><span class="unit">ms</span></div>
         <p>to answer the question below, in your browser</p></div>
@@ -155,6 +155,30 @@
       </div>
     </details>
 
+    <details class="card net-box" id="net-box" open>
+      <summary><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span class="gb-title">Teaming network</span> <small id="net-for"></small></summary>
+      <p class="net-lead">Built from <b>TEAMED_WITH</b> links (one per prime&ndash;sub pair, derived live from the contract chains) and
+        <b>corporate families</b> (firms that report the same parent company).</p>
+      <div class="seg" role="tablist" aria-label="Teaming network">
+        <button type="button" role="tab" id="nt-1" aria-controls="np-1" aria-selected="true">Warm intros</button>
+        <button type="button" role="tab" id="nt-2" aria-controls="np-2" aria-selected="false" tabindex="-1">Rivals</button>
+        <button type="button" role="tab" id="nt-3" aria-controls="np-3" aria-selected="false" tabindex="-1">Prime&rsquo;s family</button>
+      </div>
+      <div class="seg-panel" role="tabpanel" id="np-1" aria-labelledby="nt-1">
+        <p class="net-q" id="nq-1"></p><ol class="net-list" id="nl-1"></ol>
+      </div>
+      <div class="seg-panel" role="tabpanel" id="np-2" aria-labelledby="nt-2" hidden>
+        <p class="net-q" id="nq-2"></p><ol class="net-list" id="nl-2"></ol>
+      </div>
+      <div class="seg-panel" role="tabpanel" id="np-3" aria-labelledby="nt-3" hidden>
+        <p class="net-q" id="nq-3"></p><ol class="net-list" id="nl-3"></ol>
+      </div>
+      <details class="cy">
+        <summary>Cypher for these answers</summary>
+        <pre id="net-cypher"></pre>
+      </details>
+    </details>
+
     <details class="card graph-box" id="graph-box">
       <summary><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
         <span class="gb-title">Show the graph of this answer</span> <small id="gv-sum"></small></summary>
@@ -202,7 +226,7 @@
           who wins that work, and which primes already sub to firms like it. Every answer comes with the contract path that proves it.</p>
         <ul class="tldr">
           <li><b>For:</b> 5&ndash;50 person firms in SD, MN, IA, NE and ND chasing a first federal contract or teaming partner.</li>
-          <li><b>How:</b> One 16.3&nbsp;MB Relate file, asked from a CLI, Claude Code (read-only MCP) or this page.</li>
+          <li><b>How:</b> One 16.5&nbsp;MB Relate file, asked from a CLI, Claude Code (read-only MCP) or this page.</li>
           <li><b>Proof:</b> 20/20 right vs 4/20 for keyword search, every answer checked against USAspending.gov.</li>
         </ul>
       </div>
@@ -224,159 +248,187 @@
     </nav>
 
     <section aria-labelledby="p-problem" class="psec">
-      <h2 id="p-problem"><span class="bar" aria-hidden="true"></span>Problem, user, answer</h2>
-      <div class="card tabcard">
-        <div class="seg" role="tablist" aria-label="Problem, user, answer">
-          <button type="button" role="tab" id="pt-1" aria-controls="pp-1" aria-selected="true">Problem</button>
-          <button type="button" role="tab" id="pt-2" aria-controls="pp-2" aria-selected="false" tabindex="-1">Who it's for</button>
-          <button type="button" role="tab" id="pt-3" aria-controls="pp-3" aria-selected="false" tabindex="-1">Our answer</button>
+      <details class="fold psec-fold" open>
+        <summary><h2 id="p-problem"><span class="bar" aria-hidden="true"></span>Problem, user, answer</h2><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span></summary>
+        <div class="fold-body">
+        <div class="card tabcard">
+          <div class="seg" role="tablist" aria-label="Problem, user, answer">
+            <button type="button" role="tab" id="pt-1" aria-controls="pp-1" aria-selected="true">Problem</button>
+            <button type="button" role="tab" id="pt-2" aria-controls="pp-2" aria-selected="false" tabindex="-1">Who it's for</button>
+            <button type="button" role="tab" id="pt-3" aria-controls="pp-3" aria-selected="false" tabindex="-1">Our answer</button>
+          </div>
+          <div class="seg-panel" role="tabpanel" id="pp-1" aria-labelledby="pt-1">
+            <p>The usual way into federal work is <span class="hl">teaming</span>: becoming a subcontractor to a larger &ldquo;prime&rdquo;
+              that already holds the contract. The data to find those primes is public on USAspending.gov, but it sits in separate
+              tables (agencies, awards, subcontracts, firms, places).</p>
+            <p>A spreadsheet answers one hop at a time, so <em>&ldquo;which primes on Army work already sub to firms like mine, near me?&rdquo;</em> takes hours by hand.</p>
+          </div>
+          <div class="seg-panel" role="tabpanel" id="pp-2" aria-labelledby="pt-2" hidden>
+            <p>Small IT firms (5&ndash;50 people) in South Dakota, Minnesota, Iowa, Nebraska and North Dakota that want federal work
+              but rarely win a prime contract first.</p>
+            <p>They need to know which primes already sub to firms like them.</p>
+          </div>
+          <div class="seg-panel" role="tabpanel" id="pp-3" aria-labelledby="pt-3" hidden>
+            <p>One graph where agencies, offices, awards, subawards, firms and places are nodes and the links between them are explicit.
+              A question becomes a walk along those links.</p>
+            <p>Every answer comes back with its <span class="hl">contract path</span>, so anyone can check each step on USAspending.gov.
+              <a href="#explore" data-goto="explore" data-target="ask-box">Try it in Explore</a>.</p>
+          </div>
         </div>
-        <div class="seg-panel" role="tabpanel" id="pp-1" aria-labelledby="pt-1">
-          <p>The usual way into federal work is <span class="hl">teaming</span>: becoming a subcontractor to a larger &ldquo;prime&rdquo;
-            that already holds the contract. The data to find those primes is public on USAspending.gov, but it sits in separate
-            tables (agencies, awards, subcontracts, firms, places).</p>
-          <p>A spreadsheet answers one hop at a time, so <em>&ldquo;which primes on Army work already sub to firms like mine, near me?&rdquo;</em> takes hours by hand.</p>
         </div>
-        <div class="seg-panel" role="tabpanel" id="pp-2" aria-labelledby="pt-2" hidden>
-          <p>Small IT firms (5&ndash;50 people) in South Dakota, Minnesota, Iowa, Nebraska and North Dakota that want federal work
-            but rarely win a prime contract first.</p>
-          <p>They need to know which primes already sub to firms like them.</p>
-        </div>
-        <div class="seg-panel" role="tabpanel" id="pp-3" aria-labelledby="pt-3" hidden>
-          <p>One graph where agencies, offices, awards, subawards, firms and places are nodes and the links between them are explicit.
-            A question becomes a walk along those links.</p>
-          <p>Every answer comes back with its <span class="hl">contract path</span>, so anyone can check each step on USAspending.gov.
-            <a href="#explore" data-goto="explore" data-target="ask-box">Try it in Explore</a>.</p>
-        </div>
-      </div>
+      </details>
     </section>
 
     <section aria-labelledby="p-pipe" class="psec">
-      <h2 id="p-pipe"><span class="bar" aria-hidden="true"></span>How it works</h2>
-      <ol class="pipe">
-        <li><span class="ico sq-clip"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg></span>
-          <div><span class="step">Step 1</span><b>Download</b><p>USAspending public API. No key, about 11 minutes.</p></div></li>
-        <li><span class="ico sq-clip"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="10" cy="18" r="2.5"/><path d="M8.4 6.4l7.2 1.2M7 8.3l2.2 7.4M16.4 10l-4.8 6"/></svg></span>
-          <div><span class="step">Step 2</span><b>Build the graph</b><p>Import plus count checks into one file, <code>store/teaming.rl</code>.</p></div></li>
-        <li><span class="ico sq-clip"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/></svg></span>
-          <div><span class="step">Step 3</span><b>Ask</b><p>20 question shapes, 13 Cypher templates. Optional free local model (off by default) for plain English.</p></div></li>
-        <li><span class="ico sq-clip"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v6h6M5 10l6 6 4-4 4 4"/><circle cx="19" cy="18" r="2"/></svg></span>
-          <div><span class="step">Step 4</span><b>Answer + path</b><p>From the CLI, from Claude Code over MCP, or in this page.</p></div></li>
-        <li><span class="ico sq-clip"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
-          <div><span class="step">Step 5</span><b>Verify</b><p>Answers re-checked live (<a href="#plan" data-goto="plan" data-target="p-proof">proof</a>).</p></div></li>
-      </ol>
+      <details class="fold psec-fold" open>
+        <summary><h2 id="p-pipe"><span class="bar" aria-hidden="true"></span>How it works</h2><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span></summary>
+        <div class="fold-body">
+        <ol class="pipe">
+          <li><span class="ico sq-clip"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg></span>
+            <div><span class="step">Step 1</span><b>Download</b><p>USAspending public API. No key, about 11 minutes.</p></div></li>
+          <li><span class="ico sq-clip"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="10" cy="18" r="2.5"/><path d="M8.4 6.4l7.2 1.2M7 8.3l2.2 7.4M16.4 10l-4.8 6"/></svg></span>
+            <div><span class="step">Step 2</span><b>Build the graph</b><p>Import plus count checks into one file, <code>store/teaming.rl</code>.</p></div></li>
+          <li><span class="ico sq-clip"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/></svg></span>
+            <div><span class="step">Step 3</span><b>Ask</b><p>24 question shapes, 17 Cypher templates. Optional free local model (off by default) for plain English.</p></div></li>
+          <li><span class="ico sq-clip"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v6h6M5 10l6 6 4-4 4 4"/><circle cx="19" cy="18" r="2"/></svg></span>
+            <div><span class="step">Step 4</span><b>Answer + path</b><p>From the CLI, from Claude Code over MCP, or in this page.</p></div></li>
+          <li><span class="ico sq-clip"><svg viewBox="0 0 24 24" fill="none" stroke="#f2c14e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
+            <div><span class="step">Step 5</span><b>Verify</b><p>Answers re-checked live (<a href="#plan" data-goto="plan" data-target="p-proof">proof</a>).</p></div></li>
+        </ol>
+        </div>
+      </details>
     </section>
 
     <section aria-labelledby="p-graph" class="psec">
-      <h2 id="p-graph"><span class="bar" aria-hidden="true"></span>What's in the graph</h2>
-      <div class="two">
-        <div class="card">
-          <table class="facts">
-            <tr><th scope="row">Scope</th><td>Prime contracts and their reported subcontracts, FY2024&ndash;FY2026</td></tr>
-            <tr><th scope="row">Where</th><td>Work in the five states, plus any sub won by a firm based there</td></tr>
-            <tr><th scope="row">What</th><td>IT, engineering, consulting and facilities-support NAICS codes</td></tr>
-            <tr><th scope="row">Size</th><td>11,429 nodes &middot; 35,932 links &middot; 4,929 awards &middot; 3,554 subawards &middot; 1,383 firms, in one 16.3 MB file.
-              This page loads only the prime&rarr;sub slice (counted live in the header).</td></tr>
-            <tr><th scope="row">Firms like mine</th><td>Profiles each firm at query time (work types, award count and size, agencies), ranks lookalikes
-              by cosine similarity, then follows the links to primes already subbing to them, in one Cypher query</td></tr>
-          </table>
+      <details class="fold psec-fold" open>
+        <summary><h2 id="p-graph"><span class="bar" aria-hidden="true"></span>What's in the graph</h2><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span></summary>
+        <div class="fold-body">
+        <div class="two">
+          <div class="card">
+            <table class="facts">
+              <tr><th scope="row">Scope</th><td>Prime contracts and their reported subcontracts, FY2024&ndash;FY2026</td></tr>
+              <tr><th scope="row">Where</th><td>Work in the five states, plus any sub won by a firm based there</td></tr>
+              <tr><th scope="row">What</th><td>IT, engineering, consulting and facilities-support NAICS codes</td></tr>
+              <tr><th scope="row">Size</th><td>11,476 nodes &middot; 36,930 links &middot; 4,929 awards &middot; 3,554 subawards &middot; 1,383 firms &middot; 813 teaming links &middot; 47 corporate families, in one 16.5 MB file.
+                This page loads only the prime&rarr;sub slice (counted live in the header).</td></tr>
+              <tr><th scope="row">Firms like mine</th><td>Profiles each firm at query time (work types, award count and size, agencies), ranks lookalikes
+                by cosine similarity, then follows the links to primes already subbing to them, in one Cypher query</td></tr>
+            </table>
+          </div>
+          <details class="card schema dsk-open">
+            <summary>The model (diagram)</summary>
+            <svg viewBox="0 0 520 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sc-t">
+              <title id="sc-t">Graph model: Office part of SubAgency part of Agency; Award awarded by Office; Award has Subaward; Subaward subawarded to Recipient; Award awarded to Recipient; Recipient located in Place.</title>
+              <defs><marker id="sc-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9z" fill="#8cc2a6"/></marker>
+                <marker id="sc-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9z" fill="#f2c14e"/></marker></defs>
+              <path class="sc-edge" d="M180 40 H 132" marker-end="url(#sc-a)"/><text class="sc-lab" x="156" y="80" text-anchor="middle">PART_OF</text>
+              <path class="sc-edge" d="M330 40 H 288" marker-end="url(#sc-a)"/><text class="sc-lab" x="309" y="80" text-anchor="middle">PART_OF</text>
+              <path class="sc-edge" d="M400 138 V 62" marker-end="url(#sc-a)"/><text class="sc-lab" x="410" y="104">AWARDED_BY</text>
+              <path class="sc-key" d="M334 160 H 286" marker-end="url(#sc-g)"/><text class="sc-lab" x="310" y="198" text-anchor="middle">HAS_SUBAWARD</text>
+              <path class="sc-key" d="M215 182 L 240 252" marker-end="url(#sc-g)"/><text class="sc-lab" x="120" y="222">SUBAWARDED_TO</text>
+              <path class="sc-edge" d="M390 182 L 320 252" marker-end="url(#sc-a)"/><text class="sc-lab" x="370" y="232">AWARDED_TO</text>
+              <path class="sc-edge" d="M180 275 H 132" marker-end="url(#sc-a)"/><text class="sc-lab" x="156" y="318" text-anchor="middle">LOCATED_IN</text>
+              <rect class="sc-Agency" x="10" y="20" width="120" height="40" rx="14"/><text class="sc-name" x="70" y="45" text-anchor="middle">Agency</text>
+              <rect class="sc-SubAgency" x="182" y="20" width="104" height="40" rx="14"/><text class="sc-name l" x="234" y="45" text-anchor="middle">SubAgency</text>
+              <rect class="sc-Office" x="332" y="20" width="136" height="40" rx="14"/><text class="sc-name l" x="400" y="45" text-anchor="middle">Office</text>
+              <rect class="sc-Award" x="336" y="140" width="128" height="40" rx="14"/><text class="sc-name w" x="400" y="165" text-anchor="middle">Award</text>
+              <rect class="sc-Subaward" x="160" y="140" width="124" height="40" rx="14"/><text class="sc-name" x="222" y="165" text-anchor="middle">Subaward</text>
+              <rect class="sc-Recipient" x="182" y="255" width="152" height="40" rx="14"/><text class="sc-name" x="258" y="280" text-anchor="middle">Recipient (firm)</text>
+              <rect class="sc-Place" x="10" y="255" width="120" height="40" rx="14"/><text class="sc-name" x="70" y="280" text-anchor="middle">Place</text>
+            </svg>
+            <p class="aside-note">A firm is <span class="hl">one node</span> whether it is a prime, a sub or both. That is what links
+              &ldquo;who wins&rdquo; to &ldquo;who subs to whom&rdquo;.</p>
+          </details>
         </div>
-        <details class="card schema dsk-open">
-          <summary>The model (diagram)</summary>
-          <svg viewBox="0 0 520 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sc-t">
-            <title id="sc-t">Graph model: Office part of SubAgency part of Agency; Award awarded by Office; Award has Subaward; Subaward subawarded to Recipient; Award awarded to Recipient; Recipient located in Place.</title>
-            <defs><marker id="sc-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9z" fill="#8cc2a6"/></marker>
-              <marker id="sc-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9z" fill="#f2c14e"/></marker></defs>
-            <path class="sc-edge" d="M180 40 H 132" marker-end="url(#sc-a)"/><text class="sc-lab" x="156" y="80" text-anchor="middle">PART_OF</text>
-            <path class="sc-edge" d="M330 40 H 288" marker-end="url(#sc-a)"/><text class="sc-lab" x="309" y="80" text-anchor="middle">PART_OF</text>
-            <path class="sc-edge" d="M400 138 V 62" marker-end="url(#sc-a)"/><text class="sc-lab" x="410" y="104">AWARDED_BY</text>
-            <path class="sc-key" d="M334 160 H 286" marker-end="url(#sc-g)"/><text class="sc-lab" x="310" y="198" text-anchor="middle">HAS_SUBAWARD</text>
-            <path class="sc-key" d="M215 182 L 240 252" marker-end="url(#sc-g)"/><text class="sc-lab" x="120" y="222">SUBAWARDED_TO</text>
-            <path class="sc-edge" d="M390 182 L 320 252" marker-end="url(#sc-a)"/><text class="sc-lab" x="370" y="232">AWARDED_TO</text>
-            <path class="sc-edge" d="M180 275 H 132" marker-end="url(#sc-a)"/><text class="sc-lab" x="156" y="318" text-anchor="middle">LOCATED_IN</text>
-            <rect class="sc-Agency" x="10" y="20" width="120" height="40" rx="14"/><text class="sc-name" x="70" y="45" text-anchor="middle">Agency</text>
-            <rect class="sc-SubAgency" x="182" y="20" width="104" height="40" rx="14"/><text class="sc-name l" x="234" y="45" text-anchor="middle">SubAgency</text>
-            <rect class="sc-Office" x="332" y="20" width="136" height="40" rx="14"/><text class="sc-name l" x="400" y="45" text-anchor="middle">Office</text>
-            <rect class="sc-Award" x="336" y="140" width="128" height="40" rx="14"/><text class="sc-name w" x="400" y="165" text-anchor="middle">Award</text>
-            <rect class="sc-Subaward" x="160" y="140" width="124" height="40" rx="14"/><text class="sc-name" x="222" y="165" text-anchor="middle">Subaward</text>
-            <rect class="sc-Recipient" x="182" y="255" width="152" height="40" rx="14"/><text class="sc-name" x="258" y="280" text-anchor="middle">Recipient (firm)</text>
-            <rect class="sc-Place" x="10" y="255" width="120" height="40" rx="14"/><text class="sc-name" x="70" y="280" text-anchor="middle">Place</text>
-          </svg>
-          <p class="aside-note">A firm is <span class="hl">one node</span> whether it is a prime, a sub or both. That is what links
-            &ldquo;who wins&rdquo; to &ldquo;who subs to whom&rdquo;.</p>
-        </details>
-      </div>
+        </div>
+      </details>
     </section>
 
     <section aria-labelledby="p-proof" class="psec">
-      <h2 id="p-proof"><span class="bar" aria-hidden="true"></span>How we prove it works</h2>
-      <div class="two">
-        <div class="card bars">
-          <div class="bar-row">
-            <div class="lbl"><span>20 real questions</span><span>answers right</span></div>
-            <div class="track"><span class="g" style="width:100%">Graph 20/20</span></div>
-            <div class="track"><span class="k" style="width:24%">Keyword 4/20</span></div>
+      <details class="fold psec-fold" open>
+        <summary><h2 id="p-proof"><span class="bar" aria-hidden="true"></span>How we prove it works</h2><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span></summary>
+        <div class="fold-body">
+        <div class="two">
+          <div class="card bars">
+            <div class="bar-row">
+              <div class="lbl"><span>20 real questions</span><span>answers right</span></div>
+              <div class="track"><span class="g" style="width:100%">Graph 20/20</span></div>
+              <div class="track"><span class="k" style="width:24%">Keyword 4/20</span></div>
+            </div>
+            <div class="bar-row">
+              <div class="lbl"><span>Same 20, reworded</span><span>answers right</span></div>
+              <div class="track"><span class="g" style="width:90%">Graph 18/20</span></div>
+              <div class="track"><span class="k" style="width:24%">Keyword 3/20</span></div>
+            </div>
+            <div class="bar-row">
+              <div class="lbl"><span>Multi-hop only</span><span>2-hop &middot; 3+ hop</span></div>
+              <div class="track"><span class="g" style="width:100%">Graph 8/8 &middot; 6/6</span></div>
+              <div class="track"><span class="k" style="width:32%">Keyword 0/8 &middot; 1/6</span></div>
+            </div>
           </div>
-          <div class="bar-row">
-            <div class="lbl"><span>Same 20, reworded</span><span>answers right</span></div>
-            <div class="track"><span class="g" style="width:90%">Graph 18/20</span></div>
-            <div class="track"><span class="k" style="width:24%">Keyword 3/20</span></div>
-          </div>
-          <div class="bar-row">
-            <div class="lbl"><span>Multi-hop only</span><span>2-hop &middot; 3+ hop</span></div>
-            <div class="track"><span class="g" style="width:100%">Graph 8/8 &middot; 6/6</span></div>
-            <div class="track"><span class="k" style="width:32%">Keyword 0/8 &middot; 1/6</span></div>
-          </div>
+          <details class="card dsk-open">
+            <summary>How we measured</summary>
+            <ul class="proof-list">
+              <li><b>Test set</b><span>20 real questions: 6 one-hop, 8 two-hop, 6 three-plus-hop.</span></li>
+              <li><b>Truth</b><span>Each expected answer re-checked against the live USAspending API by a script anyone can run (<code>eval/verify.py</code>).</span></li>
+              <li><b>Baseline</b><span>Keyword search (BM25) over the same rows as a flat table. Faster (1.5 ms vs 56 ms), but it cannot link primes to subs.</span></li>
+              <li><b>Fairness</b><span>Our router was written from those questions, so we reworded all 20 and ran them again (second bar).</span></li>
+              <li><b>Agent guide</b><span>Fresh Claude Code over MCP, 6 questions, with vs without <code>docs/AGENT_GUIDE.md</code>: 5/6 both, but 15 vs 33 turns and $0.95 vs $1.68 (one run each, so rough).</span></li>
+            </ul>
+          </details>
         </div>
-        <details class="card dsk-open">
-          <summary>How we measured</summary>
-          <ul class="proof-list">
-            <li><b>Test set</b><span>20 real questions: 6 one-hop, 8 two-hop, 6 three-plus-hop.</span></li>
-            <li><b>Truth</b><span>Each expected answer re-checked against the live USAspending API by a script anyone can run (<code>eval/verify.py</code>).</span></li>
-            <li><b>Baseline</b><span>Keyword search (BM25) over the same rows as a flat table. Faster (1.5 ms vs 56 ms), but it cannot link primes to subs.</span></li>
-            <li><b>Fairness</b><span>Our router was written from those questions, so we reworded all 20 and ran them again (second bar).</span></li>
-            <li><b>Agent guide</b><span>Fresh Claude Code over MCP, 6 questions, with vs without <code>docs/AGENT_GUIDE.md</code>: 5/6 both, but 15 vs 33 turns and $0.95 vs $1.68 (one run each, so rough).</span></li>
-          </ul>
-        </details>
-      </div>
+        </div>
+      </details>
     </section>
 
     <section aria-labelledby="p-judge" class="psec">
-      <h2 id="p-judge"><span class="bar" aria-hidden="true"></span>Judging criteria (100 points)</h2>
-      <div class="card judge bars">
-        <div class="jrow"><span class="jn">Relate graph</span><div class="jtrack"><span style="width:100.0%">30</span></div><span class="je">Multi-hop paths, a single-file store, MCP.</span></div>
-        <div class="jrow"><span class="jn">Works fully</span><div class="jtrack"><span style="width:83.3%">25</span></div><span class="je">CLI, plain-English mode, and <a href="#explore" data-goto="explore" data-target="ask-box">this page</a>.</span></div>
-        <div class="jrow"><span class="jn">Useful</span><div class="jtrack"><span style="width:66.7%">20</span></div><span class="je">A named user (<a href="#plan" data-goto="plan" data-target="pt-2">who it's for</a>).</span></div>
-        <div class="jrow"><span class="jn">Docs and rerun</span><div class="jtrack"><span style="width:50.0%">15</span></div><span class="je">Required README; a fresh clone runs in 1&ndash;3 minutes.</span></div>
-        <div class="jrow"><span class="jn">Creative</span><div class="jtrack"><span style="width:33.3%">10</span></div><span class="je">Federal contracting, as a graph you can walk.</span></div>
-      </div>
+      <details class="fold psec-fold" open>
+        <summary><h2 id="p-judge"><span class="bar" aria-hidden="true"></span>Judging criteria (100 points)</h2><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span></summary>
+        <div class="fold-body">
+        <div class="card judge bars">
+          <div class="jrow"><span class="jn">Relate graph</span><div class="jtrack"><span style="width:100.0%">30</span></div><span class="je">Multi-hop paths, a single-file store, MCP.</span></div>
+          <div class="jrow"><span class="jn">Works fully</span><div class="jtrack"><span style="width:83.3%">25</span></div><span class="je">CLI, plain-English mode, and <a href="#explore" data-goto="explore" data-target="ask-box">this page</a>.</span></div>
+          <div class="jrow"><span class="jn">Useful</span><div class="jtrack"><span style="width:66.7%">20</span></div><span class="je">A named user (<a href="#plan" data-goto="plan" data-target="pt-2">who it's for</a>).</span></div>
+          <div class="jrow"><span class="jn">Docs and rerun</span><div class="jtrack"><span style="width:50.0%">15</span></div><span class="je">Required README; a fresh clone runs in 1&ndash;3 minutes.</span></div>
+          <div class="jrow"><span class="jn">Creative</span><div class="jtrack"><span style="width:33.3%">10</span></div><span class="je">Federal contracting, as a graph you can walk.</span></div>
+        </div>
+        </div>
+      </details>
     </section>
 
     <section aria-labelledby="p-time" class="psec">
-      <h2 id="p-time"><span class="bar" aria-hidden="true"></span>Timeline</h2>
-      <ol class="timeline">
-        <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#3e9a6b"/><path d="M6 10l3 3 5-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><b>Dec 1&ndash;2</b><span>Built</span></li>
-        <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="#0a0f0c" stroke="#8cc2a6" stroke-width="2.5"/></svg><b>Dec 3&ndash;6</b><span>Video voice-over</span></li>
-        <li class="hot"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#f2c14e"/></svg><b>Dec 7</b><span>Submit</span></li>
-        <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="#0a0f0c" stroke="#8cc2a6" stroke-width="2.5"/></svg><b>Dec 8&ndash;10</b><span>Buffer</span></li>
-        <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="#0a0f0c" stroke="#ff7a6e" stroke-width="2.5"/></svg><b>Dec 11</b><span>Deadline, 8 PM CT</span></li>
-        <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="#0a0f0c" stroke="#8cc2a6" stroke-width="2.5"/></svg><b>Dec 12&ndash;16</b><span>Judging (Neo4j panel)</span></li>
-        <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="#0a0f0c" stroke="#8cc2a6" stroke-width="2.5"/></svg><b>Dec 17</b><span>Winners</span></li>
-      </ol>
+      <details class="fold psec-fold" open>
+        <summary><h2 id="p-time"><span class="bar" aria-hidden="true"></span>Timeline</h2><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span></summary>
+        <div class="fold-body">
+        <ol class="timeline">
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#3e9a6b"/><path d="M6 10l3 3 5-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><b>Dec 1&ndash;2</b><span>Built</span></li>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="#0a0f0c" stroke="#8cc2a6" stroke-width="2.5"/></svg><b>Dec 3&ndash;6</b><span>Video voice-over</span></li>
+          <li class="hot"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#f2c14e"/></svg><b>Dec 7</b><span>Submit</span></li>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="#0a0f0c" stroke="#8cc2a6" stroke-width="2.5"/></svg><b>Dec 8&ndash;10</b><span>Buffer</span></li>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="#0a0f0c" stroke="#ff7a6e" stroke-width="2.5"/></svg><b>Dec 11</b><span>Deadline, 8 PM CT</span></li>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="#0a0f0c" stroke="#8cc2a6" stroke-width="2.5"/></svg><b>Dec 12&ndash;16</b><span>Judging (Neo4j panel)</span></li>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="#0a0f0c" stroke="#8cc2a6" stroke-width="2.5"/></svg><b>Dec 17</b><span>Winners</span></li>
+        </ol>
+        </div>
+      </details>
     </section>
 
     <section aria-labelledby="p-terms" class="psec">
-      <h2 id="p-terms"><span class="bar" aria-hidden="true"></span>Terms</h2>
-      <div class="terms">
-        <details class="term dsk-open"><summary>Prime</summary><p>The company that holds the government contract.</p></details>
-        <details class="term dsk-open"><summary>Subaward</summary><p>Work a prime passes to another firm (the &ldquo;sub&rdquo;).</p></details>
-        <details class="term dsk-open"><summary>Contract path</summary><p>The chain of records, department to subcontractor, behind one answer.</p></details>
-        <details class="term dsk-open"><summary>Relate</summary><p>Neo4j's new embedded graph database; no server.</p></details>
-        <details class="term dsk-open"><summary>Cypher</summary><p>The query language for walking the graph.</p></details>
-        <details class="term dsk-open"><summary>MCP</summary><p>A standard that lets AI assistants (here Claude Code) query a tool; ours is read-only.</p></details>
-        <details class="term dsk-open"><summary>WebAssembly</summary><p>Runs the database inside a web page, so nobody installs anything.</p></details>
-        <details class="term dsk-open"><summary>Agent guide</summary><p>A one-page &ldquo;what the data means&rdquo; file shipped next to the graph, for AI agents.</p></details>
-      </div>
+      <details class="fold psec-fold" open>
+        <summary><h2 id="p-terms"><span class="bar" aria-hidden="true"></span>Terms</h2><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span></summary>
+        <div class="fold-body">
+        <div class="terms">
+          <details class="term dsk-open"><summary>Prime</summary><p>The company that holds the government contract.</p></details>
+          <details class="term dsk-open"><summary>Subaward</summary><p>Work a prime passes to another firm (the &ldquo;sub&rdquo;).</p></details>
+          <details class="term dsk-open"><summary>Contract path</summary><p>The chain of records, department to subcontractor, behind one answer.</p></details>
+          <details class="term dsk-open"><summary>Relate</summary><p>Neo4j's new embedded graph database; no server.</p></details>
+          <details class="term dsk-open"><summary>Cypher</summary><p>The query language for walking the graph.</p></details>
+          <details class="term dsk-open"><summary>MCP</summary><p>A standard that lets AI assistants (here Claude Code) query a tool; ours is read-only.</p></details>
+          <details class="term dsk-open"><summary>WebAssembly</summary><p>Runs the database inside a web page, so nobody installs anything.</p></details>
+          <details class="term dsk-open"><summary>Agent guide</summary><p>A one-page &ldquo;what the data means&rdquo; file shipped next to the graph, for AI agents.</p></details>
+        </div>
+        </div>
+      </details>
     </section>
   </section>
   </div>
@@ -392,6 +444,6 @@
   </div>
 </footer>
 
-<script type="module" src="app.js?v=20261202b"></script>
+<script type="module" src="app.js?v=20261202c"></script>
 </body>
 </html>

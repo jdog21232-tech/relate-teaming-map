@@ -7,9 +7,10 @@ Ask which federal agencies buy what you sell, who already wins that work, and wh
 
 ## Judge tour (5 minutes)
 1. **Browser (1 min).** Open https://jdog21232-tech.github.io/relate-teaming-map/. Relate's WebAssembly build loads the teaming
-   slice (5,594 nodes, 10,000 relationships) in your browser in about half a second. Pick a state and a department; click any
-   prime → sub pair to see its six-record contract path, the Cypher that found it, and a live graph of that answer you can drag,
-   zoom and expand node by node. The "The plan" tab sums up the problem, pipeline and test results.
+   slice (5,632 nodes, 10,953 relationships, including 813 teaming links it derives on load) in your browser in under a second.
+   Pick a state and a department; click any prime → sub pair to see its six-record contract path with a one-click link to the
+   contract on USAspending.gov, the Cypher that found it, the **teaming network** around that firm (warm introductions, rivals,
+   the prime's corporate family) and a live graph of that answer you can drag, zoom and expand node by node. The "The plan" tab sums up the problem, pipeline and test results.
 2. **CLI (3 min).** After [Setup](#setup-and-run) steps 1 to 2 (1 to 3 minutes), paste these. Output below is real, captured Dec 2, 2026
    (trimmed to the first rows).
 
@@ -36,6 +37,27 @@ Ask which federal agencies buy what you sell, who already wins that work, and wh
          path: Department of Defense -> Missile Defense Agency -> MISSILE DEFENSE AGENCY (MDA) -> HQ085421F0029 -> 5300164721 -> REGENCY CONSULTING INC
    (2 rows, 83 ms, shape: prime_and_buyer_for_sub)
    ```
+
+   Who can introduce me? (the teaming network: 813 derived TEAMED_WITH links, one per prime -> sub pair):
+
+   ```bash
+   teaming ask "Who can introduce Regency Consulting to new primes?"
+   teaming ask "Who can introduce Regency Consulting to Booz Allen Hamilton?"
+   ```
+   ```text
+   A (Primes you could be introduced to, and who can introduce you): ACCENTURE FEDERAL SERVICES LLC, BOOZ ALLEN HAMILTON INC., ...
+     - ACCENTURE FEDERAL SERVICES LLC [3] ['ask: LOGISTICS365 INC', 'or WEST PUBLISHING CORPORATION']
+         path: REGENCY CONSULTING INC -> GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC. -> LOGISTICS365 INC -> ACCENTURE FEDERAL SERVICES LLC
+   (15 rows, 25 ms, shape: warm_intros)
+
+   A (Shortest chain of teaming partners from your firm to this one): BOOZ ALLEN HAMILTON INC.
+     - BOOZ ALLEN HAMILTON INC. [3] ['via: GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC., then METGREEN SOLUTIONS INC']
+         path: REGENCY CONSULTING INC -> GENERAL DYNAMICS INFORMATION TECHNOLOGY, INC. -> METGREEN SOLUTIONS INC -> BOOZ ALLEN HAMILTON INC.
+   (1 rows, 7 ms, shape: intro_path)
+   ```
+   Regency subs for General Dynamics IT; MetGreen also subs for GDIT and for Booz Allen, so MetGreen is the warm introduction.
+   Also: `teaming ask "Who are Superior Access Solutions' rivals?"` (firms that sub to the same primes) and
+   `teaming ask "Which companies are in Lockheed Martin's corporate family?"` (8 business units that file separately).
 
    Firms like mine (vector similarity, then traversal, in one Cypher query):
 
@@ -123,15 +145,19 @@ Measured result: on 20 questions whose answers are checked against USAspending.g
 
 ## How it uses Relate
 - Mode: single file (`store/teaming.rl`)
-- Why this mode: one portable file that a judge or a small business can download, inspect and query with no server and no account. It is small enough to commit to Git (16.3 MB) and opens the same way from the CLI, from Python and from the MCP server.
-- What the graph models: federal prime awards and their subawards as a connected graph. Nodes: Agency, SubAgency, Office, Award, Recipient, Subaward, NAICS, PSC, Place, SetAside. Relationships: AWARDED_BY, PART_OF, AWARDED_TO, HAS_SUBAWARD, SUBAWARDED_TO, CLASSIFIED_AS, PERFORMED_IN, SET_ASIDE_FOR, LOCATED_IN. Full property list: [`teaming/schema.md`](teaming/schema.md).
+- Why this mode: one portable file that a judge or a small business can download, inspect and query with no server and no account. It is small enough to commit to Git (16.5 MB) and opens the same way from the CLI, from Python and from the MCP server.
+- What the graph models: federal prime awards and their subawards as a connected graph. Nodes: Agency, SubAgency, Office, Award, Recipient, Subaward, NAICS, PSC, Place, SetAside, Family. Relationships: AWARDED_BY, PART_OF, AWARDED_TO, HAS_SUBAWARD, SUBAWARDED_TO, CLASSIFIED_AS, PERFORMED_IN, SET_ASIDE_FOR, LOCATED_IN, plus two derived at import from the contract chain: TEAMED_WITH (prime firm -> sub firm, with subaward count and dollars) and IN_FAMILY (firm -> corporate Family). Full property list: [`teaming/schema.md`](teaming/schema.md).
 
 ![Graph model: node labels and relationship types with counts from store/teaming.rl](docs/img/graph-model.svg)
 
 Relate features used:
 - Cypher traversal over multi-hop paths (Agency → Award → Recipient → Subaward → small business). Each answer returns the path, not just a name.
 - Read-only queries with JSON envelope output (`--read-only --mode envelope`).
-- 13 parameterized Cypher templates in [`queries/`](queries/) (who buys, who wins, teaming partners, recompete radar, firms like mine, ...). Run them all with `python queries/run.py`, or one through the CLI: `relate query --database store/teaming.rl --read-only --param state=MN "$(cat queries/t04_teaming_partners.cypher)"`.
+- A teaming network written by Cypher at import: `TEAMED_WITH` collapses each 4-hop contract chain (prime <- award -> subaward -> sub)
+  into one link with its subaward count and dollars, so "who can introduce me", "who are my rivals" and `shortestPath` between
+  two firms become short walks over 813 working relationships. `Family` nodes group 185 firms that report the same parent
+  company into 47 corporate families. Import checks that every link matches a contract chain (`teaming/import.py`, DERIVE).
+- 17 parameterized Cypher templates in [`queries/`](queries/) (who buys, who wins, teaming partners, recompete radar, firms like mine, warm intros, rivals, corporate family, ...). Run them all with `python queries/run.py`, or one through the CLI: `relate query --database store/teaming.rl --read-only --param state=MN "$(cat queries/t04_teaming_partners.cypher)"`.
 - MCP server (`relate serve --mcp stdio --read-only`) so Claude Code and other agents can query the same file, with a one-page
   agent guide ([`docs/AGENT_GUIDE.md`](docs/AGENT_GUIDE.md)) that ships the meaning with the data.
 - Vector similarity (`vector.similarity.cosine`) and graph traversal in one query: "firms like mine" ranks lookalike firms by a
@@ -191,7 +217,7 @@ and answer with the base image already pulled, so allow 1 to 2 minutes cold.
          path: Department of Defense -> Department of the Army -> W6QK ACC-ORLANDO -> W900KK24F0705 -> 4104289137 -> SUPERIOR ACCESS SOLUTIONS INC
    ```
 
-   `teaming ask --list` shows the 20 question shapes it understands; `--explain` prints the Cypher it ran.
+   `teaming ask --list` shows the 24 question shapes it understands; `--explain` prints the Cypher it ran.
    Another one: `teaming ask "Regency Consulting also works as a subcontractor. Under which prime, and for which sub-agency?"`
    New shape, similarity plus connections: `teaming ask "Which primes already subcontract to firms like Regency Consulting?"`
    (lookalike firms ranked by vector similarity, then the primes that sub to them, each with its contract path).
@@ -250,7 +276,7 @@ docker compose run --rm --entrypoint relate teaming query --database store/teami
 ```
 
 ## Where the data lives
-- Persistent Relate store: [`store/teaming.rl`](store/teaming.rl) (single file, 16.3 MB, 11,429 nodes, 35,932 relationships).
+- Persistent Relate store: [`store/teaming.rl`](store/teaming.rl) (single file, 16.5 MB, 11,476 nodes, 36,930 relationships).
 - Raw downloads go to `data/raw/` and are not committed (rebuild with `teaming/fetch.py`).
 - Evaluation questions and results: [`eval/`](eval/).
 
@@ -284,7 +310,8 @@ query); the graph answers and still prints the contract path. Writes are refused
 [`web/index.html`](web/index.html) runs Relate's own WebAssembly build (`@relate/relate-wasm` 1.5.0, Apache-2.0, vendored in
 `web/vendor/relate-wasm/` with its licence) in the page. Relate's WASM build cannot open a `.rl` file, so
 `web/export_slice.py` exports the teaming slice of the store (every prime -> sub chain: 5,594 nodes, 10,000 relationships,
-1.4 MB) and the page loads it into an in-memory Relate database (about 0.5 s), asks "which primes subcontract to firms
+1.5 MB; the page then derives the 813 TEAMED_WITH links and the corporate families with the same Cypher as the import, for
+5,632 nodes and 10,953 relationships) and the page loads it into an in-memory Relate database (about 0.5 s), asks "which primes subcontract to firms
 based in my state?" in Cypher, and draws the chosen answer's contract path. Under it, "Show the graph of this answer"
 runs a second live Cypher query (the full path, the other subawards on the same prime -> sub pair, capped at 40, and both
 firms' states) and draws it as an interactive node-link graph: drag, zoom, pan, hover, click a node for its properties,

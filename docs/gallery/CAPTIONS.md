@@ -14,7 +14,8 @@ caption under each.
 | 6 | `06-what-i-sell.png` | "We sell cybersecurity": full-text search plus traversal finds SAIC with 26 subawards on matching work (Aviture, Shyft Solutions, McCallie), each with its path. |
 | 7 | `07-optional-llm.png` | Optional local LLM (Ollama, no key) only routes the question; the graph answers: Sterling Computers, 407 prime awards, with the path. |
 | 8 | `08-eval-results.png` | Checked against USAspending.gov's live API: 20/20 for the graph vs 4/20 for keyword search (18/20 vs 3/20 on reworded questions). |
-| 9 | `09-graph-model.png` | The whole graph in one 16.3 MB Relate file: 11,429 nodes and 35,932 relationships across 10 labels and 9 relationship types. |
+| 9 | `09-graph-model.png` | The whole graph in one 16.5 MB Relate file: 11,476 nodes and 36,930 relationships across 11 labels and 11 relationship types, including the derived teaming network (TEAMED_WITH) and corporate families (IN_FAMILY). |
 | 10 | `10-cant-answer.png` | It says when it can't answer: a spending forecast gets "no question shape matched" and a too-narrow search gets "no matching records" (22 ms), never a guess. |
+| 11 | `11-teaming-network.png` | The teaming network: 813 TEAMED_WITH links derived live in the browser from the contract chains. Warm intros show primes a Minnesota firm has never worked for and which shared partner can introduce it; Rivals and Prime's family sit one tab away. |
 
 Animated: `docs/img/demo.gif` (12.6 s, 960 px, from the demo video's contract-path scene).

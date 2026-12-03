@@ -1,6 +1,6 @@
 // Node smoke test for the browser view: node web/smoke.mjs  (no browser, no network)
 import { readFile } from "node:fs/promises";
-import { counts, departments, expand, graph, openGraph, partners, path } from "./graph.js";
+import { counts, departments, expand, graph, network, openGraph, partners, path } from "./graph.js";
 
 const here = (p) => new URL(p, import.meta.url);
 const t0 = performance.now();
@@ -30,7 +30,16 @@ const sub = [...g.nodes.values()].find((n) => n.id === g.pathIds[g.pathIds.lengt
 const e = expand(db, sub.labels[0], sub.properties.key);
 console.log("expand", sub.properties.name, { rows: e.rows, nodes: e.nodes.size, capped: e.capped, ms: +e.ms.toFixed(1) });
 
-const ok = rows.length && p && p.hops === 5 && g.nodes.size >= 7 && g.pathIds.length === 6 && need.every((l) => labels[l] > 0)
+// The teaming network: derived TEAMED_WITH links and corporate families, built in the page after loading.
+const nTeamed = JSON.parse(db.execute("MATCH ()-[t:TEAMED_WITH]->() RETURN count(t) AS c", null)).rows[0].c;
+const nFam = JSON.parse(db.execute("MATCH (f:Family) RETURN count(f) AS c", null)).rows[0].c;
+// Busiest sub in the slice, so every list has rows to check.
+const busy = JSON.parse(db.execute("MATCH (p:Recipient)-[:TEAMED_WITH]->(s:Recipient) WITH s, count(p) AS n ORDER BY n DESC LIMIT 1 RETURN s.key AS k, s.name AS name", null)).rows[0];
+const fam = JSON.parse(db.execute("MATCH (r:Recipient)-[:IN_FAMILY]->() RETURN r.key AS k LIMIT 1", null)).rows[0];
+const net = network(db, busy.k, fam.k);
+console.log("network", { teamed: nTeamed, families: nFam, firm: busy.name, intros: net.intros.length, rivals: net.rivals.length, family: net.family.length, firstIntro: net.intros[0] });
+
+const ok = nTeamed === 813 && nFam > 0 && net.intros.length && net.rivals.length && net.family.length && rows.length && p && p.hops === 5 && g.nodes.size >= 7 && g.pathIds.length === 6 && need.every((l) => labels[l] > 0)
   && connected && e.nodes.size > 1 && e.rows <= 40;
 if (!ok) { console.error("SMOKE FAILED"); process.exit(1); }
 console.log("smoke ok");

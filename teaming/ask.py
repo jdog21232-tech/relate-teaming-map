@@ -65,7 +65,7 @@ class Vocab:
 
 def entities(q, vocab):
     e = {"pop": [], "home": [], "naics": re.findall(r"\b\d{6}\b", q), "org": None, "firm": None, "set_aside": [],
-         "term": None}
+         "term": None, "firms": []}
     # "What I sell": a quoted phrase, or the words after "I sell" / "we sell" / "we provide" / "we do".
     m = re.search(r'"([^"]{3,})"', q) or re.search(
         r"\b(?:i|we)\s+(?:sell|provide|offer|do)\s+(.+?)(?:\s+(?:in|to|for)\s+[A-Z]|[.?,;]|$)", q, re.I)
@@ -98,6 +98,13 @@ def entities(q, vocab):
     if hits:
         n = max(hits, key=len)
         e["firm"] = {"name": n, "keys": vocab.firms[n]}
+        taken, found = [], []  # every firm named, longest first, no overlaps, then in reading order
+        for h in sorted(hits, key=len, reverse=True):
+            i = nq.find(" " + h + " ")
+            span = (i, i + len(h) + 2)
+            if all(span[1] <= a or span[0] >= b for a, b in taken):
+                taken.append(span); found.append((i, h))
+        e["firms"] = [{"name": h, "keys": vocab.firms[h]} for _, h in sorted(found)]
     # Set-aside: a code in brackets, or a set-aside name word (HUBZone, 8(a), woman-owned, veteran).
     for s in vocab.set_asides:
         if f"({s['code']})".lower() in low:
@@ -186,6 +193,44 @@ RETURN prime AS answer, lookalike AS partner, subawards AS measure,
        [x IN nodes(p) | coalesce(x.name, x.piid, x.number)] AS path
 ORDER BY similarity DESC, measure DESC, answer
 LIMIT 25"""
+
+
+# Teaming network questions. TEAMED_WITH is written at import from the contract chain
+# prime <-AWARDED_TO- award -HAS_SUBAWARD-> subaward -SUBAWARDED_TO-> sub, with the subaward count and dollars on it.
+WARM_INTROS = """MATCH (me:Recipient) WHERE me.key IN $firm
+MATCH p = (me)<-[:TEAMED_WITH]-(mine:Recipient)-[:TEAMED_WITH]->(peer:Recipient)<-[:TEAMED_WITH]-(target:Recipient)
+WHERE NOT peer.key IN $firm AND NOT target.key IN $firm AND target <> mine
+  AND NOT EXISTS { (target)-[:TEAMED_WITH]->(m2:Recipient) WHERE m2.key IN $firm }
+  AND NOT EXISTS { (me)<-[:TEAMED_WITH]-(x:Recipient) WHERE toUpper(replace(replace(x.name, '.', ''), ',', '')) = toUpper(replace(replace(target.name, '.', ''), ',', ''))
+                   OR EXISTS { (x)-[:IN_FAMILY]->(:Family)<-[:IN_FAMILY]-(target) } }
+WITH target, count(DISTINCT peer) AS introducers, collect(DISTINCT peer.name)[0..3] AS via, collect(p)[0] AS p
+RETURN target.name AS answer, introducers AS measure, ['ask: ' + via[0]] + CASE WHEN size(via) > 1 THEN ['or ' + via[1]] ELSE [] END AS detail,
+       [x IN nodes(p) | x.name] AS path
+ORDER BY measure DESC, answer LIMIT 15"""
+INTRO_PATH = """MATCH (me:Recipient) WHERE me.key IN $me
+MATCH (t:Recipient) WHERE t.key IN $target
+MATCH p = shortestPath((me)-[:TEAMED_WITH*..6]-(t))
+WITH t, p ORDER BY length(p) LIMIT 1
+RETURN t.name AS answer, length(p) AS measure,
+       ['via: ' + reduce(acc = '', x IN nodes(p)[1..-1] | acc + CASE WHEN acc = '' THEN '' ELSE ', then ' END + x.name)] AS detail, [x IN nodes(p) | x.name] AS path"""
+RIVALS = """MATCH (me:Recipient) WHERE me.key IN $firm
+MATCH p = (me)<-[:TEAMED_WITH]-(prime:Recipient)-[:TEAMED_WITH]->(rival:Recipient)
+WHERE NOT rival.key IN $firm
+WITH rival, count(DISTINCT prime) AS shared, collect(DISTINCT prime.name)[0..3] AS primes, collect(p)[0] AS p
+RETURN rival.name AS answer, shared AS measure, primes AS detail, [x IN nodes(p) | x.name] AS path
+ORDER BY measure DESC, answer LIMIT 15"""
+# A big company often files under several UEIs (Lockheed Martin has 8 business units here), so every member is
+# listed with its home town, including units that share the firm's name.
+FAMILY = """MATCH (me:Recipient) WHERE me.key IN $firm
+MATCH (me)-[:IN_FAMILY]->(f:Family)<-[:IN_FAMILY]-(m:Recipient)
+WITH f, m, collect(DISTINCT me)[0] AS me,
+     COUNT { (m)<-[:AWARDED_TO]-(:Award) } AS primes, COUNT { (m)<-[:SUBAWARDED_TO]-(:Subaward) } AS subs,
+     COUNT { (m)-[:TEAMED_WITH]->(:Recipient) } AS partners
+WITH f, m, me, primes, subs, partners, m.name + ' (' + coalesce(m.city + ', ', '') + coalesce(m.state, '?') + ')' AS unit
+RETURN unit AS answer, primes AS measure,
+       [toString(primes) + ' prime awards', toString(subs) + ' subawards won', 'subs to ' + toString(partners) + ' firms'] AS detail,
+       [me.name, 'family: ' + f.name, unit] AS path
+ORDER BY measure DESC, answer"""
 
 
 INTENTS = {
@@ -291,6 +336,11 @@ INTENTS = {
         f"WHERE {naics_where()} AND {pop_where('a', 'prime_pop')} "
         f"WITH sub, ag, count(DISTINCT a) AS n, collect(p)[0] AS p "
         f"RETURN sub.name AS answer, ag.name AS partner, n AS measure, {PATH} ORDER BY answer")),
+    # --- the teaming network (derived TEAMED_WITH links: prime -> sub, one per working pair)
+    "warm_intros": ("set", "Primes you could be introduced to, and who can introduce you", lambda e: WARM_INTROS),
+    "intro_path": ("set", "Shortest chain of teaming partners from your firm to this one", lambda e: INTRO_PATH),
+    "rivals": ("set", "Firms that sub to the same primes you do", lambda e: RIVALS),
+    "corporate_family": ("set", "Business units in this firm's corporate family", lambda e: FAMILY),
     # --- similarity plus connections
     "firms_like_mine": ("set", "Primes that already sub to firms like this one (lookalike -> prime)", lambda e: LOOKALIKE),
 }
@@ -303,6 +353,12 @@ def route(q, e):
     if e["term"]:
         return "what_i_sell_primes" if (e["home"] or re.search(r"\bprimes?\b", low)) else "what_i_sell_buyers"
     if e["firm"]:
+        if re.search(r"introduc|warm (path|intro)|connect (me|us)|get (me|us) (in )?to", low):
+            return "intro_path" if len(e["firms"]) >= 2 else "warm_intros"
+        if re.search(r"\brivals?\b|compet(e|es|ing|itors?|ition)", low):
+            return "rivals"
+        if re.search(r"corporate family|\bfamily\b|parent compan|sister compan|subsidiar", low):
+            return "corporate_family"
         if re.search(r"\b(firms?|compan(y|ies)|businesses) (just |a lot )?like\b|similar to|look-?alikes?", low):
             return "firms_like_mine"
         if "only as a subcontractor" in low or "never as a direct prime" in low:
@@ -369,6 +425,8 @@ def params(e, scope):
         "term": fulltext_query(e["term"]),
         "s1": e["pop"][0] if len(e["pop"]) > 1 else None,
         "s2": e["pop"][1] if len(e["pop"]) > 1 else None,
+        "me": e["firms"][0]["keys"] if len(e["firms"]) >= 2 else None,
+        "target": e["firms"][1]["keys"] if len(e["firms"]) >= 2 else None,
         "naics_dims": NAICS_DIMS, "agency_dims": AGENCY_DIMS, "k": 5,
     }
 

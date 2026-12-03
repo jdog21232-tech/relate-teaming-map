@@ -30,7 +30,9 @@ Ask a question. Get an answer and the chain of contract records behind it:
 >
 > Department of Defense -> Department of the Army -> W6QK ACC-ORLANDO -> W900KK24F0705 -> subaward 4104289137 -> SUPERIOR ACCESS SOLUTIONS INC (prime: Lockheed Martin)
 
-Every answer is a path through real award records, so you can check each step on USAspending.gov.
+Every answer is a path through real award records, and the site links each one straight to its contract page on USAspending.gov.
+
+Then it goes one step further than search: it tells you **who can introduce you**. Regency Consulting subs for General Dynamics IT; MetGreen Solutions also subs for GDIT and for Booz Allen Hamilton, so MetGreen is Regency's warm introduction to Booz Allen. The same network shows your **rivals** (firms that sub to the same primes) and each prime's **corporate family**.
 
 ### What connects to what
 - **Award** → AWARDED_BY → **Office** → PART_OF → **SubAgency** → PART_OF → **Agency** (who is buying)
@@ -40,16 +42,19 @@ Every answer is a path through real award records, so you can check each step on
 - **Award** / **Subaward** → PERFORMED_IN → **Place** (county → PART_OF → state)
 - **Award** → SET_ASIDE_FOR → **SetAside** (which set-aside was used)
 - **Recipient** → LOCATED_IN → **Place** (where the firm is based)
+- **Recipient** → TEAMED_WITH → **Recipient** (derived: one link per prime → sub pair, with subaward count and dollars)
+- **Recipient** → IN_FAMILY → **Family** (derived: firms that report the same parent company)
 
 A firm is one Recipient node whether it is a prime, a sub or both. That is what turns "who wins" and "who subs to whom" into one connected question.
 
-Scope: prime contracts and their reported subcontracts, any action dated FY2024 to FY2026, IT, engineering, consulting and facilities-support NAICS codes; prime work performed in SD, MN, IA, NE and ND, plus every subcontract performed there or won by a firm based there. 11,429 nodes and 35,932 relationships in one 16.3 MB file.
+Scope: prime contracts and their reported subcontracts, any action dated FY2024 to FY2026, IT, engineering, consulting and facilities-support NAICS codes; prime work performed in SD, MN, IA, NE and ND, plus every subcontract performed there or won by a firm based there. 11,476 nodes and 36,930 relationships in one 16.5 MB file.
 
 ### How it uses Relate
 - **Single-file store** (`store/teaming.rl`) committed to the repo. One file, no server, no account.
 - **Cypher path queries** behind a small CLI (`teaming ask`). Answers come back as paths, not scores.
 - **MCP server** (`relate serve --mcp stdio --read-only`) so Claude Code can answer the same questions from the same file, with a one-page agent guide (`docs/AGENT_GUIDE.md`) that ships the meaning with the data: units, pitfalls and five tested queries.
 - **Vector similarity plus traversal in one query:** "which primes sub to firms like mine?" builds a 0-1 fingerprint per firm at query time (NAICS mix, buyer mix, prime share, award size, volume), ranks lookalikes with `vector.similarity.cosine`, then follows each lookalike to the primes that already sub to it, with the contract path.
+- **A teaming network built in Cypher:** at import, each 4-hop contract chain (prime ← award → subaward → sub) is collapsed into one `TEAMED_WITH` link: 813 working relationships. That turns three new questions into short walks: **"Who can introduce me?"** (you sub for A; a peer also subs for A and for B, so the peer is your warm introduction to B), **shortestPath** from your firm to any prime, and **"Who are my rivals?"** (firms that sub to the same primes). `Family` nodes group 47 corporate families, so Lockheed Martin's 8 separately filed business units read as one door. Import verifies every link against its contract chain, and the browser derives the same links live with the same Cypher.
 - **Full-text search** over contract descriptions for "what I sell", then graph traversal to buyers, winners and primes.
 - **Browser view:** Relate's WebAssembly build runs in the page, loads the teaming slice, and draws the contract path of the answer you pick. Live on GitHub Pages: https://jdog21232-tech.github.io/relate-teaming-map/
 
@@ -74,7 +79,7 @@ Relate (Neo4j), Cypher, Python, USAspending.gov API, Model Context Protocol (MCP
 - Repo: https://github.com/jdog21232-tech/relate-teaming-map
 - Judge tour (5 minutes): the "Judge tour" section at the top of the README: the browser link, six `teaming ask` questions with
   their real output, and one Claude Code MCP question (transcript: `eval/mcp-session.md`)
-- Gallery: 10 images with captions in `docs/gallery/` (`CAPTIONS.md`); animated GIF `docs/img/demo.gif`
+- Gallery: 11 images with captions in `docs/gallery/` (`CAPTIONS.md`); animated GIF `docs/img/demo.gif`
 - Video: <VIDEO_URL>
 
 ## AI and third-party disclosure

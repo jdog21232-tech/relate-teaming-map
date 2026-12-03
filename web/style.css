@@ -633,3 +633,20 @@ footer p { max-width: 90ch; }
   .net-tabs button[aria-selected="false"] .nt-d { display: none; }
   .net-tabs button { padding: var(--s-2) var(--s-3) !important; }
 }
+
+/* ---------------- dark mode: the hero's green, dot grid and gold edge run behind the whole page ---------------- */
+:root { --page-layer: block; --hero-surface: transparent; --hero-deco: none; --hero-rule: transparent; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --page-layer: none; --hero-surface: var(--hero-bg); --hero-deco: block; --hero-rule: var(--line); } }
+:root[data-theme="light"] { --page-layer: none; --hero-surface: var(--hero-bg); --hero-deco: block; --hero-rule: var(--line); }
+body::before, body::after { content: ""; display: var(--page-layer); position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+body::before { background: var(--hero-bg); box-shadow: inset var(--s-2) 0 0 var(--gold); }
+body::after { background-image: radial-gradient(var(--hero-dot) 1px, transparent 1.4px); background-size: var(--s-5) var(--s-5);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 60%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 60%); }
+.hero { background: var(--hero-surface); border-bottom-color: var(--hero-rule); }
+.hero::before, .hero::after { display: var(--hero-deco); }
+footer { border-top-color: var(--line); }
+/* the sticky chip bar floats over the green in dark mode instead of a black strip */
+:root { --toc-bg: rgba(20, 61, 43, 0.82); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --toc-bg: var(--bg); } }
+:root[data-theme="light"] { --toc-bg: var(--bg); }
+.toc { background: var(--toc-bg); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-radius: 0 0 var(--r-3) var(--r-3); }

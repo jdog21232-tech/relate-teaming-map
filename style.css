@@ -691,6 +691,23 @@ dialog.cd::backdrop { background: rgba(5, 10, 7, 0.62); -webkit-backdrop-filter:
 .cd-foot a { color: var(--accent); font-weight: 600; }
 .cd-load { display: flex; align-items: center; gap: var(--s-2); font: 500 var(--fs-note) var(--mono); color: var(--muted); padding: var(--s-5) 0; }
 .cd-err { color: var(--gold-ink); margin-bottom: var(--s-3); }
+/* firm details window (teaming network cards): same shell as Contract details, narrower */
+.net-card { cursor: pointer; transition: border-color 0.15s; }
+.net-card:hover { border-color: var(--gold); }
+.net-card::after { content: "Details \203A"; content: "Details \203A" / ""; display: block; margin-top: var(--s-2); font: 600 var(--fs--1)/1.3 var(--mono); color: var(--accent); }
+dialog.fp { width: min(880px, calc(100vw - 2 * var(--s-4))); }
+.fp-where { margin-top: var(--s-1); font: 500 var(--fs--1)/1.4 var(--mono); color: var(--top-ink); opacity: 0.8; }
+.fp-stats { list-style: none; margin: 0 0 var(--s-3); padding: 0; display: grid; gap: var(--s-2); grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+.fp-stats li { display: grid; gap: 2px; padding: var(--s-3) var(--s-4); background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-3); }
+.fp-stats b { font: 800 var(--fs-2)/1.1 var(--mono); color: var(--gold-ink); }
+.fp-stats span { font: 600 var(--fs--1)/1.3 var(--mono); color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.06em; }
+.fp-stats small { color: var(--muted); font-size: var(--fs-note); }
+.fp-p { font-size: var(--fs-note); color: var(--ink-2); margin-bottom: var(--s-2); }
+.fp-none { color: var(--gold-ink); font-weight: 600; }
+.fp-links { margin: var(--s-3) 0 0; padding-left: var(--s-4); display: grid; gap: var(--s-1); font-size: var(--fs-note); }
+.fp-links a { color: var(--accent); font-weight: 600; overflow-wrap: anywhere; }
+dialog.fp code { font: 600 var(--fs--1) var(--mono); }
+dialog.fp details.cy { margin-top: var(--s-2); }
 @media (max-width: 599px) {
   dialog.cd { width: 100vw; max-width: 100vw; max-height: 92vh; margin: auto 0 0; border-radius: var(--r-4) var(--r-4) 0 0; }
   .cd-head, .cd-body { padding-left: var(--s-4); padding-right: var(--s-4); }

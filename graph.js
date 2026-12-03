@@ -94,7 +94,8 @@ export function path(db, key) {
   return run(db, PATH, { key })[0];
 }
 
-// The teaming network around one answer (same Cypher as teaming/ask.py WARM_INTROS / RIVALS / FAMILY, one firm key).
+// The teaming network around one answer (same Cypher as teaming/ask.py WARM_INTROS / RIVALS / FAMILY, one firm key;
+// each list also returns the firm's key so a card can open its info panel, see FIRM below).
 export const WARM_INTROS = `
 MATCH (me:Recipient {key: $key})
 MATCH (me)<-[:TEAMED_WITH]-(mine:Recipient)-[:TEAMED_WITH]->(peer:Recipient)<-[:TEAMED_WITH]-(target:Recipient)
@@ -102,18 +103,18 @@ WHERE peer <> me AND target <> me AND target <> mine AND NOT EXISTS { (target)-[
   AND NOT EXISTS { (me)<-[:TEAMED_WITH]-(x:Recipient) WHERE toUpper(replace(replace(x.name, '.', ''), ',', '')) = toUpper(replace(replace(target.name, '.', ''), ',', ''))
                    OR EXISTS { (x)-[:IN_FAMILY]->(:Family)<-[:IN_FAMILY]-(target) } }
 WITH target, count(DISTINCT peer) AS introducers, collect([mine.name, peer.name])[0] AS via
-RETURN target.name AS name, introducers, via[0] AS mine, via[1] AS peer
+RETURN target.name AS name, target.key AS key, introducers, via[0] AS mine, via[1] AS peer
 ORDER BY introducers DESC, name LIMIT 8`;
 export const RIVALS = `
 MATCH (me:Recipient {key: $key})<-[:TEAMED_WITH]-(prime:Recipient)-[:TEAMED_WITH]->(rival:Recipient)
 WHERE rival <> me
 WITH rival, count(DISTINCT prime) AS shared, collect(DISTINCT prime.name)[0..2] AS primes
-RETURN rival.name AS name, shared, primes
+RETURN rival.name AS name, rival.key AS key, shared, primes
 ORDER BY shared DESC, name LIMIT 8`;
 export const FAMILY = `
 MATCH (me:Recipient {key: $key})-[:IN_FAMILY]->(f:Family)<-[:IN_FAMILY]-(m:Recipient)
 WITH f, m, COUNT { (m)-[:TEAMED_WITH]->(:Recipient) } AS partners, COUNT { (m)<-[:AWARDED_TO]-(:Award) } AS awards
-RETURN f.name AS family, f.members AS members, m.name AS name, m.city AS city, m.state AS state, partners, awards
+RETURN f.name AS family, f.members AS members, m.name AS name, m.key AS key, m.city AS city, m.state AS state, partners, awards
 ORDER BY partners DESC, awards DESC, name LIMIT 8`;
 // Same umbrella: the other orders placed under this answer's umbrella contract (key = the prime award), with the subs on each.
 export const UMBRELLA = `
@@ -130,6 +131,69 @@ export const network = (db, subKey, primeKey, awardKey) => ({
   family: run(db, FAMILY, { key: primeKey }),
   umbrella: awardKey ? run(db, UMBRELLA, { key: awardKey }) : [],
 });
+
+// Info panel for one firm card in the teaming network ($key = that firm). Only what the graph holds: the firm's own
+// record, its prime and sub work in this slice, and the TEAMED_WITH links that connect it to the selected answer
+// ($me = the selected subcontractor, $prime = the selected prime). The public award data has no email, phone or contact person.
+export const FIRM = {
+  profile: `
+MATCH (r:Recipient {key: $key})
+RETURN r.name AS name, r.uei AS uei, r.city AS city, r.state AS state, r.parent_name AS parent, r.parent_uei AS parent_uei,
+       r.small_business AS small_business, r.woman_owned AS woman_owned, r.veteran_owned AS veteran_owned, r.sdvosb AS sdvosb,
+       r.minority_owned AS minority_owned, r.sba_8a AS sba_8a, r.hubzone AS hubzone`,
+  prime: `
+MATCH (r:Recipient {key: $key})<-[:AWARDED_TO]-(a:Award)
+WITH a ORDER BY coalesce(a.obligated, 0.0) DESC
+RETURN count(a) AS awards, sum(a.obligated) AS obligated, min(a.start_date) AS first, max(a.end_date) AS last,
+       collect(DISTINCT a.naics)[0..3] AS naics, collect(a.piid)[0] AS top_piid, collect(a.url)[0] AS top_url`,
+  hired: `
+MATCH (r:Recipient {key: $key})-[t:TEAMED_WITH]->(b:Recipient)
+RETURN count(b) AS subs, sum(t.subawards) AS subawards, sum(t.dollars) AS dollars`,
+  sub: `
+MATCH (r:Recipient {key: $key})<-[:SUBAWARDED_TO]-(s:Subaward)<-[:HAS_SUBAWARD]-(a:Award)-[:AWARDED_TO]->(p:Recipient)
+WITH s, a, p ORDER BY coalesce(s.amount, 0.0) DESC
+RETURN count(DISTINCT s) AS subawards, sum(s.amount) AS dollars, count(DISTINCT p) AS primes,
+       min(s.action_date) AS first, max(s.action_date) AS last, collect(DISTINCT a.naics)[0..3] AS naics,
+       collect(a.piid)[0] AS top_piid, collect(a.url)[0] AS top_url`,
+  agencies: `
+MATCH (r:Recipient {key: $key})<-[:AWARDED_TO]-(a:Award)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(g:Agency)
+RETURN g.name AS agency, 'prime' AS role, count(DISTINCT a) AS n
+UNION ALL
+MATCH (r:Recipient {key: $key})<-[:SUBAWARDED_TO]-(s:Subaward)<-[:HAS_SUBAWARD]-(:Award)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(g:Agency)
+RETURN g.name AS agency, 'sub' AS role, count(DISTINCT s) AS n`,
+  // Warm intro: every partner who subs for one of your primes and for this firm (same filter as WARM_INTROS).
+  intros: `
+MATCH (me:Recipient {key: $me})<-[mt:TEAMED_WITH]-(mine:Recipient)-[pt:TEAMED_WITH]->(peer:Recipient)<-[tt:TEAMED_WITH]-(target:Recipient {key: $key})
+WHERE peer <> me AND target <> mine
+RETURN peer.name AS peer, peer.key AS peer_key, peer.uei AS peer_uei, peer.city AS city, peer.state AS state,
+       mine.name AS mine, mt.subawards AS mine_you, mt.dollars AS mine_you_dollars,
+       pt.subawards AS mine_peer, pt.dollars AS mine_peer_dollars, tt.subawards AS target_peer, tt.dollars AS target_peer_dollars
+ORDER BY tt.dollars DESC, peer, mine`,
+  // Rival: the primes you both sub for, with each side's subawards and dollars.
+  rivals: `
+MATCH (me:Recipient {key: $me})<-[a:TEAMED_WITH]-(prime:Recipient)-[b:TEAMED_WITH]->(rival:Recipient {key: $key})
+RETURN prime.name AS prime, a.subawards AS yours, a.dollars AS your_dollars, b.subawards AS theirs, b.dollars AS their_dollars
+ORDER BY b.dollars DESC, prime`,
+  // Sister unit: the shared parent company, and whether this unit has subbed work to you itself.
+  family: `
+MATCH (p:Recipient {key: $prime})-[:IN_FAMILY]->(f:Family)<-[:IN_FAMILY]-(m:Recipient {key: $key})
+RETURN f.name AS family, f.uei AS family_uei, f.members AS members, p.name AS prime, p.uei AS prime_uei, p.city AS prime_city, p.state AS prime_state,
+       EXISTS { (m)-[:TEAMED_WITH]->(:Recipient {key: $me}) } AS subs_you`,
+};
+export function firm(db, key, { kind, me, prime } = {}) {
+  const t0 = performance.now();
+  const one = (q, p) => run(db, q, p)[0] || {};
+  const out = {
+    profile: one(FIRM.profile, { key }),
+    prime: one(FIRM.prime, { key }),
+    hired: one(FIRM.hired, { key }),
+    sub: one(FIRM.sub, { key }),
+    agencies: run(db, FIRM.agencies, { key }).sort((a, b) => b.n - a.n || a.agency.localeCompare(b.agency)),
+    link: FIRM[kind] ? run(db, FIRM[kind], { key, me: me ?? null, prime: prime ?? null }) : [],
+  };
+  const cypher = ["profile", "prime", "hired", "sub", "agencies", kind].filter((k) => FIRM[k]).map((k) => `// ${k}:` + FIRM[k]).join("\n\n");
+  return { ...out, ms: performance.now() - t0, cypher };
+}
 
 // The graph behind one answer (a prime -> sub pair, picked by one of its subawards): the full contract path,
 // the other subawards on the same prime -> sub pair, and both firms' home states. Every branch is fixed-length

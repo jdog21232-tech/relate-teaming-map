@@ -1,6 +1,6 @@
 // Node smoke test for the browser view: node web/smoke.mjs  (no browser, no network)
 import { readFile } from "node:fs/promises";
-import { counts, departments, expand, graph, network, openGraph, partners, path } from "./graph.js";
+import { counts, departments, expand, firm, graph, network, openGraph, partners, path } from "./graph.js";
 
 const here = (p) => new URL(p, import.meta.url);
 const t0 = performance.now();
@@ -41,7 +41,12 @@ const ord = JSON.parse(db.execute("MATCH (a:Award)-[:UNDER]->(:Vehicle) RETURN a
 const net = network(db, busy.k, fam.k, ord.k);
 console.log("network", { teamed: nTeamed, families: nFam, firm: busy.name, intros: net.intros.length, rivals: net.rivals.length, family: net.family.length, vehicles: nVeh, umbrella: net.umbrella.length, firstIntro: net.intros[0] });
 
-const ok = nTeamed === 813 && nFam > 0 && nVeh > 0 && net.intros.length && net.rivals.length && net.family.length && net.umbrella.length && rows.length && p && p.hops === 5 && g.nodes.size >= 7 && g.pathIds.length === 6 && need.every((l) => labels[l] > 0)
+// The firm window behind one warm-intro card: its partners must number the card's "possible introducers".
+const fi = firm(db, net.intros[0].key, { kind: "intros", me: busy.k });
+const fiPeers = new Set(fi.link.map((r) => r.peer_key)).size;
+console.log("firm window", { firm: fi.profile.name, introducers: net.intros[0].introducers, peers: fiPeers, primeAwards: fi.prime.awards, ms: +fi.ms.toFixed(1) });
+
+const ok = fiPeers === net.intros[0].introducers && fi.profile.name === net.intros[0].name && nTeamed === 813 && nFam > 0 && nVeh > 0 && net.intros.length && net.rivals.length && net.family.length && net.umbrella.length && rows.length && p && p.hops === 5 && g.nodes.size >= 7 && g.pathIds.length === 6 && need.every((l) => labels[l] > 0)
   && connected && e.nodes.size > 1 && e.rows <= 40;
 if (!ok) { console.error("SMOKE FAILED"); process.exit(1); }
 console.log("smoke ok");

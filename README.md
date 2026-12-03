@@ -283,7 +283,8 @@ docker compose run --rm --entrypoint relate teaming query --database store/teami
 ---
 
 ## Data sources
-- [USAspending.gov](https://www.usaspending.gov/) public API and bulk downloads (prime awards and subawards). No key or account needed. Data is public U.S. government data. Pulled on Dec 1, 2026.
+- [USAspending.gov](https://www.usaspending.gov/) public API and bulk downloads (prime awards and subawards). No key or account needed. Data is public U.S. government data. Pulled on Dec 1, 2026. The site's "Contract details" window also reads single contracts live from the same public API
+  (no key) when a visitor clicks it.
 - No other third-party data.
 
 ## AI tools used
@@ -310,7 +311,7 @@ query); the graph answers and still prints the contract path. Writes are refused
 [`web/index.html`](web/index.html) runs Relate's own WebAssembly build (`@relate/relate-wasm` 1.5.0, Apache-2.0, vendored in
 `web/vendor/relate-wasm/` with its licence) in the page. Relate's WASM build cannot open a `.rl` file, so
 `web/export_slice.py` exports the teaming slice of the store (every prime -> sub chain: 5,594 nodes, 10,000 relationships,
-1.5 MB; the page then derives the 813 TEAMED_WITH links and the corporate families with the same Cypher as the import, for
+2.0 MB; the page then derives the 813 TEAMED_WITH links and the corporate families with the same Cypher as the import, for
 5,632 nodes and 10,953 relationships) and the page loads it into an in-memory Relate database (about 0.5 s), asks "which primes subcontract to firms
 based in my state?" in Cypher, and draws the chosen answer's contract path. Under it, "Show the graph of this answer"
 runs a second live Cypher query (the full path, the other subawards on the same prime -> sub pair, capped at 40, and both
@@ -321,8 +322,11 @@ subawards in a tidy grid, the firm and its state at the bottom, with the camera 
 at the top of the page redraws to the selected answer's real path. A second tab, "The plan"
 (`#plan`), explains the problem, the pipeline and the test results. The page has light and dark themes: it follows the
 system setting, and the sun/moon button in the top bar overrides it (remembered in this browser). It is laid out for
-phones first (390 px). No server code, no key; the only outside request is
-the Inter and JetBrains Mono fonts from Google Fonts, with system fallbacks if they don't load.
+phones first (390 px). Next to each contract link, a "Contract details" button opens a window that reads that one contract
+live from USAspending.gov's public API (`web/details.js`: no key, only when clicked): how it was bought, pricing, place of
+work, recent changes and the latest subawards. It is extra context only; every answer, path and network comes from the
+Relate graph, and if the API cannot be reached the window shows what the graph holds. No server code, no key; the only
+other outside request is the Inter and JetBrains Mono fonts from Google Fonts, with system fallbacks if they don't load.
 
 ```bash
 python3 -m http.server 8000 -d web

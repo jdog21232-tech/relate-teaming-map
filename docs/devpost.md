@@ -30,7 +30,7 @@ Ask a question. Get an answer and the chain of contract records behind it:
 >
 > Department of Defense -> Department of the Army -> W6QK ACC-ORLANDO -> W900KK24F0705 -> subaward 4104289137 -> SUPERIOR ACCESS SOLUTIONS INC (prime: Lockheed Martin)
 
-Every answer is a path through real award records, and the site links each one straight to its contract page on USAspending.gov.
+Every answer is a path through real award records, and the site links each one straight to its contract page on USAspending.gov. A "Contract details" button next to that link reads the contract live from USAspending's public API (no key): how it was bought, pricing, where the work happens, recent changes and the latest subawards. The answers themselves always come from the Relate graph.
 
 Then it goes one step further than search: it tells you **who can introduce you**. Regency Consulting subs for General Dynamics IT; MetGreen Solutions also subs for GDIT and for Booz Allen Hamilton, so MetGreen is Regency's warm introduction to Booz Allen. The same network shows your **rivals** (firms that sub to the same primes) and each prime's **corporate family**.
 
@@ -85,7 +85,7 @@ Relate (Neo4j), Cypher, Python, USAspending.gov API, Model Context Protocol (MCP
 ## AI and third-party disclosure
 - AI tools: Claude Code (Anthropic) helped write code, docs and the evaluation questions. All evaluation answers are checked against the live USAspending.gov API by `eval/verify.py`.
 - Optional runtime LLM: Ollama with qwen2.5:7b (local), off by default. Its score is reported separately (`eval/results-llm.md`).
-- Data: USAspending.gov public data (no key, no account).
+- Data: USAspending.gov public data (no key, no account). The site's "Contract details" window reads single contracts live from the same public API when clicked.
 - Third-party tools: Relate 1.5.0 (Apache 2.0), relate-db 1.5.0, PyYAML.
 - New project: started Dec 1, 2026, during the contest period. No earlier code reused.
 

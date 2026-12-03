@@ -1,5 +1,5 @@
 // Teaming Map browser view: tabs, the question, the contract path (in the list and in the hero map), and the live graph.
-import { openGraph, counts, departments, partners, path, graph, expand, network, stats, PARTNERS, PATH, WARM_INTROS, RIVALS, FAMILY, DERIVE } from "./graph.js?v=20261203a";
+import { openGraph, counts, departments, partners, path, graph, expand, network, stats, PARTNERS, PATH, WARM_INTROS, RIVALS, FAMILY, UMBRELLA, DERIVE } from "./graph.js?v=20261203d";
 import { createGraphView, caption, short, MAX_NODES } from "./graphview.js?v=20261203a";
 import { openDetails } from "./details.js?v=20261203c";
 
@@ -293,8 +293,8 @@ $("chain").addEventListener("click", (ev) => {
 function suggest(kind) {
   for (const btn of $("answers").querySelectorAll("button[data-key]")) {
     if (btn.dataset.key === currentKey) continue;
-    const q = path(db, btn.dataset.key), n = network(db, q.sub_key, q.prime_key);
-    if ((kind === "intros" ? n.intros : kind === "rivals" ? n.rivals : n.family).length)
+    const q = path(db, btn.dataset.key), n = network(db, q.sub_key, q.prime_key, q.award_key);
+    if ((kind === "intros" ? n.intros : kind === "rivals" ? n.rivals : kind === "umbrella" ? n.umbrella : n.family).length)
       return ` <button type="button" class="link-btn" data-pick="${esc(btn.dataset.key)}">See ${esc(kind === "family" ? q.prime : q.sub)} instead</button>`;
   }
   return "";
@@ -311,7 +311,7 @@ $("net-box").addEventListener("click", (ev) => {
 });
 function showNetwork(p) {
   const t0 = performance.now();
-  const n = network(db, p.sub_key, p.prime_key);
+  const n = network(db, p.sub_key, p.prime_key, p.award_key);
   const ms = performance.now() - t0;
   $("net-for").textContent = `for ${p.sub} · ${ms.toFixed(0)} ms`;
   const fam = n.family;
@@ -338,9 +338,29 @@ function showNetwork(p) {
     `<li><div class="net-top"><b>${esc(r.name)}</b><span class="meta">${esc([r.city, r.state].filter(Boolean).join(", "))}</span></div>` +
     `<p class="net-why">${plural(r.awards, "prime award")} · subs work to ${plural(r.partners, "firm")}</p></li>`).join("")
     : `<li class="empty">No corporate family on file for ${esc(p.prime)}.${suggest("family")}</li>`;
-  for (const i of [1, 2, 3]) $("nq-" + i).hidden = !$("nq-" + i).innerHTML;
+  const um = n.umbrella;
+  $("nn-4").textContent = um.length;
+  // one name per firm (some file under two registrations), and the selected sub shown as "you"
+  const firmKey = (s) => String(s).toUpperCase().replace(/[.,]/g, "").replace(/\b(LLC|INC|CORP|CORPORATION|CO|LTD|THE)\b/g, "").replace(/\s+/g, " ").trim();
+  const subsHtml = (names) => [...new Map(names.map((s) => [firmKey(s), s])).entries()].map(([k, s]) =>
+    k === firmKey(p.sub) ? `<span class="gold-t">you</span>` : esc(plain(s))).join(", ");
+  $("nq-4").innerHTML = um.length
+    ? `${esc(p.prime)} placed order ${esc(p.piid)} under umbrella contract <a href="${esc(um[0].vehicle_url)}" target="_blank" rel="noopener">${esc(um[0].vehicle)} &#8599;</a>. ` +
+      `${plural(um.length, "other order")} under it here; the subs on them already know this work.`
+    : "";
+  $("nl-4").innerHTML = um.length ? um.map((r) =>
+    `<li><div class="net-top"><b>Order ${esc(r.piid)}</b><span class="meta">${esc(money(r.obligated))} · ${esc(r.prime)}</span></div>` +
+    (r.work ? `<p class="net-why">${esc(r.work)}</p>` : "") +
+    `<p class="net-ask">${r.subawards ? `<span class="net-tag">Subs</span>${subsHtml(r.subs)}${r.subs.length >= 3 ? " …" : ""}` : `<span class="net-tag">Subs</span>none reported`}</p>` +
+    `<p class="net-why">${plural(r.subawards, "subaward")}${r.subbed ? " · " + esc(money(r.subbed)) : ""} · ` +
+    `<button type="button" class="link-btn" data-details="${esc(r.url)}">Contract details</button></p></li>`).join("")
+    : `<li class="empty">Order ${esc(p.piid)} is not under an umbrella contract shared with other orders here.${suggest("umbrella")}</li>`;
+  for (const r of um) detailsInfo.set(r.url, { piid: r.piid, prime: r.prime, obligated: r.obligated, description: r.work });
+  for (const i of [1, 2, 3, 4]) $("nq-" + i).hidden = !$("nq-" + i).innerHTML;
   $("net-cypher").textContent = "// built once, right after the slice loads:\n" + DERIVE.TEAMED_WITH.trim() + "\n\n" + DERIVE.Family.trim() +
-    "\n\n// warm intros (key = the subcontractor):" + WARM_INTROS + "\n\n// rivals:" + RIVALS + "\n\n// prime's family (key = the prime):" + FAMILY;
+    "\n\n" + DERIVE.Vehicle.trim() +
+    "\n\n// warm intros (key = the subcontractor):" + WARM_INTROS + "\n\n// rivals:" + RIVALS + "\n\n// prime's family (key = the prime):" + FAMILY +
+    "\n\n// same umbrella (key = the prime award):" + UMBRELLA;
 }
 
 function ask() {
@@ -355,11 +375,13 @@ function ask() {
     currentKey = null;
   } else {
     // open on the first of the top 5 answers (all visible on phones too) whose subcontractor also has a teaming network to show
-    const rich = rows.slice(0, 5).findIndex((r) => {
-      const q = path(db, r.example), n = network(db, q.sub_key, q.prime_key);
-      return n.intros.length && n.rivals.length;
+    // (the one with the most non-empty network tabs; ties go to the higher-ranked answer)
+    let first = 0, best = -1;
+    rows.slice(0, 5).forEach((r, i) => {
+      const q = path(db, r.example), n = network(db, q.sub_key, q.prime_key, q.award_key);
+      const score = [n.intros, n.rivals, n.family, n.umbrella].filter((l) => l.length).length;
+      if (score > best) { best = score; first = i; }
     });
-    const first = Math.max(0, rich);
     $("answers").innerHTML = rows.map((r, i) =>
       `<li><button type="button" data-key="${esc(r.example)}" aria-pressed="${i === first}">` +
       `<span class="pair">${esc(r.prime)} <span class="arrow">&rarr;</span> ${esc(r.sub)}</span>` +

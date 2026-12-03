@@ -9,7 +9,7 @@ caption under each.
 | 1 | `01-path-answer.png` | Lockheed Martin → Superior Access Solutions: 63 subawards on Army work, found in one 5-hop question with the contract path printed under it. |
 | 2 | `02-contract-chain.png` | One answer, six real records: Department of Defense → Army → W6QK ACC-ORLANDO → award W900KK24F0705 ($9.4M) → subaward → a Lakeville, MN sub. |
 | 3 | `03-browser-view.png` | The live graph behind one answer (Lockheed Martin -> a Minnesota sub), queried from Relate's WebAssembly build in about 8 ms: the contract path in gold running top to bottom, the pair's other subawards in a grid, and the clicked award's properties on the right. No server, no install: jdog21232-tech.github.io/relate-teaming-map |
-| 4 | `04-claude-code-mcp.png` | Claude Code over the read-only MCP server: 4 Cypher calls, 0 writes, and Booz Allen's $10.7M in subawards to 6 Iowa firms, with award IDs. |
+| 4 | `04-claude-code-mcp.png` | Claude Code over the read-only MCP server: 4 read-only MCP calls (3 Cypher), 0 writes, and Booz Allen's $10.7M in subawards to 6 Iowa firms, with award IDs. |
 | 5 | `05-firms-like-mine.png` | "Firms like Regency Consulting": vector similarity finds a 0.99 lookalike, then the graph shows the 5 primes already subbing to it. |
 | 6 | `06-what-i-sell.png` | "We sell cybersecurity": full-text search plus traversal finds SAIC with 26 subawards on matching work (Aviture, Shyft Solutions, McCallie), each with its path. |
 | 7 | `07-optional-llm.png` | Optional local LLM (Ollama, no key) only routes the question; the graph answers: Sterling Computers, 407 prime awards, with the path. |

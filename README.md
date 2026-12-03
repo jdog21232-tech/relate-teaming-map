@@ -119,7 +119,7 @@ A firm is one Recipient node whether it is a prime, a sub or both, so a teaming 
 
 Scope of the committed graph: prime contracts (award types A to D) and their reported subcontracts, any action dated FY2024 to FY2026, for IT, engineering, consulting and facilities-support work (NAICS 541511, 541512, 541519, 518210, 541330, 541611, 541690, 561210). Prime awards performed in South Dakota, Minnesota, Iowa, Nebraska or North Dakota, plus every subcontract performed in those states or won by a firm based there.
 
-Measured result: on 20 questions whose answers are checked against USAspending.gov's live API, `teaming ask` answered 20/20 exactly versus 4/20 for keyword search (BM25) over the same rows as a flat CSV. The question router was written from those 20 questions, so we also reworded all 20 before running either system on the new wording: 18/20 vs 3/20. Flat search is faster (median 1.5 ms vs 55 ms per question); it just cannot link two records. Method, caveats and every answer with its path: [`eval/results.md`](eval/results.md).
+Measured result: on 20 questions whose answers are checked against USAspending.gov's live API, `teaming ask` answered 20/20 exactly versus 4/20 for keyword search (BM25) over the same rows as a flat CSV. The question router was written from those 20 questions, so we also reworded all 20 before running either system on the new wording: 18/20 vs 3/20. Flat search is faster (median 1.5 ms vs 56 ms per question); it just cannot link two records. Method, caveats and every answer with its path: [`eval/results.md`](eval/results.md).
 
 ## How it uses Relate
 - Mode: single file (`store/teaming.rl`)

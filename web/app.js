@@ -25,6 +25,7 @@ function moveInk() {
 }
 function showTab(name, { focus = false, target = null } = {}) {
   if (!TABS.includes(name)) name = "explore";
+  const changed = $("panel-" + name).hidden;
   for (const t of TABS) {
     const on = t === name;
     $("tab-" + t).setAttribute("aria-selected", String(on));
@@ -37,6 +38,8 @@ function showTab(name, { focus = false, target = null } = {}) {
   moveInk();
   if (name === "plan") animateBars();
   if (name === "explore" && $("graph-box").open && currentKey && graphKey !== currentKey) showGraph(currentKey);
+  // a tab switch starts at the top of the new tab (unless a link asked for a section)
+  if (!target && changed) window.scrollTo({ top: 0, behavior: "auto" });
   if (target && $(target)) {
     let el = $(target);
     if (el.tagName === "DETAILS") el.open = true;

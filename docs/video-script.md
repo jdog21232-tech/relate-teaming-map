@@ -1,7 +1,7 @@
 # Demo video script (1:45)
 
 Target length 1:45 (rules allow 1 to 2 minutes).
-Upload: YouTube unlisted or similar, viewable with no login. URL: https://youtu.be/5iIFcea-0SA (unlisted, uploaded Dec 3, 2026).
+Upload: YouTube unlisted or similar, viewable with no login. URL: https://youtu.be/XQzKlzMMRvA (unlisted, uploaded Dec 5, 2026).
 The optional LLM mode ships, so it is shown working (0:45–0:55). Never show a real API key on screen; there is none to show.
 
 | Time | Screen | Voice-over |

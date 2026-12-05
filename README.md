@@ -5,7 +5,7 @@ Ask which federal agencies buy what you sell, who already wins that work, and wh
 
 **Try it in your browser (no install):** https://jdog21232-tech.github.io/relate-teaming-map/
 
-**Demo video (1:43):** https://youtu.be/5iIFcea-0SA
+**Demo video (1:51):** https://youtu.be/XQzKlzMMRvA
 
 ## Judge tour (5 minutes)
 1. **Browser (1 min).** Open https://jdog21232-tech.github.io/relate-teaming-map/. Relate's WebAssembly build loads the teaming

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teaming Map by JustGreen Technology</title>
-<meta name="description" content="Find who buys what you sell, who wins it, and which primes sub to firms like yours, with the contract path that proves it. Relate (WebAssembly) answers in your browser.">
+<meta name="description" content="Traceable market research for federal acquisition: ask a question in plain English and get a brief with every figure linked to the public USAspending.gov record behind it. Runs in your browser.">
 <meta name="theme-color" content="#143d2b">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=localStorage.getItem("tm.theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
@@ -12,8 +12,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=20261203h">
+<link rel="stylesheet" href="style.css?v=20261218a">
+<link rel="modulepreload" href="research-ui.js?v=20261218a">
 <link rel="modulepreload" href="graph.js?v=20261203e">
+<link rel="preload" href="data/market.json" as="fetch" crossorigin>
 </head>
 <body>
 <a class="skip" href="#panels">Skip to content</a>
@@ -28,7 +30,7 @@
 <header class="top">
   <div class="wrap top-row">
     <div class="brand">
-      <a class="brand-link" href="#explore" data-goto="explore" aria-label="Teaming Map, Explore">
+      <a class="brand-link" href="#research" data-goto="research" aria-label="Teaming Map, Research">
         <span class="tile sq-clip"><img src="img/justgreen-mark.svg" alt="" width="44" height="44"></span>
         <span class="brand-name">Teaming<span>Map</span></span>
       </a>
@@ -36,8 +38,9 @@
     </div>
     <div class="tabs" role="tablist" aria-label="Sections">
       <span class="tab-ink" aria-hidden="true"></span>
-      <button class="tab" role="tab" id="tab-explore" aria-controls="panel-explore" aria-selected="true">Explore</button>
-      <button class="tab" role="tab" id="tab-plan" aria-controls="panel-plan" aria-selected="false" tabindex="-1">The plan</button>
+      <button class="tab" role="tab" id="tab-research" aria-controls="panel-research" aria-selected="true">Research</button>
+      <button class="tab" role="tab" id="tab-explore" aria-controls="panel-explore" aria-selected="false" tabindex="-1"><span class="d">Teaming paths</span><span class="m">Paths</span></button>
+      <button class="tab" role="tab" id="tab-plan" aria-controls="panel-plan" aria-selected="false" tabindex="-1"><span class="d">The plan</span><span class="m">Plan</span></button>
     </div>
     <button type="button" class="theme-btn" id="theme-btn" aria-pressed="true" aria-label="Dark mode" title="Switch light or dark mode">
       <svg class="i-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
@@ -48,7 +51,7 @@
   </div>
 </header>
 
-<section class="hero" aria-labelledby="wordmark">
+<section class="hero" aria-labelledby="wordmark" hidden>
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <div class="mark-row">
@@ -121,8 +124,121 @@
 <main id="panels" tabindex="-1">
   <div class="wrap">
 
+  <!-- ========================= MARKET RESEARCH ========================= -->
+  <section class="panel rs" id="panel-research" role="tabpanel" aria-labelledby="tab-research" tabindex="-1">
+    <div class="card rs-ask">
+      <div class="rs-head">
+        <h1 class="rs-title">Market research in plain English</h1>
+        <p class="rs-badge" id="rs-badge"><span class="live-dot" aria-hidden="true"></span>Runs in this tab &middot; no server, no account &middot; public USAspending.gov data as of Dec 1, 2026</p>
+      </div>
+      <p class="rs-lede">Ask a market research question. Get a brief a contracting officer can check: who buys it, who holds it, set-aside history,
+        small-business sources and teaming, with <b>every figure linked to the public award record behind it</b>.</p>
+      <form class="rs-form" id="rs-form" role="search" aria-label="Market research question">
+        <label class="vh" for="rs-q">Your question</label>
+        <input id="rs-q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="go"
+          placeholder="e.g. Who buys cybersecurity in South Dakota?" aria-describedby="rs-keys">
+        <button class="btn btn-gold" id="rs-go" type="submit" disabled><span>Run report</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </form>
+      <p class="rs-keys" id="rs-keys"><kbd>/</kbd> jumps here from anywhere on this tab.</p>
+      <div class="rs-samples" id="rs-samples" aria-label="Sample questions">
+        <span class="rs-try">Try:</span>
+        <button type="button" class="chip">Who buys cybersecurity in South Dakota?</button>
+        <button type="button" class="chip">Who wins Army engineering in Minnesota?</button>
+        <button type="button" class="chip">Small-business sources for engineering services in Nebraska</button>
+        <button type="button" class="chip">Set-aside history for facilities support in North Dakota</button>
+        <button type="button" class="chip">Which primes subcontract IT in Nebraska?</button>
+        <button type="button" class="chip">Who could introduce us to Regency Consulting?</button>
+      </div>
+      <ol class="rs-steps" aria-label="How it works">
+        <li><b>Ask</b><span>in your own words, or tap a sample.</span></li>
+        <li><b>Check</b><span>how we read it, and change any filter.</span></li>
+        <li><b>Export</b><span>the brief with its numbered sources.</span></li>
+      </ol>
+      <div class="rs-load" id="rs-load" role="status" aria-live="polite">
+        <div class="rs-bar" aria-hidden="true"><span id="rs-bar"></span></div>
+        <p id="rs-load-t">Loading 4,060 prime awards into the in-browser graph&hellip;</p>
+      </div>
+    </div>
+
+    <div class="card rs-read" id="rs-read" hidden>
+      <div class="rs-read-top">
+        <h2 class="rs-h"><span class="bar" aria-hidden="true"></span>We read your question as</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="rs-edit" aria-expanded="false" aria-controls="rs-filters">Edit filters</button>
+      </div>
+      <ul class="rs-chips" id="rs-chips" aria-label="Filters in use"></ul>
+      <ul class="rs-notes" id="rs-notes"></ul>
+      <form class="rs-filters" id="rs-filters" hidden aria-label="Filters">
+        <fieldset><legend>Service (NAICS)</legend><div class="rs-checks" id="rf-naics"></div></fieldset>
+        <fieldset><legend>Place of performance</legend><div class="rs-checks" id="rf-states"></div></fieldset>
+        <fieldset><legend>Set-aside used</legend><div class="rs-checks" id="rf-sa"></div></fieldset>
+        <div class="rs-row">
+          <label class="f">Buyer (department or agency)
+            <input id="rf-buyer" list="rf-orgs" autocomplete="off" placeholder="Any buyer"><datalist id="rf-orgs"></datalist></label>
+          <label class="f">From fiscal year<select id="rf-from"><option value="">FY2024</option><option>2024</option><option>2025</option><option>2026</option></select></label>
+          <label class="f">To fiscal year<select id="rf-to"><option value="">FY2026</option><option>2024</option><option>2025</option><option>2026</option></select></label>
+          <label class="f">Work description contains<input id="rf-words" autocomplete="off" placeholder="e.g. network modernization"></label>
+          <label class="f">Focus<select id="rf-focus"></select></label>
+        </div>
+        <div class="rs-row-end">
+          <button type="button" class="btn btn-ghost btn-sm" id="rf-clear">Clear all</button>
+          <button type="submit" class="btn btn-gold btn-sm">Update report</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card rs-msg" id="rs-msg" role="alert" hidden></div>
+
+    <div id="rs-out" hidden>
+      <section class="card rs-answer" aria-labelledby="rs-answer-h">
+        <div class="rs-answer-top">
+          <h2 class="rs-h" id="rs-answer-h"><span class="bar" aria-hidden="true"></span><span id="rs-answer-t">Answer</span></h2>
+          <div class="rs-tools" role="group" aria-label="Export">
+            <button type="button" class="btn btn-gold btn-sm" id="rs-md">Download brief (.md)</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="rs-csv">Tables (.csv)</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="rs-print">Print / PDF</button>
+          </div>
+        </div>
+        <p class="rs-lead" id="rs-lead"></p>
+        <div class="rs-kpis" id="rs-kpis" role="list"></div>
+        <p class="rs-meta" id="rs-meta"></p>
+      </section>
+      <div class="rs-sections" id="rs-sections"></div>
+      <section class="card rs-src" id="rs-src" aria-labelledby="rs-src-h">
+        <h2 class="rs-h" id="rs-src-h"><span class="bar" aria-hidden="true"></span>Sources</h2>
+        <p class="rs-sub">Every award record cited above. Each number in a table links here; each record links to its public USAspending.gov page.</p>
+        <ol class="rs-sources" id="rs-sources"></ol>
+      </section>
+      <details class="card rs-method" id="rs-method">
+        <summary><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+          <span class="gb-title">Method, limits and the exact queries</span></summary>
+        <div class="fold-body">
+          <ul class="rs-mlist" id="rs-mlist"></ul>
+          <details class="cy"><summary>Cypher run for this report (read-only, same as the command line)</summary><pre id="rs-cypher"></pre></details>
+        </div>
+      </details>
+    </div>
+
+    <details class="card rs-llm" id="rs-llm">
+      <summary><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+        <span class="gb-title">Optional: a local model for harder questions</span></summary>
+      <div class="fold-body">
+        <p>The built-in reader handles the questions above with no model at all. For free-form wording, you can let a model on <b>your own machine</b>
+          (Ollama) fill the same filter form. It never writes the answer: every figure still comes from the queries and records above, and its picks are
+          checked against the list of known codes and buyers.</p>
+        <div class="rs-row">
+          <label class="f">Ollama address<input id="llm-url" value="http://127.0.0.1:11434" autocomplete="off" spellcheck="false"></label>
+          <label class="f">Model<input id="llm-model" value="qwen3:8b" autocomplete="off" spellcheck="false"></label>
+        </div>
+        <label class="rs-toggle"><input type="checkbox" id="llm-on"> Use it when the built-in reader cannot read a question</label>
+        <p class="rs-sub" id="llm-status">Off. Nothing leaves this tab.</p>
+        <p class="rs-sub">On a hosted copy of this page, start Ollama with <code>OLLAMA_ORIGINS=https://jdog21232-tech.github.io ollama serve</code> so the browser may reach it.</p>
+      </div>
+    </details>
+  </section>
+
   <!-- ========================= EXPLORE ========================= -->
-  <section class="panel" id="panel-explore" role="tabpanel" aria-labelledby="tab-explore" tabindex="-1">
+  <section class="panel" id="panel-explore" role="tabpanel" aria-labelledby="tab-explore" tabindex="-1" hidden>
     <details class="card box-card" id="ask-box" open>
       <summary><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
         <span class="gb-title">Which primes already sub to firms near you?</span></summary>
@@ -480,6 +596,7 @@
   </div>
 </footer>
 
-<script type="module" src="app.js?v=20261203g"></script>
+<script type="module" src="research-ui.js?v=20261218a"></script>
+<script type="module" src="app.js?v=20261218a"></script>
 </body>
 </html>

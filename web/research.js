@@ -172,7 +172,7 @@ export function parse(question, M) {
     if (inside.length < yrs.length) out.notes.push("Only FY2024 to FY2026 is in this data; other years were left out.");
     if (/\bsince\b|\bafter\b|\bfrom (fy ?)?20|\bonward/.test(low) && inside.length === 1) f.fy_from = inside[0];
     else { f.fy_from = inside[0]; f.fy_to = inside[inside.length - 1]; }
-    const fy = !f.fy_to ? `FY${f.fy_from} onward` : f.fy_to === f.fy_from ? `FY${f.fy_from}` : `FY${f.fy_from}-FY${f.fy_to}`;
+    const fy = "Latest action in " + (!f.fy_to ? `FY${f.fy_from} or later` : f.fy_to === f.fy_from ? `FY${f.fy_from}` : `FY${f.fy_from}-FY${f.fy_to}`);
     out.read.push({ kind: "fy", label: fy });
   }
   const quoted = asked.match(/"([^"]{3,})"/);
@@ -277,18 +277,18 @@ const place = (x) => `${x.city || ""} ${x.state || ""}`.trim();
 export function blocks(r, M) {
   const sa = M.vocab.set_asides;
   if (r.mode === "firm") return [
-    ["prime", "Prime awards by buyer", ["Buyer", "Awards", "Obligated", "Sources"], (x) => [x.name, x.awards, money(x.dollars), x.cites]],
+    ["prime", "Prime awards by buyer", ["Buyer", "Awards", "Lifetime obligated", "Sources"], (x) => [x.name, x.awards, money(x.dollars), x.cites]],
     ["subs_for", "Primes this firm subcontracts for", ["Prime", "Subawards", "Amount", "Sources"], (x) => [x.name, x.subawards, money(x.dollars), x.cites]],
     ["hires", "Subcontractors this firm hires", ["Subcontractor", "State", "Subawards", "Amount", "Sources"], (x) => [x.name, x.state, x.subawards, money(x.dollars), x.cites]],
     ["intros", "Warm introductions (primes one partner away)", ["Prime", "Introducers", "Ask"], (x) => [x.name, x.introducers, x.via.join(", ")]],
     ["rivals", "Firms that sub to the same primes", ["Firm", "Shared primes", "Primes"], (x) => [x.name, x.shared, x.primes.join(", ")]],
   ];
   return [
-    ["buyers", "Who buys this (buying sub-agencies)", ["Buyer", "Department", "Awards", "Obligated", "Top offices", "Sources"],
+    ["buyers", "Who buys this (buying sub-agencies)", ["Buyer", "Department", "Awards", "Lifetime obligated", "Top offices", "Sources"],
       (x) => [x.name, x.parent, x.awards, money(x.dollars), x.offices.join("; "), x.cites]],
-    ["winners", "Who holds this work today (prime firms)", ["Firm", "Based", "Small?", "Flags", "Awards", "Obligated", "Sources"],
+    ["winners", "Who holds this work today (prime firms)", ["Firm", "Based", "Small?", "Flags", "Awards", "Lifetime obligated", "Sources"],
       (x) => [x.name, place(x), x.small ? "yes" : "", x.flags.join(", "), x.awards, money(x.dollars), x.cites]],
-    ["set_asides", "Set-aside history", ["Set-aside", "Awards", "Obligated", "Sources"],
+    ["set_asides", "Set-aside history", ["Set-aside", "Awards", "Lifetime obligated", "Sources"],
       (x) => [sa[x.code] || (x.code === "?" ? "Not reported in this data" : x.code), x.awards, money(x.dollars), x.cites]],
     ["small", "Small-business sources already doing this work", ["Firm", "Based", "Role", "Flags", "Records", "As prime", "As sub", "Sources"],
       (x) => [x.name, place(x), x.roles.join(" + "), x.flags.join(", "), x.records, money(x.prime_dollars), money(x.sub_dollars), x.cites]],
@@ -302,7 +302,7 @@ const plural = (n, one, many) => `${n || 0} ${n === 1 ? one : many}`;
 export function summaryLines(r) {
   const s = (r.sections.summary || [{}])[0] || {}, t = (r.sections.subtotals || [{}])[0] || {};
   return [
-    `${n0(s.awards)} prime awards, ${money(s.dollars)} obligated, FY${s.fy_min}-FY${s.fy_max}; ${plural(s.buyers, "buying sub-agency", "buying sub-agencies")}; ${plural(s.primes, "prime firm", "prime firms")}.`,
+    `${n0(s.awards)} prime awards with their latest action in FY${s.fy_min}${s.fy_max !== s.fy_min ? `-FY${s.fy_max}` : ""}; ${money(s.dollars)} total obligated over the life of these awards; ${plural(s.buyers, "buying sub-agency", "buying sub-agencies")}; ${plural(s.primes, "prime firm", "prime firms")}.`,
     `Small-business primes: ${n0(s.small_awards)} awards, ${money(s.small_dollars)} (${pct(s.small_dollars || 0, s.dollars || 0)} of dollars).`,
     `Set-aside reported on ${n0(s.set_aside_reported)} awards; ${n0(s.set_aside_awards)} of them used one.`,
     `Subcontracting: ${n0(t.subawards)} subcontracts worth ${money(t.sub_dollars)} reported under ${n0(t.awards_with_subs)} of these awards.`,
@@ -343,13 +343,16 @@ export function toMarkdown(r, M, today) {
   L.push(`## ${n}. Sources`, "", "Every award record cited above, with its public USAspending.gov page.", "");
   r.sources.forEach((s, i) => {
     L.push(`${i + 1}. ${s.piid} (${s.buyer || "buyer unknown"}; ${s.office || ""}) to ${s.recipient}, ` +
-      `${money(s.dollars)} obligated, FY${s.fy}, NAICS ${s.naics}, set-aside ${s.set_aside || "not reported"}, ` +
+      `${money(s.dollars)} total obligated (award lifetime), latest action FY${s.fy}, NAICS ${s.naics}, set-aside ${s.set_aside || "not reported"}, ` +
       `performed in ${s.state || "?"}. ${s.url}`);
   });
   L.push("", `## ${n + 1}. Method and limits`, "");
   for (const k of (r.mode !== "firm" ? ["matched"] : []).concat(Object.keys(r.sections))) L.push(`- ${k}: ${M.method[k] || ""}`);
   L.push("- Each section is one read-only Cypher query over a Relate graph of the records; the same queries run in " +
     "the browser and the command line (`teaming report --format json` prints them with the results).",
+  "- Dollars are each award's total obligated amount since it began (USAspending total_obligated_amount), so " +
+    "awards that started before FY2024 bring their earlier years with them; the fiscal year is the year of the " +
+    "award's latest action, and a fiscal-year filter selects awards by that latest action.",
   "- Limits: subaward reporting by primes is incomplete and lags; size and socioeconomic flags are as reported " +
     "on the award, not a current SAM.gov certification; coverage is the five states, FY2024-FY2026 and the eight " +
     "NAICS codes above. Confirm any firm's current status in SAM.gov before relying on it.", "");

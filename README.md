@@ -18,6 +18,9 @@ links to their public USAspending.gov pages, and every total comes from a read-o
   years, description words). Remove any of them with one click or edit them all in a form; the report re-runs in about 0.2 s.
   When a topic maps to a broader code, the brief says so: no NAICS code is cybersecurity-only, so "cyber" is read as the
   general IT codes 541512/541519 with a note to narrow it with description words.
+- **Dollars are award lifetimes.** Every dollar total is USAspending's total obligated amount for each award since it began,
+  not one year's spending; the fiscal year is the year of an award's latest action, and a year filter reads "Latest action in
+  FY2024". The brief says so in its summary line, column headings, KPI label and Method.
 - **Honest refusals.** Forecasts, budgets, prices, labour rates and sensitive data are refused with the reason. States,
   years or NAICS codes outside the data say what the coverage is instead of guessing. An empty result says which filter to drop.
 - **Export.** Download the brief as Markdown (sections: question and scope, summary, five tables, numbered sources, method
@@ -178,7 +181,7 @@ Relationships that matter:
 A firm is one Recipient node whether it is a prime, a sub or both, so a teaming chain is one path:
 `(prime:Recipient)<-[:AWARDED_TO]-(:Award)-[:HAS_SUBAWARD]->(:Subaward)-[:SUBAWARDED_TO]->(sub:Recipient)`.
 
-Scope of the committed graph: prime contracts (award types A to D) and their reported subcontracts, any action dated FY2024 to FY2026, for IT, engineering, consulting and facilities-support work (NAICS 541511, 541512, 541519, 518210, 541330, 541611, 541690, 561210). Prime awards performed in South Dakota, Minnesota, Iowa, Nebraska or North Dakota, plus every subcontract performed in those states or won by a firm based there.
+Scope of the committed graph: prime contracts (award types A to D) and their reported subcontracts, any action dated FY2024 to FY2026, for IT, engineering, consulting and facilities-support work (NAICS 541511, 541512, 541519, 518210, 541330, 541611, 541690, 561210). Prime awards performed in South Dakota, Minnesota, Iowa, Nebraska or North Dakota, plus every subcontract performed in those states or won by a firm based there. Award dollars are each award's lifetime total obligated amount (USAspending `total_obligated_amount`), so long-running awards that started before FY2024 carry their earlier years.
 
 Measured result: on 20 questions whose answers are checked against USAspending.gov's live API, `teaming ask` answered 20/20 exactly versus 4/20 for keyword search (BM25) over the same rows as a flat CSV. The question router was written from those 20 questions, so we also reworded all 20 before running either system on the new wording: 18/20 vs 3/20. Flat search is faster (median 1.5 ms vs 56 ms per question); it just cannot link two records. Method, caveats and every answer with its path: [`eval/results.md`](eval/results.md).
 

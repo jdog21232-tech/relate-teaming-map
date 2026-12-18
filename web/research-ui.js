@@ -1,7 +1,7 @@
 // Market research tab: ask in plain English, check how the question was read, read the brief, export it with its sources.
 // All figures come from web/research.js (the same Cypher as `teaming report`); this file only draws them.
 import { openMarket, marketCounts, parse, report, blocks, summaryLines, toMarkdown, validateFilters, filterPrompt,
-  orgAliases, money, prepare } from "./research.js?v=20261218b";
+  orgAliases, money, prepare } from "./research.js?v=20261218c";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -62,8 +62,8 @@ async function start() {
 }
 
 // ------------------------------------------------------------------ filters <-> labels
-const fyLabel = (f) => (!f.fy_from && !f.fy_to ? null : !f.fy_to ? `FY${f.fy_from} onward` : !f.fy_from ? `Through FY${f.fy_to}`
-  : f.fy_to === f.fy_from ? `FY${f.fy_from}` : `FY${f.fy_from}-FY${f.fy_to}`);
+const fyLabel = (f) => (!f.fy_from && !f.fy_to ? null : "Latest action in " + (!f.fy_to ? `FY${f.fy_from} or later` : !f.fy_from ? `FY${f.fy_to} or earlier`
+  : f.fy_to === f.fy_from ? `FY${f.fy_from}` : `FY${f.fy_from}-FY${f.fy_to}`));
 function orgName(label, code) { const o = M.names.orgs.find(([l, c]) => l === label && c === code); return o ? o[2] : code; }
 function readFromFilters(f) {
   const V = M.vocab, read = [];
@@ -90,6 +90,10 @@ function rebuilt(filters, focus, notes = []) {
   const p = { question: current?.question || "", filters: f, focus, mode: modeFor(f, focus), read: [], notes, error: null,
     firm_name: f.firm ? current?.firm_name : undefined };
   p.read = readFromFilters(f);
+  // keep the broad-code notes from the question while those codes / set-asides are still applied
+  const V = M.vocab, kept = (current?.notes || []).filter((n) =>
+    (f.naics?.length && Object.values(V.topic_notes).includes(n)) || (n === V.veteran_note && f.set_aside?.some((c) => c.startsWith("SDVOSB"))));
+  p.notes = kept.filter((n) => !p.notes.includes(n)).concat(p.notes);
   if (!p.read.length) p.notes = p.notes.concat("No filter found, so the report covers every award in the data.");
   return p;
 }
@@ -212,8 +216,8 @@ function lead(r) {
   if (!s.awards) return M.empty;
   const b = top("buyers"), w = top("winners"), t = (S.subtotals || [{}])[0] || {};
   switch (r.focus) {
-    case "buyers": return b ? `${b.name} (${b.parent}) buys the most: ${n0(b.awards)} awards, ${money(b.dollars)}, ${pct(b.dollars, s.dollars)} of the dollars matched.` : summaryLines(r)[0];
-    case "winners": return w ? `${w.name} holds the most of this work: ${n0(w.awards)} prime awards, ${money(w.dollars)}${w.small ? " (reported as a small business)" : ""}.` : summaryLines(r)[0];
+    case "buyers": return b ? `${b.name} (${b.parent}) buys the most: ${n0(b.awards)} awards, ${money(b.dollars)} obligated over their lifetimes, ${pct(b.dollars, s.dollars)} of the dollars matched.` : summaryLines(r)[0];
+    case "winners": return w ? `${w.name} holds the most of this work: ${n0(w.awards)} prime awards, ${money(w.dollars)} lifetime obligated${w.small ? " (reported as a small business)" : ""}.` : summaryLines(r)[0];
     case "set_asides": return `A set-aside is reported on ${n0(s.set_aside_reported)} of ${n0(s.awards)} awards; ${n0(s.set_aside_awards)} of them used one.`;
     case "small": return `${n0((S.small || []).length)} small-business firms already do this work as prime or subcontractor; small primes hold ${pct(s.small_dollars || 0, s.dollars || 0)} of the dollars.`;
     case "teaming": { const x = top("teaming"); return `${n0(t.subawards)} subcontracts worth ${money(t.sub_dollars)} are reported under these awards` +
@@ -228,7 +232,7 @@ function kpis(r) {
     ["Subs it hires", (S.hires || []).length], ["Warm intros", (S.intros || []).length], ["Rivals", (S.rivals || []).length]];
   const s = (S.summary || [{}])[0] || {}, t = (S.subtotals || [{}])[0] || {};
   if (!s.awards) return [];
-  return [["Prime awards", n0(s.awards)], ["Obligated", money(s.dollars)], ["Buying sub-agencies", n0(s.buyers)], ["Prime firms", n0(s.primes)],
+  return [["Prime awards", n0(s.awards)], ["Obligated (award lifetime)", money(s.dollars)], ["Buying sub-agencies", n0(s.buyers)], ["Prime firms", n0(s.primes)],
     ["Small-business share", pct(s.small_dollars || 0, s.dollars || 0)], ["Subcontracts", n0(t.subawards)]];
 }
 
@@ -292,7 +296,7 @@ function csv(r) {
     for (const x of r.sections[key] || []) L.push(row(x).map((v, j) => q(head[j] === "Sources" ? (v || []).filter((k) => k in num).map((k) => `[${num[k]}]`).join(" ") : v)).join(","));
     L.push("");
   }
-  L.push("Sources", "No.,Award,Recipient,Obligated,FY,Buyer,NAICS,Set-aside,State,USAspending URL");
+  L.push("Sources", "No.,Award,Recipient,Lifetime obligated,Latest action FY,Buyer,NAICS,Set-aside,State,USAspending URL");
   r.sources.forEach((s, i) => L.push([i + 1, s.piid, s.recipient, Math.round(s.dollars || 0), s.fy, s.buyer, s.naics, s.set_aside || "", s.state, s.url].map(q).join(",")));
   return L.join("\r\n");
 }

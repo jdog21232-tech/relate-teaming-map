@@ -104,7 +104,7 @@ VOCAB = {
     # questions the public award record cannot answer: say so instead of guessing
     "out_of_scope": [
         [r"\bnext (year|fiscal year|fy)\b|\bforecast|\bpredict|\bwill (\w+ )?(spend|buy|award)|\bbudget|\bfuture\b|\bprojected?\b",
-         "Teaming Map reports what was awarded (FY2024-FY2026). It does not forecast budgets or future spending."],
+         "Teaming Map reports what was awarded (awards with an action in FY2024-FY2026). It does not forecast budgets or future spending."],
         [r"\bpassword|\bclassified\b|\bcui\b|\bproprietary\b|\bpricing data\b|\blabor rates?\b|\bbid prices?\b",
          "Teaming Map holds only public USAspending.gov award records: no prices, rates, proprietary or controlled data."],
     ],
@@ -249,14 +249,14 @@ RETURN a.key AS key, a.piid AS piid, a.fy AS fy, a.obligated AS dollars, a.last_
 # Plain-words method for each section: what the Cypher does, for the report's method appendix.
 METHOD = {
     "matched": "Step 1: finds the prime awards that pass every filter (NAICS, place of performance, set-aside, buyer, fiscal year, description words, firm); each section below starts from that list.",
-    "summary": "Counts the matching prime awards, their obligated dollars, distinct buying sub-agencies and distinct prime firms; small-business share uses the contracting officer's size determination on each prime award.",
+    "summary": "Counts the matching prime awards, their total obligated dollars over each award's life (USAspending total_obligated_amount, not one year's spending), distinct buying sub-agencies and distinct prime firms; small-business share uses the contracting officer's size determination on each prime award.",
     "subtotals": "Counts the subcontracts reported under the matching prime awards (FSRS / SAM.gov subaward reports).",
-    "buyers": "Walks award -> contracting office -> sub-agency -> department and totals awards and obligated dollars per sub-agency.",
+    "buyers": "Walks award -> contracting office -> sub-agency -> department and totals awards and lifetime obligated dollars per sub-agency. The buyer is the awarding sub-agency on the award's latest action (for example DCMA when it administers a Navy contract).",
     "winners": "Walks award -> prime firm and totals awards and dollars per firm, with socioeconomic flags from the award record.",
     "set_asides": "Groups the matching awards by the set-aside type reported on the award ('?' = not reported in this data).",
     "small": "Lists firms that did this work as a prime with a small-business size determination, or as a subcontractor with a small or socioeconomic flag. Prime dollars (the firm's own awards) and subcontract dollars (paid to it under another firm's prime award) are shown apart; Records counts both, and the Sources are the prime awards involved.",
     "teaming": "Walks prime firm <- award -> subaward -> subcontractor and totals subcontracts per prime -> sub pair.",
-    "awards": "Lists the 25 largest matching prime awards by obligated dollars.",
+    "awards": "Lists the 25 largest matching prime awards by lifetime obligated dollars.",
     "prime": "This firm's prime awards, by buying sub-agency.",
     "subs_for": "Primes this firm subcontracts for (award -> subaward -> this firm).",
     "hires": "Subcontractors this firm hires on its own prime awards.",
@@ -399,11 +399,11 @@ def parse(q, names):
         else:
             f["fy_from"], f["fy_to"] = inside[0], inside[-1]
         if not f.get("fy_to"):
-            fy = f"FY{f['fy_from']} onward"
+            fy = f"Latest action in FY{f['fy_from']} or later"
         elif f["fy_to"] == f["fy_from"]:
-            fy = f"FY{f['fy_from']}"
+            fy = f"Latest action in FY{f['fy_from']}"
         else:
-            fy = f"FY{f['fy_from']}-FY{f['fy_to']}"
+            fy = f"Latest action in FY{f['fy_from']}-FY{f['fy_to']}"
         out["read"].append({"kind": "fy", "label": fy})
     # keywords: a quoted phrase
     m = re.search(r'"([^"]{3,})"', asked)
@@ -539,7 +539,7 @@ def to_markdown(r, today=None):
     S = r["sections"]
     if r["mode"] == "firm":
         L += [f"## 2. Firm profile: {r.get('firm_name')}", ""]
-        blocks = [("prime", "Prime awards by buyer", ["Buyer", "Awards", "Obligated", "Sources"],
+        blocks = [("prime", "Prime awards by buyer", ["Buyer", "Awards", "Lifetime obligated", "Sources"],
                    lambda x: [x["name"], x["awards"], money(x["dollars"]), cite(x["cites"])]),
                   ("subs_for", "Primes this firm subcontracts for", ["Prime", "Subawards", "Amount", "Sources"],
                    lambda x: [x["name"], x["subawards"], money(x["dollars"]), cite(x["cites"])]),
@@ -557,8 +557,8 @@ def to_markdown(r, today=None):
         if not s.get("awards"):
             L += [f"- {EMPTY}", ""]
             return "\n".join(L)
-        L.append(f"- {s.get('awards', 0):,} prime awards, {money(s.get('dollars'))} obligated, "
-                 f"FY{s.get('fy_min')}-FY{s.get('fy_max')}; {plural(s.get('buyers', 0), 'buying sub-agency', 'buying sub-agencies')}; "
+        L.append(f"- {s.get('awards', 0):,} prime awards with their latest action in FY{s.get('fy_min')}" + (f"-FY{s.get('fy_max')}" if s.get('fy_max') != s.get('fy_min') else "") + "; "
+                 f"{money(s.get('dollars'))} total obligated over the life of these awards; {plural(s.get('buyers', 0), 'buying sub-agency', 'buying sub-agencies')}; "
                  f"{plural(s.get('primes', 0), 'prime firm', 'prime firms')}.")
         L.append(f"- Small-business primes: {s.get('small_awards', 0):,} awards, {money(s.get('small_dollars'))} "
                  f"({pct(s.get('small_dollars', 0), s.get('dollars', 0))} of dollars).")
@@ -567,12 +567,12 @@ def to_markdown(r, today=None):
                  f"reported under {t.get('awards_with_subs', 0):,} of these awards.")
         L.append("")
         sa = VOCAB["set_asides"]
-        blocks = [("buyers", "Who buys this (buying sub-agencies)", ["Buyer", "Department", "Awards", "Obligated", "Top offices", "Sources"],
+        blocks = [("buyers", "Who buys this (buying sub-agencies)", ["Buyer", "Department", "Awards", "Lifetime obligated", "Top offices", "Sources"],
                    lambda x: [x["name"], x["parent"], x["awards"], money(x["dollars"]), "; ".join(x["offices"]), cite(x["cites"])]),
-                  ("winners", "Who holds this work today (prime firms)", ["Firm", "Based", "Small?", "Flags", "Awards", "Obligated", "Sources"],
+                  ("winners", "Who holds this work today (prime firms)", ["Firm", "Based", "Small?", "Flags", "Awards", "Lifetime obligated", "Sources"],
                    lambda x: [x["name"], f"{x['city'] or ''} {x['state'] or ''}".strip(), "yes" if x["small"] else "",
                               ", ".join(x["flags"]), x["awards"], money(x["dollars"]), cite(x["cites"])]),
-                  ("set_asides", "Set-aside history", ["Set-aside", "Awards", "Obligated", "Sources"],
+                  ("set_asides", "Set-aside history", ["Set-aside", "Awards", "Lifetime obligated", "Sources"],
                    lambda x: [sa.get(x["code"], "Not reported in this data" if x["code"] == "?" else x["code"]), x["awards"], money(x["dollars"]), cite(x["cites"])]),
                   ("small", "Small-business sources already doing this work", ["Firm", "Based", "Role", "Flags", "Records", "As prime", "As sub", "Sources"],
                    lambda x: [x["name"], f"{x['city'] or ''} {x['state'] or ''}".strip(), " + ".join(x["roles"]), ", ".join(x["flags"]),
@@ -595,13 +595,16 @@ def to_markdown(r, today=None):
     L += [f"## {n}. Sources", "", "Every award record cited above, with its public USAspending.gov page.", ""]
     for i, s in enumerate(r["sources"], 1):
         L.append(f"{i}. {s['piid']} ({s['buyer'] or 'buyer unknown'}; {s['office'] or ''}) to {s['recipient']}, "
-                 f"{money(s['dollars'])} obligated, FY{s['fy']}, NAICS {s['naics']}, set-aside {s['set_aside'] or 'not reported'}, "
+                 f"{money(s['dollars'])} total obligated (award lifetime), latest action FY{s['fy']}, NAICS {s['naics']}, set-aside {s['set_aside'] or 'not reported'}, "
                  f"performed in {s['state'] or '?'}. {s['url']}")
     L += ["", f"## {n + 1}. Method and limits", ""]
     for k in (["matched"] if r["mode"] != "firm" else []) + list(r["sections"]):
         L.append(f"- {k}: {METHOD.get(k, '')}")
     L += ["- Each section is one read-only Cypher query over a Relate graph of the records; the same queries run in "
           "the browser and the command line (`teaming report --format json` prints them with the results).",
+          "- Dollars are each award's total obligated amount since it began (USAspending total_obligated_amount), so "
+          "awards that started before FY2024 bring their earlier years with them; the fiscal year is the year of the "
+          "award's latest action, and a fiscal-year filter selects awards by that latest action.",
           "- Limits: subaward reporting by primes is incomplete and lags; size and socioeconomic flags are as reported "
           "on the award, not a current SAM.gov certification; coverage is the five states, FY2024-FY2026 and the eight "
           "NAICS codes above. Confirm any firm's current status in SAM.gov before relying on it.", ""]

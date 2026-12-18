@@ -7,8 +7,42 @@ Ask which federal agencies buy what you sell, who already wins that work, and wh
 
 **Demo video (1:51):** https://youtu.be/XQzKlzMMRvA
 
+## Market research briefs (new, Dec 2026)
+The page now opens on a **Research** tab built for a government buyer doing market research. Type a question in plain English
+("Who buys cybersecurity in South Dakota?", "Small-business sources for engineering services in Nebraska", "Who could
+introduce us to Regency Consulting?") and get back a brief: who buys it, who holds the work today, set-aside history,
+small-business sources and teaming, with **every figure carrying numbered citations to the award records behind it**, each
+linked to its public USAspending.gov page.
+
+- **Check how it was read.** The question becomes visible filters (NAICS, place of performance, set-aside, buyer, fiscal
+  years, description words). Remove any of them with one click or edit them all in a form; the report re-runs in about 0.2 s.
+- **Honest refusals.** Forecasts, budgets, prices, labour rates and sensitive data are refused with the reason. States,
+  years or NAICS codes outside the data say what the coverage is instead of guessing. An empty result says which filter to drop.
+- **Export.** Download the brief as Markdown (sections: question and scope, summary, five tables, numbered sources, method
+  and limits), the tables as CSV, or print it to PDF. A link with `?q=` re-runs the same question.
+- **Whole market in the tab.** All 4,060 prime awards (not just the ones with subcontracts) plus every subaward, recipient,
+  buyer, NAICS and set-aside: 10,648 nodes and 30,024 links (`web/data/market.json`, 4.5 MB, about 0.85 MB compressed; the page derives 813 teaming links on load),
+  loaded into Relate WebAssembly in about 5 s with a progress bar. A service worker keeps an offline copy after the first visit.
+- **Same answers everywhere.** The command line gives the identical brief:
+
+  ```bash
+  teaming report "Who buys cybersecurity in South Dakota?" --format md --out brief.md
+  teaming report --naics 541330 --state NE --focus small --format json
+  ```
+
+  The Cypher, the question reader's word lists and the buyer names live once in `teaming/report.py`;
+  `web/export_market.py` ships them to the page, `web/research.js` is a line-for-line port of the reader and Markdown
+  writer, and `tests/test_report.py` runs both on 23 questions and requires the same filters, figures and Markdown.
+- **Optional local model.** If the built-in reader cannot read a question, a model on your own machine (Ollama on
+  127.0.0.1, e.g. `qwen3:8b`) may fill the same filter form (`teaming report --llm`, or the toggle on the page). It never writes
+  the answer; its picks are checked against the known codes and buyers, and every figure still comes from the records.
+
+Design: the existing JustGreen tokens (dark green, gold accent, Inter and JetBrains Mono), patterns named after
+Component Gallery / shadcn/ui conventions (search bar, chips, data table, disclosure), hand-written in plain CSS and JS with
+no new library.
+
 ## Judge tour (5 minutes)
-1. **Browser (1 min).** Open https://jdog21232-tech.github.io/relate-teaming-map/. Relate's WebAssembly build loads the teaming
+1. **Browser (1 min).** Open https://jdog21232-tech.github.io/relate-teaming-map/ and tap a sample question on the Research tab for a cited market research brief. Then open **Teaming paths**: Relate's WebAssembly build loads the teaming
    slice (5,779 nodes, 11,468 relationships, including 813 teaming links and 147 umbrella contracts it derives on load) in your browser in under a second.
    Pick a state and a department; click any prime → sub pair to see its six-record contract path with a one-click link to the
    contract on USAspending.gov, the Cypher that found it, the **teaming network** around that firm (warm introductions, rivals, other orders under the same umbrella contract,
@@ -338,7 +372,7 @@ other outside request is the Inter and JetBrains Mono fonts from Google Fonts, w
 python3 -m http.server 8000 -d web
 ```
 
-Then open http://localhost:8000 (a page opened as a file cannot load the `.wasm`). Headless check: `node web/smoke.mjs`.
+Then open http://localhost:8000 (a page opened as a file cannot load the `.wasm`). Headless check: `node web/smoke.mjs` (both tabs' engines, the 23 report questions and every sample question on the page). Tests: `python -m unittest discover tests` (29 tests).
 
 Hosted copy: https://jdog21232-tech.github.io/relate-teaming-map/ (the same `web/` folder, published from the
 `gh-pages` branch, which holds an exact copy of `web/` checked with `node web/smoke.mjs` first;

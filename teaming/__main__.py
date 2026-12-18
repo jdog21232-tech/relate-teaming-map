@@ -1,4 +1,5 @@
-"""Command line: python -m teaming ask "question" [--scope eval|all] [--explain] [--json] [--all]"""
+"""Command line: python -m teaming ask "question" [--scope eval|all] [--explain] [--json] [--all]
+              python -m teaming report "question" [--format md|json] [--out report.md]"""
 import argparse
 import json
 import sys
@@ -22,6 +23,13 @@ def main(argv=None):
                    help="optional: let a local LLM (Ollama by default, see .env.example) pick the question shape; "
                         "when no rule matches; the graph still answers and prints the path")
     a.add_argument("--llm-only", action="store_true", help="optional: let the LLM pick the shape for every question")
+    if argv is None:
+        argv = sys.argv[1:]
+    if argv and argv[0] == "report":
+        from teaming.report import main as report_main
+        report_main(argv[1:])
+        return 0
+    sub.add_parser("report", help='cited market-research brief: teaming report "question" [--format md|json] [--out file]')
     args = ap.parse_args(argv)
     if args.list:
         for k, (kind, title, _) in INTENTS.items():

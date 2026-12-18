@@ -220,3 +220,70 @@ def apply_plan(asker, q, e, scope, llm, t0):
         out["warning"] = "The model's query returned no proof path; treat this answer as unproven."
     out["ms"] = (time.perf_counter() - t0) * 1000
     return out
+
+
+# ---------------------------------------------------------------- `teaming report --llm`: the model fills the filter form only
+def filter_prompt():
+    from teaming.report import VOCAB
+    naics = ", ".join(f"{c} ({d})" for c, d in VOCAB["naics"].items())
+    sas = ", ".join(f"{c} ({d})" for c, d in VOCAB["set_asides"].items() if c != "NONE")
+    return f"""You fill a search form for US federal contract market research. Never answer the question.
+Reply with ONE JSON object and nothing else, using only these values:
+{{"naics": [codes from: {naics}],
+ "states": [place of performance, from: SD, MN, IA, NE, ND],
+ "set_aside": [codes from: {sas}],
+ "buyer": "a federal department or agency named in the question, or ''",
+ "fy_from": 2024-2026 or null, "fy_to": 2024-2026 or null,
+ "focus": one of overview, buyers, winners, set_asides, small, teaming}}
+Leave a field empty when the question does not ask for it."""
+
+
+def validate_filters(obj, names):
+    """Keep only values the graph knows. The model can never add a filter the form does not have."""
+    from teaming.report import VOCAB, org_aliases
+    if not isinstance(obj, dict):
+        return None
+    out = {}
+    lst = lambda v: v if isinstance(v, list) else ([v] if v else [])  # noqa: E731
+    naics = [str(c) for c in lst(obj.get("naics")) if str(c) in VOCAB["naics"]]
+    by_name = {n.lower(): c for c, n in VOCAB["states"].items()}
+    states = []
+    for s in lst(obj.get("states")):
+        c = by_name.get(str(s).strip().lower(), str(s).strip().upper())
+        if c in VOCAB["states"] and c not in states:
+            states.append(c)
+    sa = [str(s).upper() for s in lst(obj.get("set_aside")) if str(s).upper() in VOCAB["set_asides"] and str(s).upper() != "NONE"]
+    if naics:
+        out["naics"] = naics
+    if states:
+        out["states"] = states
+    if sa:
+        out["set_aside"] = sa
+    buyer = str(obj.get("buyer") or "").strip().lower()
+    if buyer:
+        for label, code, name in names["orgs"]:
+            if buyer in org_aliases(name):
+                out["agency" if label == "Agency" else "subagency"] = code
+                break
+        else:  # a short name the question reader also knows ("VA", "Army", "Indian Health Service")
+            for rx, label, code in VOCAB["agency_aliases"]:
+                if re.search(rx, " " + buyer + " ", re.I):
+                    out["agency" if label == "Agency" else "subagency"] = code
+                    break
+    for k in ("fy_from", "fy_to"):
+        try:
+            y = int(obj.get(k))
+        except (TypeError, ValueError):
+            continue
+        if 2024 <= y <= 2026:
+            out[k] = y
+    return out or None
+
+
+def fill_filters(question, names, llm=None):
+    llm = llm or LLM()
+    try:
+        obj = llm.chat_json(filter_prompt(), question)
+    except (SystemExit, ValueError):
+        return None
+    return validate_filters(obj, names)

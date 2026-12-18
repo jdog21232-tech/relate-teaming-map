@@ -2,6 +2,7 @@
 import { readFile } from "node:fs/promises";
 import { counts, departments, expand, firm, graph, network, openGraph, partners, path } from "./graph.js";
 import { renderFirm } from "./firmpanel.js";
+import { openMarket, parse, prepare, report, toMarkdown, validateFilters } from "./research.js";
 
 const here = (p) => new URL(p, import.meta.url);
 const t0 = performance.now();
@@ -52,5 +53,21 @@ console.log("firm window", { html: fiOk, firm: fi.profile.name, introducers: net
 
 const ok = fiOk && fiPeers === net.intros[0].introducers && fi.profile.name === net.intros[0].name && nTeamed === 813 && nFam > 0 && nVeh > 0 && net.intros.length && net.rivals.length && net.family.length && net.umbrella.length && rows.length && p && p.hops === 5 && g.nodes.size >= 7 && g.pathIds.length === 6 && need.every((l) => labels[l] > 0)
   && connected && e.nodes.size > 1 && e.rows <= 40;
-if (!ok) { console.error("SMOKE FAILED"); process.exit(1); }
+// Market research tab: the market graph loads, a sample question answers with cited sources, refusals run no query.
+const M = prepare(JSON.parse(await readFile(here("./data/market.json"), "utf8")));
+const mdb = await openMarket(M, await readFile(here("./vendor/relate-wasm/relate_bg.wasm")));
+const cases = JSON.parse(await readFile(here("../tests/report_cases.json"), "utf8"));
+const bad = cases.filter((c) => { const p = parse(c.q, M); return c.error ? p.error?.kind !== c.error : !!p.error; }).map((c) => c.q);
+const sd = report(mdb, M, parse("Who buys cybersecurity in South Dakota?", M));
+const md = toMarkdown(sd, M, "2026-12-18");
+const html = await readFile(here("./index.html"), "utf8");
+const samples = [...html.matchAll(/<button type="button" class="chip">([^<]+)<\/button>/g)].map((m) => m[1].replace(/&amp;/g, "&"));
+const emptySamples = samples.filter((q) => { const r = report(mdb, M, parse(q, M)); return r.error || (r.mode !== "firm" && !r.sections.summary[0].awards) || !r.sources.length; });
+console.log("samples", samples.length, "empty", emptySamples);
+const vf = JSON.stringify(validateFilters({ states: ["North Dakota", "nd"], buyer: "the VA", cypher: "MATCH (n) DETACH DELETE n" }, M));
+console.log("local model form", vf);
+const rsOk = vf === '{"filters":{"states":["ND"],"agency":"036"},"focus":null}' && !bad.length && samples.length >= 4 && !emptySamples.length && sd.sections.summary[0].awards > 0 && sd.sources.length > 0 && sd.sources.every((s) => s.url.startsWith("https://www.usaspending.gov/award/"))
+  && md.includes("## 8. Sources") && !/undefined|NaN|null/.test(md);
+console.log("research", { cases: cases.length, parse_mismatch: bad, awards: sd.sections.summary[0].awards, sources: sd.sources.length, ms: +sd.ms.toFixed(0) });
+if (!ok || !rsOk) { console.error("SMOKE FAILED"); process.exit(1); }
 console.log("smoke ok");

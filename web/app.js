@@ -17,10 +17,10 @@ const store = {
 };
 const KIND = { Agency: "Department", SubAgency: "Sub-agency", Office: "Contracting office", Award: "Prime award",
   Subaward: "Subaward", Recipient: "Firm", Place: "State" };
-let db, currentKey = null, graphKey = null, lastGraph = null;
+let db, currentKey = null, graphKey = null, lastGraph = null, started = false;
 
-// ---------------- tabs (state in the URL hash: #explore / #plan) ----------------
-const TABS = ["explore", "plan"];
+// ---------------- tabs (state in the URL hash: #research / #explore / #plan) ----------------
+const TABS = ["research", "explore", "plan"];
 function moveInk() {
   const sel = document.querySelector('.tab[aria-selected="true"]');
   const ink = document.querySelector(".tab-ink");
@@ -29,7 +29,7 @@ function moveInk() {
   ink.style.transform = `translateX(${sel.offsetLeft - 4}px)`;
 }
 function showTab(name, { focus = false, target = null } = {}) {
-  if (!TABS.includes(name)) name = "explore";
+  if (!TABS.includes(name)) name = "research";
   const changed = $("panel-" + name).hidden;
   for (const t of TABS) {
     const on = t === name;
@@ -42,6 +42,7 @@ function showTab(name, { focus = false, target = null } = {}) {
   if (name !== "explore") $("map-toast").hidden = true;
   moveInk();
   if (name === "plan") animateBars();
+  if (name === "explore") startExplore();
   if (name === "explore" && $("graph-box").open && currentKey && graphKey !== currentKey) showGraph(currentKey);
   // a tab switch starts at the top of the new tab (unless a link asked for a section)
   if (!target && changed) window.scrollTo({ top: 0, behavior: "auto" });
@@ -581,7 +582,11 @@ if (matchMedia("(min-width: 1024px)").matches) $("graph-box").open = true;
 showTab(location.hash.slice(1));
 
 // ---------------- start ----------------
-try {
+// The Research tab loads the larger market graph first; this tab's slice loads once that is ready, or at once if Explore is opened first.
+async function startExplore() {
+  if (started) return;
+  started = true;
+  try {
   const t0 = performance.now();
   const slice = await (await fetch("./data/slice.json")).json();
   db = await openGraph(slice);
@@ -599,3 +604,6 @@ try {
   $("status").textContent = "Could not start: " + err.message +
     (location.protocol === "file:" ? " Open this page through a local web server: python3 -m http.server 8000 -d web" : "");
 }
+}
+addEventListener("tm:market-ready", () => setTimeout(startExplore, 300), { once: true });
+setTimeout(startExplore, 8000);

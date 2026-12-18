@@ -1,6 +1,6 @@
 // Offline copy of Teaming Map: network first (so a new version shows at once), the last good copy when offline.
 // Caches only this site's own files and the two Google Fonts hosts; never anything else.
-const CACHE = "teaming-map-v20261218b";
+const CACHE = "teaming-map-v20261218c";
 const CORE = ["./", "./index.html", "./style.css", "./app.js", "./research-ui.js", "./research.js", "./graph.js", "./graphview.js", "./details.js",
   "./firmpanel.js", "./vendor/relate-wasm/relate.js", "./vendor/relate-wasm/relate_bg.wasm", "./data/market.json", "./data/slice.json",
   "./img/favicon.svg", "./img/justgreen-mark.svg"];

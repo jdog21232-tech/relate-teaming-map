@@ -1,7 +1,7 @@
 // Market research tab: ask in plain English, check how the question was read, read the brief, export it with its sources.
 // All figures come from web/research.js (the same Cypher as `teaming report`); this file only draws them.
 import { openMarket, marketCounts, parse, report, blocks, summaryLines, toMarkdown, validateFilters, filterPrompt,
-  orgAliases, money, prepare } from "./research.js?v=20261218a";
+  orgAliases, money, prepare } from "./research.js?v=20261218b";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -125,7 +125,7 @@ function readFilterForm() {
   if ($("rf-from").value) f.fy_from = Number($("rf-from").value);
   if ($("rf-to").value) f.fy_to = Number($("rf-to").value);
   if (f.fy_from && f.fy_to && f.fy_from > f.fy_to) [f.fy_from, f.fy_to] = [f.fy_to, f.fy_from];
-  f.words = ($("rf-words").value.toLowerCase().match(/[a-z0-9]+/g) || []).filter((w) => !M.vocab.filler.includes(w));
+  f.words = ($("rf-words").value.toLowerCase().match(/[a-z0-9]+/g) || []).filter((w) => w.length >= 3 && !M.vocab.filler.includes(w));
   if (current?.filters?.firm) f.firm = current.filters.firm;
   return rebuilt(f, $("rf-focus").value, [EDITED].concat(notes));
 }
@@ -281,7 +281,11 @@ const today = () => new Date().toISOString().slice(0, 10);
 function csv(r) {
   const num = {};
   r.sources.forEach((s, i) => { num[s.key] = i + 1; });
-  const q = (v) => { const t = String(v ?? ""); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const q = (v) => {
+    let t = String(v ?? "");
+    if (/^[=+\-@\t\r]/.test(t) && !/^-?\d+(\.\d+)?$/.test(t)) t = "'" + t; // a spreadsheet must not run a cell as a formula
+    return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+  };
   const L = [];
   for (const [key, ttl, head, row] of blocks(r, M)) {
     L.push(q(ttl), head.map(q).join(","));

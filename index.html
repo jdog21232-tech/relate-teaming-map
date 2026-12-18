@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teaming Map by JustGreen Technology</title>
-<meta name="description" content="Traceable market research for federal acquisition: ask a question in plain English and get a brief with every figure linked to the public USAspending.gov record behind it. Runs in your browser.">
+<meta name="description" content="Traceable market research for federal acquisition: ask a question in plain English and get a brief whose table rows link to the public USAspending.gov records behind them. Runs in your browser.">
 <meta name="theme-color" content="#143d2b">
 <meta name="color-scheme" content="dark light">
 <script>try{var t=localStorage.getItem("tm.theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=20261218a">
-<link rel="modulepreload" href="research-ui.js?v=20261218a">
+<link rel="stylesheet" href="style.css?v=20261218b">
+<link rel="modulepreload" href="research-ui.js?v=20261218b">
 <link rel="modulepreload" href="graph.js?v=20261203e">
 <link rel="preload" href="data/market.json" as="fetch" crossorigin>
 </head>
@@ -70,8 +70,9 @@
         <li>Walk the real records behind it.</li>
         <li><span class="gold-t">No server, no account, no key.</span></li>
       </ul>
+      <p class="lede">Teaming paths uses the subcontract slice (prime awards that report subcontracts); the Research tab uses the full market of 4,060 prime awards.</p>
       <div class="ctas">
-        <a class="btn btn-gold" href="#explore" data-goto="explore" data-target="ask-box"><span>Explore<span class="d">&nbsp;the graph</span></span>
+        <a class="btn btn-gold" href="#explore" data-goto="explore" data-target="ask-box"><span>Teaming<span class="d">&nbsp;paths</span></span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn btn-ghost" href="#plan" data-goto="plan" data-target="panel-plan">Read the plan</a>
       </div>
@@ -132,7 +133,7 @@
         <p class="rs-badge" id="rs-badge"><span class="live-dot" aria-hidden="true"></span>Runs in this tab &middot; no server, no account &middot; public USAspending.gov data as of Dec 1, 2026</p>
       </div>
       <p class="rs-lede">Ask a market research question. Get a brief a contracting officer can check: who buys it, who holds it, set-aside history,
-        small-business sources and teaming, with <b>every figure linked to the public award record behind it</b>.</p>
+        small-business sources and teaming. <b>Each table row links to its largest public award records</b>, and the queries behind every total are shown.</p>
       <form class="rs-form" id="rs-form" role="search" aria-label="Market research question">
         <label class="vh" for="rs-q">Your question</label>
         <input id="rs-q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="go"
@@ -143,8 +144,8 @@
       <p class="rs-keys" id="rs-keys"><kbd>/</kbd> jumps here from anywhere on this tab.</p>
       <div class="rs-samples" id="rs-samples" aria-label="Sample questions">
         <span class="rs-try">Try:</span>
-        <button type="button" class="chip">Who buys cybersecurity in South Dakota?</button>
-        <button type="button" class="chip">Who wins Army engineering in Minnesota?</button>
+        <button type="button" class="chip">Who buys engineering services in Minnesota?</button>
+        <button type="button" class="chip">Who buys IT services in South Dakota?</button>
         <button type="button" class="chip">Small-business sources for engineering services in Nebraska</button>
         <button type="button" class="chip">Set-aside history for facilities support in North Dakota</button>
         <button type="button" class="chip">Which primes subcontract IT in Nebraska?</button>
@@ -596,7 +597,7 @@
   </div>
 </footer>
 
-<script type="module" src="research-ui.js?v=20261218a"></script>
-<script type="module" src="app.js?v=20261218a"></script>
+<script type="module" src="research-ui.js?v=20261218b"></script>
+<script type="module" src="app.js?v=20261218b"></script>
 </body>
 </html>

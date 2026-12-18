@@ -280,8 +280,15 @@ def validate_filters(obj, names):
     return out or None
 
 
+LOOPBACK = re.compile(r"^https?://(127\.0\.0\.1|localhost|\[::1\])(:\d+)?(/|$)")
+
+
 def fill_filters(question, names, llm=None):
+    """The model only fills the filter form, and only a model on this machine is used: the question never leaves it."""
     llm = llm or LLM()
+    if not LOOPBACK.match(llm.base or ""):
+        raise SystemExit(f"report --llm uses a local model only; {llm.base or 'no URL'} is not 127.0.0.1/localhost "
+                         "(set TEAMING_LLM_BASE_URL to a loopback address)")
     try:
         obj = llm.chat_json(filter_prompt(), question)
     except (SystemExit, ValueError):

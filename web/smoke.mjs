@@ -58,7 +58,10 @@ const M = prepare(JSON.parse(await readFile(here("./data/market.json"), "utf8"))
 const mdb = await openMarket(M, await readFile(here("./vendor/relate-wasm/relate_bg.wasm")));
 const cases = JSON.parse(await readFile(here("../tests/report_cases.json"), "utf8"));
 const bad = cases.filter((c) => { const p = parse(c.q, M); return c.error ? p.error?.kind !== c.error : !!p.error; }).map((c) => c.q);
-const sd = report(mdb, M, parse("Who buys cybersecurity in South Dakota?", M));
+const sd = report(mdb, M, parse("Who buys engineering services in Minnesota?", M));
+// a topic broader than its words (cyber -> general IT codes) must say so on the page and in the brief
+const cy = report(mdb, M, parse("Who buys cybersecurity in South Dakota?", M));
+const cyNote = cy.notes.some((n) => n.startsWith("No NAICS code is specific to cybersecurity")) && toMarkdown(cy, M, "2026-12-18").includes("No NAICS code is specific");
 const md = toMarkdown(sd, M, "2026-12-18");
 const html = await readFile(here("./index.html"), "utf8");
 const samples = [...html.matchAll(/<button type="button" class="chip">([^<]+)<\/button>/g)].map((m) => m[1].replace(/&amp;/g, "&"));
@@ -67,7 +70,7 @@ console.log("samples", samples.length, "empty", emptySamples);
 const vf = JSON.stringify(validateFilters({ states: ["North Dakota", "nd"], buyer: "the VA", cypher: "MATCH (n) DETACH DELETE n" }, M));
 console.log("local model form", vf);
 const rsOk = vf === '{"filters":{"states":["ND"],"agency":"036"},"focus":null}' && !bad.length && samples.length >= 4 && !emptySamples.length && sd.sections.summary[0].awards > 0 && sd.sources.length > 0 && sd.sources.every((s) => s.url.startsWith("https://www.usaspending.gov/award/"))
-  && md.includes("## 8. Sources") && !/undefined|NaN|null/.test(md);
-console.log("research", { cases: cases.length, parse_mismatch: bad, awards: sd.sections.summary[0].awards, sources: sd.sources.length, ms: +sd.ms.toFixed(0) });
+  && md.includes("## 8. Sources") && !/undefined|NaN|null/.test(md) && cyNote && !md.includes("every figure");
+console.log("research", { cases: cases.length, parse_mismatch: bad, awards: sd.sections.summary[0].awards, cyber_note: cyNote, sources: sd.sources.length, ms: +sd.ms.toFixed(0) });
 if (!ok || !rsOk) { console.error("SMOKE FAILED"); process.exit(1); }
 console.log("smoke ok");

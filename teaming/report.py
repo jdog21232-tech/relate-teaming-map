@@ -39,7 +39,8 @@ VOCAB = {
               "541690": "Other scientific and technical consulting", "561210": "Facilities support services"},
     # topic words -> NAICS codes (first match wins per span; all matching topics are combined)
     "naics_topics": [
-        [r"\bcyber ?security\b|\bcyber\b|\binformation assurance\b", ["541512", "541519"], "cybersecurity"],
+        # no NAICS code is cybersecurity-only: cyber words map to the general IT codes, with a note (topic_notes)
+        [r"\bcyber ?security\b|\bcyber\b|\binformation assurance\b", ["541512", "541519"], "cyber: general IT codes"],
         [r"\bsoftware\b|\bprogramming\b|\bapp(lication)? development\b|\bdevsecops\b", ["541511"], "software"],
         [r"\bsystems? (design|integration|engineering)\b", ["541512"], "systems design"],
         [r"\bhelp ?desk\b|\bit support\b|\bnetwork (support|services)\b|\bcomputer related\b", ["541519"], "IT support"],
@@ -50,6 +51,18 @@ VOCAB = {
         [r"\bfacilit(y|ies)\b|\bbase operations\b|\bjanitorial\b|\bbuilding maintenance\b", ["561210"], "facilities support"],
         [r"\bIT\b|\b[Ii]nformation [Tt]echnology\b", ["541511", "541512", "541519"], "IT", True],
     ],
+    # shown under the read-back whenever a topic maps to a code that is broader than the words asked
+    "topic_notes": {
+        "cyber: general IT codes": "No NAICS code is specific to cybersecurity. 541512 and 541519 cover all computer "
+                                   "systems design and other computer services, including hardware resale and IT support, "
+                                   "so most of these awards are general IT work. To narrow it, put description words in "
+                                   "quotes, such as \"security\".",
+        "IT support": "NAICS 541519 covers all other computer services (installation, repair, support), not only help desks.",
+        "management consulting": "NAICS 541611 covers all administrative and general management consulting, "
+                                 "not only program or acquisition support.",
+    },
+    "veteran_note": "Read as the service-disabled veteran-owned (SDVOSB) set-aside on the award. Veteran-owned firms "
+                    "are marked in the Flags column of the firm tables.",
     "set_asides": {"SBA": "Small business set-aside (total)", "SBP": "Small business set-aside (partial)",
                    "8A": "8(a) competed", "8AN": "8(a) sole source", "HZC": "HUBZone set-aside",
                    "SDVOSBC": "SDVOSB set-aside", "SDVOSBS": "SDVOSB sole source", "WOSB": "Woman-owned small business",
@@ -171,8 +184,10 @@ CALL {
   RETURN r, 'sub' AS role, s.amount AS amt
 }
 WITH r, a, role, amt ORDER BY a.obligated DESC, a.key
-WITH r, collect(DISTINCT role) AS roles, count(*) AS records, sum(coalesce(amt, 0.0)) AS dollars, collect(DISTINCT a.key)[0..3] AS cites
-RETURN r.name AS name, r.key AS key, r.city AS city, r.state AS state, roles, """ + FLAGS + """, records, dollars, cites
+WITH r, collect(DISTINCT role) AS roles, count(*) AS records, sum(coalesce(amt, 0.0)) AS dollars,
+     sum(CASE WHEN role = 'prime' THEN coalesce(amt, 0.0) ELSE 0.0 END) AS prime_dollars,
+     sum(CASE WHEN role = 'sub' THEN coalesce(amt, 0.0) ELSE 0.0 END) AS sub_dollars, collect(DISTINCT a.key)[0..3] AS cites
+RETURN r.name AS name, r.key AS key, r.city AS city, r.state AS state, roles, """ + FLAGS + """, records, prime_dollars, sub_dollars, dollars, cites
 ORDER BY dollars DESC, name LIMIT 20""",
     "teaming": START + """
 MATCH (a)-[:AWARDED_TO]->(p:Recipient)
@@ -239,7 +254,7 @@ METHOD = {
     "buyers": "Walks award -> contracting office -> sub-agency -> department and totals awards and obligated dollars per sub-agency.",
     "winners": "Walks award -> prime firm and totals awards and dollars per firm, with socioeconomic flags from the award record.",
     "set_asides": "Groups the matching awards by the set-aside type reported on the award ('?' = not reported in this data).",
-    "small": "Lists firms that did this work as a prime with a small-business size determination, or as a subcontractor with a small or socioeconomic flag.",
+    "small": "Lists firms that did this work as a prime with a small-business size determination, or as a subcontractor with a small or socioeconomic flag. Prime dollars (the firm's own awards) and subcontract dollars (paid to it under another firm's prime award) are shown apart; Records counts both, and the Sources are the prime awards involved.",
     "teaming": "Walks prime firm <- award -> subaward -> subcontractor and totals subcontracts per prime -> sub pair.",
     "awards": "Lists the 25 largest matching prime awards by obligated dollars.",
     "prime": "This firm's prime awards, by buying sub-agency.",
@@ -323,7 +338,7 @@ def parse(q, names):
     # NAICS: explicit codes, else topic words
     codes = [c for c in re.findall(r"\b\d{6}\b", q) if c in VOCAB["naics"]]
     unknown = [c for c in re.findall(r"\b\d{6}\b", q) if c not in VOCAB["naics"]]
-    topic = None
+    topic, labels = None, []
     if not codes:
         for rx, cs, label, *cs_flag in VOCAB["naics_topics"]:
             # a case-sensitive pattern ("IT", not the word "it") is tested on the question as typed
@@ -332,6 +347,7 @@ def parse(q, names):
                     continue  # "IT" only when nothing more specific was named
                 codes += [c for c in cs if c not in codes]
                 topic = topic + ", " + label if topic else label
+                labels.append(label)
     if unknown:
         msg = "NAICS " + ", ".join(unknown) + " is not in this data; it covers " + ", ".join(VOCAB["naics"]) + "."
         if not codes:
@@ -341,6 +357,7 @@ def parse(q, names):
     if codes:
         f["naics"] = codes
         out["read"].append({"kind": "naics", "label": "NAICS " + ", ".join(codes) + (f" (from '{topic}')" if topic else "")})
+        out["notes"] += [VOCAB["topic_notes"][x] for x in labels if x in VOCAB["topic_notes"]]
     # set-asides
     sa, sa_label = [], []
     for rx, cs, label in VOCAB["set_aside_words"]:
@@ -350,6 +367,8 @@ def parse(q, names):
     if sa:
         f["set_aside"] = sa
         out["read"].append({"kind": "set_aside", "label": "Set-aside: " + ", ".join(sa_label)})
+        if "SDVOSB" in sa_label and re.search(r"\bveteran", low):
+            out["notes"].append(VOCAB["veteran_note"])
     # buyer: the longest alias or name that appears as whole words
     best = None
     for rx, label, code in VOCAB["agency_aliases"]:
@@ -389,7 +408,7 @@ def parse(q, names):
     # keywords: a quoted phrase
     m = re.search(r'"([^"]{3,})"', asked)
     if m:
-        words = [w for w in re.findall(r"[a-z0-9]+", m.group(1).lower()) if w not in VOCAB["filler"]]
+        words = [w for w in re.findall(r"[a-z0-9]+", m.group(1).lower()) if len(w) >= 3 and w not in VOCAB["filler"]]
         if words:
             f["words"] = words
             out["read"].append({"kind": "words", "label": "Description contains: " + " + ".join(words)})
@@ -437,7 +456,8 @@ class Reporter:
             parsed = {"question": None, "filters": {}, "focus": "overview", "mode": "market", "read": [], "notes": [], "error": None}
         if filters:
             parsed["filters"].update({k: v for k, v in filters.items() if v})
-            parsed["error"] = None if parsed["filters"] else parsed["error"]
+            if not (parsed["error"] and parsed["error"]["kind"] == "out_of_scope"):
+                parsed["error"] = None if parsed["filters"] else parsed["error"]
         if focus:
             parsed["focus"] = focus
         out = dict(parsed, sections={}, sources=[], data_as_of=DATA_AS_OF, coverage=COVERAGE)
@@ -484,6 +504,10 @@ def money(n):
     return f"${int(fixed(n, 0)):,}"
 
 
+def plural(n, one, many):
+    return f"{n or 0} {one if n == 1 else many}"
+
+
 def pct(a, b):
     return f"{fixed(100 * a / b, 0)}%" if b else "n/a"
 
@@ -499,7 +523,8 @@ def to_markdown(r, today=None):
     cite = lambda keys: " ".join(f"[{num[k]}]" for k in (keys or []) if k in num)  # noqa: E731
     L = [f"# Market research brief: {r['question'] or 'custom filters'}", "",
          f"Prepared {today} with Teaming Map (JustGreen Technology). Draft for the contracting officer's review; "
-         f"every figure cites the public award records listed under Sources.", ""]
+         f"each table row cites up to three of its largest award records (listed under Sources); totals and counts "
+         f"come from the queries described under Method.", ""]
     L += ["## 1. Question and scope", ""]
     if r["question"]:
         L.append(f"- Question: \"{r['question']}\"")
@@ -533,7 +558,8 @@ def to_markdown(r, today=None):
             L += [f"- {EMPTY}", ""]
             return "\n".join(L)
         L.append(f"- {s.get('awards', 0):,} prime awards, {money(s.get('dollars'))} obligated, "
-                 f"FY{s.get('fy_min')}-FY{s.get('fy_max')}; {s.get('buyers', 0)} buying sub-agencies; {s.get('primes', 0)} prime firms.")
+                 f"FY{s.get('fy_min')}-FY{s.get('fy_max')}; {plural(s.get('buyers', 0), 'buying sub-agency', 'buying sub-agencies')}; "
+                 f"{plural(s.get('primes', 0), 'prime firm', 'prime firms')}.")
         L.append(f"- Small-business primes: {s.get('small_awards', 0):,} awards, {money(s.get('small_dollars'))} "
                  f"({pct(s.get('small_dollars', 0), s.get('dollars', 0))} of dollars).")
         L.append(f"- Set-aside reported on {s.get('set_aside_reported', 0):,} awards; {s.get('set_aside_awards', 0):,} of them used one.")
@@ -548,9 +574,9 @@ def to_markdown(r, today=None):
                               ", ".join(x["flags"]), x["awards"], money(x["dollars"]), cite(x["cites"])]),
                   ("set_asides", "Set-aside history", ["Set-aside", "Awards", "Obligated", "Sources"],
                    lambda x: [sa.get(x["code"], "Not reported in this data" if x["code"] == "?" else x["code"]), x["awards"], money(x["dollars"]), cite(x["cites"])]),
-                  ("small", "Small-business sources already doing this work", ["Firm", "Based", "Role", "Flags", "Records", "Amount", "Sources"],
+                  ("small", "Small-business sources already doing this work", ["Firm", "Based", "Role", "Flags", "Records", "As prime", "As sub", "Sources"],
                    lambda x: [x["name"], f"{x['city'] or ''} {x['state'] or ''}".strip(), " + ".join(x["roles"]), ", ".join(x["flags"]),
-                              x["records"], money(x["dollars"]), cite(x["cites"])]),
+                              x["records"], money(x["prime_dollars"]), money(x["sub_dollars"]), cite(x["cites"])]),
                   ("teaming", "Teaming: primes that subcontract this work", ["Prime", "Subcontractor", "Sub based", "Subawards", "Amount", "Sources"],
                    lambda x: [x["prime"], x["sub"], x["sub_state"], x["subawards"], money(x["dollars"]), cite(x["cites"])])]
         n = 3
@@ -585,7 +611,7 @@ def to_markdown(r, today=None):
 def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser(prog="teaming report", description="Cited market-research brief from the graph.")
-    ap.add_argument("question", nargs="?", help='e.g. "Who buys cybersecurity in South Dakota?"')
+    ap.add_argument("question", nargs="?", help='e.g. "Who buys engineering services in Minnesota?"')
     ap.add_argument("--naics", nargs="*"), ap.add_argument("--state", nargs="*"), ap.add_argument("--set-aside", nargs="*")
     ap.add_argument("--agency"), ap.add_argument("--subagency"), ap.add_argument("--fy-from", type=int), ap.add_argument("--fy-to", type=int)
     ap.add_argument("--words", nargs="*"), ap.add_argument("--focus", choices=list(FOCUS_TITLES))
@@ -603,6 +629,7 @@ def main(argv=None):
         from teaming.llm import fill_filters
         got = fill_filters(a.question, rep.names)
         if got:
+            got.update({k: v for k, v in flt.items() if v})  # flags given on the command line win
             r = rep.report(None, got, a.focus)
             r["question"] = a.question
             r["notes"].append("Filters filled by the local model; the graph answered.")

@@ -115,12 +115,14 @@ export function parse(question, M) {
   let codes = six.filter((c) => c in V.naics);
   const unknown = six.filter((c) => !(c in V.naics));
   let topic = null;
+  const labels = [];
   if (!codes.length) {
     for (const [p, cs, label, cs_flag] of V.naics_topics) {
       if (cs_flag ? new RegExp(p).test(q) : rx(p).test(low)) {
         if (label === "IT" && topic) continue;
         for (const c of cs) if (!codes.includes(c)) codes.push(c);
         topic = topic ? topic + ", " + label : label;
+        labels.push(label);
       }
     }
   }
@@ -129,12 +131,20 @@ export function parse(question, M) {
     if (!codes.length) { out.error = { kind: "coverage", message: msg }; return out; }
     out.notes.push(msg);
   }
-  if (codes.length) { f.naics = codes; out.read.push({ kind: "naics", label: "NAICS " + codes.join(", ") + (topic ? ` (from '${topic}')` : "") }); }
+  if (codes.length) {
+    f.naics = codes;
+    out.read.push({ kind: "naics", label: "NAICS " + codes.join(", ") + (topic ? ` (from '${topic}')` : "") });
+    for (const x of labels) if (x in V.topic_notes) out.notes.push(V.topic_notes[x]);
+  }
   const sa = [], saLabel = [];
   for (const [p, cs, label] of V.set_aside_words) {
     if (rx(p).test(low)) { for (const c of cs) if (!sa.includes(c)) sa.push(c); saLabel.push(label); }
   }
-  if (sa.length) { f.set_aside = sa; out.read.push({ kind: "set_aside", label: "Set-aside: " + saLabel.join(", ") }); }
+  if (sa.length) {
+    f.set_aside = sa;
+    out.read.push({ kind: "set_aside", label: "Set-aside: " + saLabel.join(", ") });
+    if (saLabel.includes("SDVOSB") && /\bveteran/.test(low)) out.notes.push(V.veteran_note);
+  }
   let best = null;
   for (const [p, label, code] of V.agency_aliases) {
     const m = low.match(rx(p));
@@ -167,7 +177,7 @@ export function parse(question, M) {
   }
   const quoted = asked.match(/"([^"]{3,})"/);
   if (quoted) {
-    const words = (quoted[1].toLowerCase().match(/[a-z0-9]+/g) || []).filter((w) => !V.filler.includes(w));
+    const words = (quoted[1].toLowerCase().match(/[a-z0-9]+/g) || []).filter((w) => w.length >= 3 && !V.filler.includes(w));
     if (words.length) { f.words = words; out.read.push({ kind: "words", label: "Description contains: " + words.join(" + ") }); }
   }
   if (firm) out.read.push({ kind: "firm", label: "Firm: " + firm.name });
@@ -280,17 +290,19 @@ export function blocks(r, M) {
       (x) => [x.name, place(x), x.small ? "yes" : "", x.flags.join(", "), x.awards, money(x.dollars), x.cites]],
     ["set_asides", "Set-aside history", ["Set-aside", "Awards", "Obligated", "Sources"],
       (x) => [sa[x.code] || (x.code === "?" ? "Not reported in this data" : x.code), x.awards, money(x.dollars), x.cites]],
-    ["small", "Small-business sources already doing this work", ["Firm", "Based", "Role", "Flags", "Records", "Amount", "Sources"],
-      (x) => [x.name, place(x), x.roles.join(" + "), x.flags.join(", "), x.records, money(x.dollars), x.cites]],
+    ["small", "Small-business sources already doing this work", ["Firm", "Based", "Role", "Flags", "Records", "As prime", "As sub", "Sources"],
+      (x) => [x.name, place(x), x.roles.join(" + "), x.flags.join(", "), x.records, money(x.prime_dollars), money(x.sub_dollars), x.cites]],
     ["teaming", "Teaming: primes that subcontract this work", ["Prime", "Subcontractor", "Sub based", "Subawards", "Amount", "Sources"],
       (x) => [x.prime, x.sub, x.sub_state, x.subawards, money(x.dollars), x.cites]],
   ];
 }
 
+const plural = (n, one, many) => `${n || 0} ${n === 1 ? one : many}`;
+
 export function summaryLines(r) {
   const s = (r.sections.summary || [{}])[0] || {}, t = (r.sections.subtotals || [{}])[0] || {};
   return [
-    `${n0(s.awards)} prime awards, ${money(s.dollars)} obligated, FY${s.fy_min}-FY${s.fy_max}; ${s.buyers || 0} buying sub-agencies; ${s.primes || 0} prime firms.`,
+    `${n0(s.awards)} prime awards, ${money(s.dollars)} obligated, FY${s.fy_min}-FY${s.fy_max}; ${plural(s.buyers, "buying sub-agency", "buying sub-agencies")}; ${plural(s.primes, "prime firm", "prime firms")}.`,
     `Small-business primes: ${n0(s.small_awards)} awards, ${money(s.small_dollars)} (${pct(s.small_dollars || 0, s.dollars || 0)} of dollars).`,
     `Set-aside reported on ${n0(s.set_aside_reported)} awards; ${n0(s.set_aside_awards)} of them used one.`,
     `Subcontracting: ${n0(t.subawards)} subcontracts worth ${money(t.sub_dollars)} reported under ${n0(t.awards_with_subs)} of these awards.`,
@@ -304,7 +316,8 @@ export function toMarkdown(r, M, today) {
   const cite = (keys) => (keys || []).filter((k) => k in num).map((k) => `[${num[k]}]`).join(" ");
   const L = [`# Market research brief: ${r.question || "custom filters"}`, "",
     `Prepared ${today} with Teaming Map (JustGreen Technology). Draft for the contracting officer's review; ` +
-    "every figure cites the public award records listed under Sources.", "", "## 1. Question and scope", ""];
+    "each table row cites up to three of its largest award records (listed under Sources); totals and counts " +
+    "come from the queries described under Method.", "", "## 1. Question and scope", ""];
   if (r.question) L.push(`- Question: "${r.question}"`);
   L.push("- Read as: " + (r.read.map((c) => c.label).join("; ") || "no filters (all records)"));
   for (const n of r.notes) L.push(`- Note: ${n}`);

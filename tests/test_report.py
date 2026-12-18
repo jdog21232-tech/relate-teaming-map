@@ -110,6 +110,37 @@ class Report(unittest.TestCase):
             self.assertEqual(r["sections"], {})
             self.assertIn(r["error"]["message"], R.to_markdown(r))
 
+    def test_summary_sums_are_per_award(self):
+        # summary and buyers sum a.obligated over OPTIONAL MATCH rows; that equals a per-award sum only while each
+        # award has at most one prime firm, one buying sub-agency path and one set-aside. Fail loudly if an import changes that.
+        for rel, target in [("AWARDED_TO", "(:Recipient)"), ("SET_ASIDE_FOR", "(:SetAside)"), ("CLASSIFIED_AS", "(:NAICS)")]:
+            worst = self.q(f"MATCH (a:Award {{stub:false}})-[:{rel}]->{target} WITH a, count(*) AS n RETURN max(n) AS m", {})[0]["m"]
+            self.assertLessEqual(worst, 1, rel)
+        worst = self.q("MATCH (a:Award {stub:false})-[:AWARDED_BY]->()-[:PART_OF*0..1]->(sa:SubAgency) "
+                       "WITH a, count(sa) AS n RETURN max(n) AS m", {})[0]["m"]
+        self.assertLessEqual(worst, 1)
+
+    def test_broad_topic_words_carry_a_note(self):
+        r = R.parse("Who buys cybersecurity in South Dakota?", self.rep.names)
+        self.assertEqual(r["filters"]["naics"], ["541512", "541519"])
+        self.assertTrue(any("No NAICS code is specific to cybersecurity" in n for n in r["notes"]))
+        self.assertIn("No NAICS code is specific to cybersecurity", R.to_markdown(self.rep.report("Who buys cybersecurity in South Dakota?")))
+        self.assertFalse(R.parse("Who buys engineering services in Minnesota?", self.rep.names)["notes"])
+        self.assertTrue(R.parse("Veteran-owned firms for engineering in South Dakota", self.rep.names)["notes"])
+        # one- and two-letter words are not description filters ("<b>x</b>" used to match almost everything)
+        self.assertEqual(R.parse('IT in Iowa "<b>x</b> network"', self.rep.names)["filters"].get("words"), ["network"])
+
+    def test_out_of_scope_stays_refused_with_flags(self):
+        r = self.rep.report("forecast the army budget", {"states": ["SD"]})
+        self.assertEqual(r["error"]["kind"], "out_of_scope")
+
+    def test_small_business_dollars_split_by_role(self):
+        r = self.rep.report("Which small businesses do engineering in Iowa?")
+        for x in r["sections"]["small"]:
+            self.assertTrue(math.isclose(x["prime_dollars"] + x["sub_dollars"], x["dollars"], rel_tol=1e-9, abs_tol=1e-6))
+            if "sub" not in x["roles"]:
+                self.assertEqual(x["sub_dollars"], 0)
+
     def test_local_model_can_only_fill_known_filters(self):
         got = validate_filters({"naics": ["541512", "999999"], "states": ["sd", "TX"], "set_aside": ["HZC", "NONE", "X"],
                                 "buyer": "Department of the Air Force", "fy_from": 2019, "fy_to": "2025",

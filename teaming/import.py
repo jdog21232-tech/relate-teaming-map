@@ -367,13 +367,13 @@ def verify(db, g, n_primes, n_subs):
                       "RETURN count(DISTINCT s) AS c").single()["c"]
     print(f"Raw rows: prime rows {n_primes} -> non-stub Award {real}; subaward rows {n_subs} -> linked Subaward {subs}")
     ok &= real == n_primes and subs == n_subs
-    # Structural checks (HANDOFF issue 3, schema "Path tip"): every Award, stubs included, has exactly one
+    # Structural checks (schema "Path tip"): every Award, stubs included, has exactly one
     # AWARDED_BY and one AWARDED_TO, and rolls up to an Agency.
     checks = {
         "Awards without exactly one AWARDED_BY": "MATCH (a:Award) WHERE COUNT { (a)-[:AWARDED_BY]->() } <> 1 RETURN count(a) AS c",
         "Awards without exactly one AWARDED_TO": "MATCH (a:Award) WHERE COUNT { (a)-[:AWARDED_TO]->() } <> 1 RETURN count(a) AS c",
         "Awards that do not reach an Agency": "MATCH (a:Award) WHERE NOT EXISTS { (a)-[:AWARDED_BY]->()-[:PART_OF*1..2]->(:Agency) } RETURN count(a) AS c",
-        # HANDOFF issue 2: names come from the prime file or org_name(); no subaward-file spellings left.
+        # Names come from the prime file or org_name(); no subaward-file spellings left.
         "Agency/SubAgency names in subaward-file spelling": "MATCH (n) WHERE (n:Agency OR n:SubAgency) AND "
             "(n.name = toUpper(n.name) OR n.name =~ '.*\\\\([A-Z]{2,}\\\\)$' OR n.name STARTS WITH 'DEPT') RETURN count(n) AS c",
     }

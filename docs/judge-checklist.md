@@ -1,6 +1,6 @@
-# Submission and judge checklist (DRAFT)
+# Submission and judge checklist
 
-Draft by Session C, Dec 1, 2026. Source: https://relate.devpost.com/ and https://relate.devpost.com/rules (read Dec 1, 2026).
+Written Dec 1, 2026. Source: https://relate.devpost.com/ and https://relate.devpost.com/rules (read Dec 1, 2026).
 Deadline: Fri Dec 11, 2026, 6:00 PM PST (8:00 PM Central). Our target: submit Dec 7.
 Tick each box only after checking it on the real repo or Devpost page, not from memory.
 
@@ -48,7 +48,7 @@ Tick each box only after checking it on the real repo or Devpost page, not from 
 ## Fresh-clone test (judge simulation, on a clean machine)
 - [ ] Clone into an empty folder on a machine that never ran the project
 - [ ] Follow README only, word for word; no fixes from memory
-- [ ] First answer with a path in under 10 minutes (actual: 1 to 3 min no-Docker, 1 to 2 min Docker; measured Dec 1 on a fresh clone on the dev Mac, see notes/day5.md. Repeat on a machine that never ran the project)
+- [ ] First answer with a path in under 10 minutes (actual: 1 to 3 min no-Docker, 1 to 2 min Docker; measured Dec 1 on a fresh clone on the development machine, see notes/day5.md. Repeat on a machine that never ran the project)
 - [ ] MCP server starts and Claude Code answers at least one question
 - [ ] Every README command runs as written; note any fix and update README
 

@@ -25,7 +25,7 @@ from pathlib import Path
 API = "https://api.usaspending.gov/api/v2"
 STATES = ["SD", "MN", "IA", "NE", "ND"]
 NAICS_IT = ["541511", "541512", "541519"]  # the eval's scope ("IT prime awards")
-NAICS_EXTRA = ["518210", "541330", "541611", "541690", "561210"]  # Day 2 widening, HANDOFF issue 1 option (a)
+NAICS_EXTRA = ["518210", "541330", "541611", "541690", "561210"]  # Day 2 widening: extra NAICS on both pulls
 START, END = "2023-10-01", "2026-09-30"  # FY2024 through FY2026
 IN_STATES = [{"country": "USA", "state": s} for s in STATES]
 

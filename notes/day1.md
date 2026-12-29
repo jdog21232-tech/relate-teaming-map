@@ -20,8 +20,8 @@
 ## What broke (and the fix)
 1. The Relate skill's Python example uses `db.execute("BEGIN")` / `"COMMIT"`. In relate-db 1.5.0 that is a
    syntax error (`unexpected token "BEGIN"`). Fix: `conn.autocommit = False` then `conn.commit()` /
-   `conn.rollback()` (the form in the skill's `references/client-python.md`). Possible `relate agent-feedback`
-   report, but only with the owner's OK (not sent).
+   `conn.rollback()` (the form in the skill's `references/client-python.md`). A Relate feedback report
+   was considered and not sent.
 2. `spending_by_award_count` says 1,938 contracts for our filters; the download has 1,886 rows. The download is
    the source of truth for the graph; the 52-row gap is probably how the count endpoint counts child awards.
    Not checked further.

@@ -2,7 +2,7 @@
 
 The review of the Day 1 work is in `notes/day2-review.md`. This file covers the Day 2 build.
 
-## Known issues 2 and 3 (HANDOFF §4)
+## Known issues 2 and 3
 - **Issue 2 (sub-agency names differ between files): fixed.** Keys were already codes. `org_name()` in
   `teaming/import.py` now cleans names that only appear in the subaward file, and the import fails if a
   subaward-file spelling is left. 0 left after the rebuild.

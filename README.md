@@ -47,7 +47,7 @@ Design: the existing JustGreen tokens (dark green, gold accent, Inter and JetBra
 Component Gallery / shadcn/ui conventions (search bar, chips, data table, disclosure), hand-written in plain CSS and JS with
 no new library.
 
-## Judge tour (5 minutes)
+## Five-minute tour
 1. **Browser (1 min).** Open https://jdog21232-tech.github.io/relate-teaming-map/ and tap a sample question on the Research tab for a cited market research brief. Then open **Teaming paths**: Relate's WebAssembly build loads the teaming
    slice (5,779 nodes, 11,468 relationships, including 813 teaming links and 147 umbrella contracts it derives on load) in your browser in under a second.
    Pick a state and a department; click any prime → sub pair to see its six-record contract path with a one-click link to the
@@ -187,7 +187,7 @@ Measured result: on 20 questions whose answers are checked against USAspending.g
 
 ## How it uses Relate
 - Mode: single file (`store/teaming.rl`)
-- Why this mode: one portable file that a judge or a small business can download, inspect and query with no server and no account. It is small enough to commit to Git (17.0 MB) and opens the same way from the CLI, from Python and from the MCP server.
+- Why this mode: one portable file that a reviewer or a small business can download, inspect and query with no server and no account. It is small enough to commit to Git (17.0 MB) and opens the same way from the CLI, from Python and from the MCP server.
 - What the graph models: federal prime awards and their subawards as a connected graph. Nodes: Agency, SubAgency, Office, Award, Recipient, Subaward, NAICS, PSC, Place, SetAside, Family, Vehicle. Relationships: AWARDED_BY, PART_OF, AWARDED_TO, HAS_SUBAWARD, SUBAWARDED_TO, CLASSIFIED_AS, PERFORMED_IN, SET_ASIDE_FOR, LOCATED_IN, plus three derived at import: TEAMED_WITH (prime firm -> sub firm, with subaward count and dollars), IN_FAMILY (firm -> corporate Family) and UNDER (order -> its umbrella contract Vehicle, IDIQ or BPA). Full property list: [`teaming/schema.md`](teaming/schema.md).
 
 ![Graph model: node labels and relationship types with counts from store/teaming.rl](docs/img/graph-model.svg)
@@ -330,8 +330,11 @@ docker compose run --rm --entrypoint relate teaming query --database store/teami
 - No other third-party data.
 
 ## AI tools used
-- Claude Code (Anthropic) helped write code, docs and the evaluation set. Every expected answer in the evaluation set is checked against USAspending.gov's live public API by `eval/verify.py` (anyone can re-run it), and against the committed graph by `eval/graph_check.py`. Details: [`notes/ai-use.md`](notes/ai-use.md).
-- Relate's Claude Code skill (`relate skill install --agent claude-code`).
+Most of the code in this repository was written with AI. The tool was Claude Code, using Claude Opus 5.5 (`claude-opus-5-5`), as recorded session by session in [`notes/ai-use.md`](notes/ai-use.md). That log also covers the docs and the evaluation set. Relate's Claude Code skill (`relate skill install --agent claude-code`) supplied CLI, Cypher and Python reference material to the agent.
+
+Every expected answer in the evaluation set is checked against USAspending.gov's live public API by `eval/verify.py` (anyone can re-run it), and against the committed graph by `eval/graph_check.py`.
+
+Reviewed by Grok, December 28, 2026
 
 ## Optional LLM (off by default)
 Everything above works with no LLM and no key, and the scored eval is the no-LLM path. An optional layer lets a local model
@@ -378,7 +381,7 @@ other outside request is the Inter and JetBrains Mono fonts from Google Fonts, w
 python3 -m http.server 8000 -d web
 ```
 
-Then open http://localhost:8000 (a page opened as a file cannot load the `.wasm`). Headless check: `node web/smoke.mjs` (both tabs' engines, the 23 report questions and every sample question on the page). Tests: `python -m unittest discover tests` (33 tests).
+Then open http://localhost:8000 (a page opened as a file cannot load the `.wasm`). Headless check: `node web/smoke.mjs` (both tabs' engines, the 23 report questions and every sample question on the page). Tests: `python -m unittest discover tests` (35 tests). Public-tree scan: `python3 scripts/scan_public.py`.
 
 Hosted copy: https://jdog21232-tech.github.io/relate-teaming-map/ (the same `web/` folder, published from the
 `gh-pages` branch, which holds an exact copy of `web/` checked with `node web/smoke.mjs` first;

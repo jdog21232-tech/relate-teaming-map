@@ -1,4 +1,4 @@
-# Day 5 notes: fresh-clone test (run Dec 1 2026, on the dev Mac)
+# Day 5 notes: fresh-clone test (run Dec 1 2026, on the development machine)
 
 `git clone` of the local repo into a new temp folder, then the README followed word for word. Same Mac (macOS,
 Apple silicon, Python 3.9.6, Docker 29.8); no other machine was available as an SSH connection. pip ran with its cache

@@ -25,12 +25,6 @@ ALLOWLIST = (
         "kind": "home_path",
         "contains": "/home/" + "runner/.cargo/",
     },
-    # Public LinkedIn profile linked from the demo page.
-    {
-        "path": "web/index.html",
-        "kind": "owner_handle",
-        "contains": "linkedin.com/in/" + "jonathan" + "fauth000",
-    },
     # Placeholder, not a real key.
     {
         "path": ".env.example",
@@ -58,8 +52,10 @@ PATTERNS = (
     ("home_path", re.compile(r"/Volumes/[A-Za-z0-9._-]+")),
     ("home_path", re.compile(r"[A-Za-z]:\\Users\\[A-Za-z0-9._-]+")),
     ("home_path", re.compile(r"[A-Za-z]:/Users/[A-Za-z0-9._-]+")),
-    ("overlay_host", re.compile(r"(?i)\b" + "tail" + "scale" + r"\b|\.ts\.net\b")),
-    ("machine_name", re.compile(r"(?i)\b" + "mac" + r"mini(?:HQ)?\b")),
+    ("hostname", re.compile(
+        r"(?i)\b(?:[a-z0-9-]+\.)+(?:local|lan|internal|corp)\b(?!/)"
+        r"|\b[a-z0-9.-]+\.ts\.net\b"
+    )),
     ("cgnat_ip", re.compile(r"\b100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}\b")),
     ("private_ip", re.compile(
         r"\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}"
@@ -77,9 +73,13 @@ PATTERNS = (
     ("personal_email", re.compile(
         r"(?i)\b[A-Z0-9._%+-]+@(?:gmail|googlemail|yahoo|icloud|me|hotmail|outlook|live|proton|protonmail)\.[A-Z.]{2,}\b"
     )),
-    ("owner_handle", re.compile(r"(?i)" + "jonathan" + "fauth")),
-    ("internal_note", re.compile(r"\b" + "HAND" + "OFF" + r"\b")),
+    ("internal_note", re.compile(
+        r"(?i)\b(?:internal[-_ ]only|do[-_ ]not[-_ ]publish|private[-_ ]notes?)\b"
+    )),
 )
+
+INTERNAL_NOTE_PATH = re.compile(r"(?i)(^|/)(planning|private|internal)(/|$)")
+INTERNAL_NOTE_NAME = re.compile(r"(?i)^(private|internal)([-_.].+)?$")
 
 TRANSCRIPT_NAME = re.compile(r"(?i)(chat[-_]?log|conversation|transcript)")
 SECRET_KINDS = {
@@ -125,6 +125,8 @@ def scan_file(path: Path, root: Path) -> list[tuple[str, int, str]]:
         return findings
     if TRANSCRIPT_NAME.search(path.name) and not allowed(rel, "transcript_file", rel):
         findings.append((rel, 0, "transcript_file"))
+    if INTERNAL_NOTE_PATH.search(rel) or INTERNAL_NOTE_NAME.search(path.stem):
+        findings.append((rel, 0, "internal_note"))
     try:
         data = path.read_bytes()
     except OSError:

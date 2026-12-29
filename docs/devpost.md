@@ -1,7 +1,6 @@
-# Devpost submission text (DRAFT)
+# Devpost submission text
 
-Draft by Session C, Dec 1, 2026. Do not post. The owner submits on Devpost.
-All placeholders filled as of Dec 3, 2026 (video link added).
+Drafted Dec 1, 2026. All placeholders filled as of Dec 3, 2026 (video link added).
 
 **Try it in your browser (no install, no key):** https://jdog21232-tech.github.io/relate-teaming-map/
 
@@ -84,7 +83,7 @@ Relate (Neo4j), Cypher, Python, USAspending.gov API, Model Context Protocol (MCP
 - Video (1:51): https://youtu.be/XQzKlzMMRvA
 
 ## AI and third-party disclosure
-- AI tools: Claude Code (Anthropic) helped write code, docs and the evaluation questions. All evaluation answers are checked against the live USAspending.gov API by `eval/verify.py`.
+- AI tools: most of the code, docs and evaluation questions were written with Claude Code using Claude Opus 5.5. All evaluation answers are checked against the live USAspending.gov API by `eval/verify.py`.
 - Optional runtime LLM: Ollama with qwen2.5:7b (local), off by default. Its score is reported separately (`eval/results-llm.md`).
 - Data: USAspending.gov public data (no key, no account). The site's "Contract details" window reads single contracts live from the same public API when clicked.
 - Third-party tools: Relate 1.5.0 (Apache 2.0), relate-db 1.5.0, PyYAML.

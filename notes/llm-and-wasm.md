@@ -4,7 +4,7 @@ The owner asked for both. The rules stayed the same: $0, no account or key neede
 
 ## Optional LLM (`teaming/llm.py`, `teaming ask --llm`)
 - Off by default. `teaming ask`, the templates and MCP work with no LLM, and the headline eval is the no-LLM path.
-- Default provider: local **Ollama** with **qwen2.5:7b** (already on this Mac; Apache-2.0 per `ollama show --license`).
+- Default provider: local **Ollama** with **qwen2.5:7b** (already installed locally; Apache-2.0 per `ollama show --license`).
   An OpenAI-compatible endpoint is only an option in `.env.example`; nothing calls a hosted service unless someone
   sets those variables. Standard library HTTP only (urllib), no SDK.
 - The model never answers. It returns JSON naming one of the 19 question shapes plus the names it saw (states,
@@ -43,8 +43,8 @@ the model; later calls take about 3 s.
 - `web/index.html`: pick a state (and optionally a department); the page lists prime -> local subcontractor pairs and
   draws the chosen answer's 5-relationship contract path (Department -> Sub-agency -> Office -> Prime award ->
   Subaward -> Subcontractor) with a USAspending link and the Cypher it ran. Plain HTML/CSS/JS, no build step; light
-  and dark themes, 48 px controls, reduced-motion respected. Design per the owner's design-master skill (diagram-design
-  rules: one accent on the focal node, 1 px hairlines, no shadows).
+  and dark themes, 48 px controls, reduced-motion respected. Design rules: one accent on the focal node,
+  1 px hairlines, no shadows.
 - Verified: `node web/smoke.mjs` loads 5,594 / 10,000 in about 0.45 s, 25 MN answers in 35 ms, a 5-hop path. In the
   in-app browser over `python3 -m http.server`: load 0.56 s, queries 12–20 ms, state and department changes and row
   clicks redraw the path, no console errors, no horizontal scroll at 375 px, checked at 1400 px in light and dark.

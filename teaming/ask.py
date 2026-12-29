@@ -10,20 +10,23 @@ Scope: `--scope all` (default) uses the whole graph. `--scope eval` applies the 
 place of performance in the 5 states) whenever the question does not name its own, as eval/questions.yaml says.
 """
 import json
+import os
 import re
 import time
 from pathlib import Path
 
 import relate
 
+
 def default_store():
     """$TEAMING_STORE, else ./store/teaming.rl (run from the repo), else the copy next to this package."""
-    import os
     for c in (os.environ.get("TEAMING_STORE"), Path.cwd() / "store" / "teaming.rl",
               Path(__file__).resolve().parent.parent / "store" / "teaming.rl"):
         if c and Path(c).exists():
             return Path(c)
     raise SystemExit("store/teaming.rl not found: run from the repo folder or set TEAMING_STORE")
+
+
 FIVE = ["SD", "MN", "IA", "NE", "ND"]
 IT_NAICS = ["541511", "541512", "541519"]
 STATE_NAMES = {"south dakota": "SD", "north dakota": "ND", "minnesota": "MN", "iowa": "IA", "nebraska": "NE"}

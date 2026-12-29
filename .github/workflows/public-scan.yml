@@ -1,0 +1,13 @@
+name: Public repo scan
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan for secrets, local paths, and private host details
+        run: python3 scripts/scan_public.py

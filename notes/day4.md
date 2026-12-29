@@ -26,16 +26,15 @@
   1. The installer needs `ssh-keygen` (openssh-client) to verify the release signature; slim images lack it.
   2. **The relate binary needs glibc 2.39**, but `install.sh` only checks for 2.35 (`GLIBC_FLOOR=2.35`). On
      Debian bookworm (glibc 2.36) the install succeeds and then `relate` fails with "GLIBC_2.39 not found".
-     Debian trixie (2.41) works. This looks like a Relate installer bug worth a `relate agent-feedback`
-     report, **only with the owner's OK** (same as the `BEGIN` doc bug in HANDOFF §4.5).
+     Debian trixie (2.41) works. This looks like a Relate installer bug. A feedback report was
+     considered and not sent (same as the `BEGIN` doc bug noted on Day 1).
 - The no-Docker path is README steps 1–7 (venv + `pip install -r requirements.txt && pip install .`).
 
 ## Placeholders
 - Filled from the build and the eval: node/relationship counts, store size, Relate and Python versions, libraries,
   data date, rebuild time, example questions and path output, MCP question, template count, the full-text
   feature, Docker steps, eval numbers (with the paraphrase result next to the headline everywhere it appears).
-- Left for the owner: REPO_URL, VIDEO_URL, TEAM_MEMBERS, LLM_PROVIDER / LLM_MODEL / LLM_KEY_ENV_VAR / LLM_COMMAND /
-  OLLAMA_MODEL_OR_REMOVE, WASM_BROWSER_VIEW, NEXT_STEPS, SCREENSHOT_LIST, FRESH_CLONE_MINUTES,
-  REUSED_CODE_DISCLOSURE_IF_ANY.
+- Placeholders that were still open on Day 4 (repo URL, video URL, team, LLM, browser view, screenshots)
+  were filled in later commits.
 - `.env.example` exists and says no key is needed (only an optional `TEAMING_STORE`). If an LLM layer ships, its
   key variable goes there.

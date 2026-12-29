@@ -20,7 +20,7 @@ def main(argv=None):
     a.add_argument("--all", action="store_true", help="print every answer row")
     a.add_argument("--list", action="store_true", help="list the question shapes it answers")
     a.add_argument("--llm", action="store_true",
-                   help="optional: let a local LLM (Ollama by default, see .env.example) pick the question shape; "
+                   help="optional: let a local LLM (Ollama by default, see .env.example) pick the question shape "
                         "when no rule matches; the graph still answers and prints the path")
     a.add_argument("--llm-only", action="store_true", help="optional: let the LLM pick the shape for every question")
     if argv is None:
